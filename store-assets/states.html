@@ -3,26 +3,63 @@
 <head><meta charset="UTF-8"><style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    width: 1760px; height: 800px; overflow: hidden;
-    background: #f5f4ef;
-    display: flex; align-items: flex-start; justify-content: center;
-    gap: 40px; padding: 26px 0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #181a1f;
+    width: 1760px;
+    height: 800px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(36, 81, 216, 0.05), transparent 45%),
+      #F5F4EF;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 32px;
+    padding: 36px 36px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #181A1F;
   }
-  .col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
   .label {
-    font-size: 19px; font-weight: 800;
-    padding: 6px 18px; border: 2.5px solid #20242e; border-radius: 99px;
-    background: #fdfaf1; box-shadow: 3px 3px 0 #20242e;
+    font-size: 16px;
+    font-weight: 650;
+    padding: 6px 16px;
+    border: 1px solid #CFCBC0;
+    border-radius: 99px;
+    background: #FFFFFF;
+    color: #181A1F;
+    box-shadow: 0 1px 2px rgba(24, 26, 31, 0.06);
   }
-  .label.run { background: #f5b80c; }
-  .label.done { background: #2547e0; color: #fff; }
-  img { width: 380px; border: 3px solid #20242e; border-radius: 14px; box-shadow: 7px 7px 0 #20242e; }
+  .label.run {
+    background: #2451D8;
+    border-color: #2451D8;
+    color: #FFFFFF;
+  }
+  .label.pause {
+    background: #FEF4E2;
+    border-color: rgba(180, 83, 9, 0.28);
+    color: #B45309;
+  }
+  .label.done {
+    background: #FDECEB;
+    border-color: rgba(200, 40, 32, 0.24);
+    color: #C82820;
+  }
+  img {
+    width: 392px;
+    border: 1px solid #CFCBC0;
+    border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(24, 26, 31, 0.11), 0 4px 10px rgba(24, 26, 31, 0.05);
+    display: block;
+  }
 </style></head>
 <body>
-  <div class="col"><span class="label">1 · Paste or drop links</span><img src="popup-idle.png"></div>
-  <div class="col"><span class="label run">2 · Watch it run</span><img src="popup-running.png"></div>
-  <div class="col"><span class="label">3 · Park it, pick it up</span><img src="popup-paused.png"></div>
-  <div class="col"><span class="label done">4 · Retry any failures</span><img src="popup-done.png"></div>
+  <div class="col"><span class="label">1 · Paste or import links</span><img src="popup-idle.png" alt="Idle state"></div>
+  <div class="col"><span class="label run">2 · Watch it run</span><img src="popup-running.png" alt="Running state"></div>
+  <div class="col"><span class="label pause">3 · Pause &amp; resume</span><img src="popup-paused.png" alt="Paused state"></div>
+  <div class="col"><span class="label done">4 · Retry or open folder</span><img src="popup-done.png" alt="Completed state"></div>
 </body>
 </html>

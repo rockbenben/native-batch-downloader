@@ -2,17 +2,27 @@
 <html>
 <head><meta charset="UTF-8"><style>
   :root {
-    --cream: #f5f4ef; --card: #ffffff; --ink: #181a1f; --soft: #555963;
-    --cobalt: #2451d8; --sun: #b45309;
-    --display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --mono: "SF Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+    --bg: #F5F4EF;
+    --surface: #FFFFFF;
+    --border: #CFCBC0;
+    --ink: #181A1F;
+    --ink-2: #555963;
+    --accent: #2451D8;
+    --accent-top: #3564EB;
+    --accent-soft: #EBF0FD;
+    --warn: #B45309;
+    --warn-soft: #FEF4E2;
+    --shadow-card: 0 22px 54px rgba(24, 26, 31, 0.12), 0 4px 12px rgba(24, 26, 31, 0.06);
+    --shadow-sm: 0 1px 2px rgba(24, 26, 31, 0.06);
+    --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1400px; font-family: var(--mono); color: var(--ink); }
+  body { font-family: var(--ui); color: var(--ink); background: var(--bg); }
   .bg {
     background:
-      radial-gradient(rgba(32,36,46,0.10) 1.6px, transparent 1.8px) 0 0 / 28px 28px,
-      var(--cream);
+      radial-gradient(circle at 12% 14%, rgba(36, 81, 216, 0.065), transparent 46%),
+      radial-gradient(circle at 86% 84%, rgba(180, 83, 9, 0.04), transparent 42%),
+      var(--bg);
   }
 
   /* small promo tile 440x280 */
@@ -21,40 +31,136 @@
     display: flex; flex-direction: column; justify-content: center;
     padding: 0 34px; gap: 16px;
   }
-  .tile .row { display: flex; align-items: center; gap: 18px; }
-  .tile img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); }
-  .tile h1 { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.04; }
-  .tile p { font-size: 15.5px; color: var(--soft); line-height: 1.45; }
+  .tile .row { display: flex; align-items: center; gap: 16px; }
+  .tile img {
+    width: 68px; height: 68px; border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(36, 81, 216, 0.22);
+  }
+  .tile h1 { font-weight: 750; font-size: 31px; line-height: 1.08; letter-spacing: -0.02em; }
+  .tile p { font-size: 15.5px; color: var(--ink-2); line-height: 1.48; }
 
-  /* marquee 1400x560 */
+  /* marquee / README banner 1400x560 */
   .marquee {
     width: 1400px; height: 560px; overflow: hidden;
-    display: flex; align-items: center; gap: 64px; padding: 0 90px;
+    display: flex; align-items: center; gap: 64px; padding: 0 88px;
   }
-  .marquee .copy { flex: 1; }
-  .marquee h1 { font-family: var(--display); font-weight: 800; font-size: 78px; line-height: 1.0; letter-spacing: -0.01em; margin-bottom: 24px; }
-  .marquee h1 .acc { color: var(--cobalt); }
-  .marquee p { font-size: 24px; color: var(--soft); line-height: 1.5; max-width: 620px; }
-  .chips { display: flex; gap: 12px; margin-top: 30px; }
+  .marquee .copy { flex: 1; min-width: 0; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+  }
+  .marquee h1 {
+    font-weight: 750; font-size: 72px; line-height: 1.03;
+    letter-spacing: -0.028em; margin-bottom: 20px;
+  }
+  .marquee h1 .acc { color: var(--accent); }
+  .marquee p { font-size: 22px; color: var(--ink-2); line-height: 1.5; max-width: 610px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .chip {
-    font-family: var(--display); font-weight: 800; font-size: 17px;
-    padding: 9px 18px; border: 2.5px solid var(--ink); border-radius: 99px;
-    background: var(--card); box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 600; font-size: 16px;
+    padding: 8px 16px; border: 1px solid var(--border); border-radius: 99px;
+    background: var(--surface); box-shadow: var(--shadow-sm);
   }
-  .chip.blue { background: var(--cobalt); color: #fff; }
-  .chip.sun { background: var(--sun); }
+  .chip.blue { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .chip.warm { background: var(--warn-soft); border-color: rgba(180, 83, 9, 0.25); color: var(--warn); }
+  .marquee .shot { transform: translateY(58px); flex: none; }
   .marquee .shot img {
     width: 400px; border-radius: 16px;
-    border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--ink);
+    border: 1px solid var(--border); box-shadow: var(--shadow-card);
     display: block;
   }
-  .marquee .shot { transform: translateY(70px); }
+
+  /* GitHub Social Preview 1280x640 */
+  .social {
+    inline-size: 1280px;
+    aspect-ratio: 2 / 1;
+    display: grid;
+    grid-template-columns: 620px 1fr;
+    background: var(--accent-soft);
+  }
+  .social .copy {
+    display: grid;
+    align-content: space-between;
+    padding: 58px 56px 66px 64px;
+    background: var(--accent);
+    color: var(--surface);
+  }
+  .social .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 24px;
+    font-weight: 650;
+  }
+  .social .brand-row img {
+    inline-size: 54px;
+    block-size: 54px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+  }
+  .social h1 {
+    font-size: 82px;
+    font-weight: 800;
+    line-height: 0.99;
+    letter-spacing: -0.048em;
+  }
+  .social p {
+    max-inline-size: 500px;
+    font-size: 30px;
+    line-height: 1.3;
+    color: var(--accent-soft);
+  }
+  .social .screens {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .social .screens img {
+    position: absolute;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .social .prepare-shot {
+    inline-size: 366px;
+    inset-block-start: 60px;
+    inset-inline-start: 48px;
+  }
+  .social .progress-shot {
+    inline-size: 412px;
+    inset-block-end: 48px;
+    inset-inline-end: 48px;
+  }
+
+  /* Store logo 300x300 */
+  .logo300 {
+    width: 300px; height: 300px; overflow: hidden;
+    background: var(--bg);
+    display: grid; place-items: center;
+  }
+  .logo-tile {
+    width: 268px; height: 268px; border-radius: 62px;
+    background: linear-gradient(155deg, var(--accent-top) 0%, var(--accent) 100%);
+    display: grid; place-items: center;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 10px 24px rgba(36, 81, 216, 0.22);
+  }
+  .logo-tile svg {
+    width: 160px; height: 160px;
+    stroke: #FFFFFF; stroke-width: 2.35; fill: none;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
 </style></head>
 <body>
 
 <div class="tile bg" id="tile">
   <div class="row">
-    <img src="../icons/icon128.png">
+    <img src="../icons/icon128.png" alt="Native Batch Downloader icon">
     <h1>Native Batch Downloader</h1>
   </div>
   <p>Paste links, download them all — files behind a login just work.</p>
@@ -62,15 +168,41 @@
 
 <div class="marquee bg" id="marquee">
   <div class="copy">
+    <span class="eyebrow">Chrome Extension · v1.4</span>
     <h1>Paste links.<br>Download <span class="acc">them all.</span></h1>
     <p>Batch downloads through your browser itself — logged-in files work with zero setup.</p>
     <div class="chips">
       <span class="chip blue">No account</span>
       <span class="chip">24 languages</span>
-      <span class="chip sun">Free &amp; open source</span>
+      <span class="chip warm">Free &amp; open source</span>
     </div>
   </div>
-  <div class="shot"><img src="popup-running.png"></div>
+  <div class="shot"><img src="popup-running.png" alt="Native Batch Downloader running popup"></div>
+</div>
+
+<section class="social" id="social" aria-labelledby="social-title">
+  <div class="copy">
+    <div class="brand-row">
+      <img src="../icons/icon128.png" alt="">
+      <span>Chrome extension</span>
+    </div>
+    <h1 id="social-title">Native Batch<br>Downloader</h1>
+    <p>Paste links and download files,<br>even when they require a login.</p>
+  </div>
+  <div class="screens">
+    <img class="prepare-shot" src="popup-idle.png" alt="Popup with a list of download links ready to start">
+    <img class="progress-shot" src="popup-running.png" alt="Popup showing download progress and the activity log">
+  </div>
+</section>
+
+<div class="logo300" id="logo300">
+  <div class="logo-tile">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 4.2v9.4"/>
+      <path d="M6.9 8.8 12 14l5.1-5.2"/>
+      <path d="M5.6 19.6h12.8"/>
+    </svg>
+  </div>
 </div>
 
 </body>

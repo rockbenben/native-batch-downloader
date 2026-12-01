@@ -2,55 +2,136 @@
 <html>
 <head><meta charset="UTF-8"><style>
   :root {
-    --cream: #f5f4ef; --card: #ffffff; --ink: #181a1f; --soft: #555963;
-    --cobalt: #2451d8; --red: #c82820; --mint: #15804a; --sun: #b45309;
-    --display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --mono: "SF Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+    --bg: #F5F4EF;
+    --surface: #FFFFFF;
+    --surface-subtle: #EFEDE6;
+    --border: #E4E1D8;
+    --border-strong: #CFCBC0;
+    --ink: #181A1F;
+    --ink-2: #555963;
+    --accent: #2451D8;
+    --accent-soft: #EBF0FD;
+    --warn: #B45309;
+    --warn-soft: #FEF4E2;
+    --ok: #15804A;
+    --ok-soft: #E8F6EE;
+    --shadow-card: 0 22px 54px rgba(24, 26, 31, 0.12), 0 4px 12px rgba(24, 26, 31, 0.06);
+    --shadow-sm: 0 1px 2px rgba(24, 26, 31, 0.06);
+    --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1280px; }
+  body { width: 1280px; font-family: var(--ui); color: var(--ink); }
   .frame {
-    position: relative; width: 1280px; height: 800px; overflow: hidden;
+    position: relative;
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
     background:
-      radial-gradient(rgba(32,36,46,0.10) 1.6px, transparent 1.8px) 0 0 / 30px 30px,
-      var(--cream);
-    display: flex; align-items: center; gap: 56px; padding: 0 84px;
-    font-family: var(--mono); color: var(--ink);
+      radial-gradient(circle at 14% 12%, rgba(36, 81, 216, 0.06), transparent 46%),
+      radial-gradient(circle at 88% 85%, rgba(180, 83, 9, 0.045), transparent 42%),
+      var(--bg);
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    padding: 0 84px;
   }
   .copy { flex: 1; min-width: 0; }
   .flip .copy { order: 2; }
-  h1 { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: 1.02; letter-spacing: -0.01em; margin-bottom: 26px; }
-  h1 .acc { color: var(--cobalt); }
-  .sub { font-size: 23px; line-height: 1.55; color: var(--soft); max-width: 560px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 99px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-weight: 750;
+    font-size: 60px;
+    line-height: 1.05;
+    letter-spacing: -0.028em;
+    margin-bottom: 22px;
+  }
+  h1 .acc { color: var(--accent); }
+  .sub {
+    font-size: 22px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 560px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+  }
   .chip {
-    font-family: var(--display); font-weight: 800; font-size: 17px;
-    padding: 10px 18px; border: 2.5px solid var(--ink); border-radius: 99px;
-    background: var(--card); box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 600;
+    font-size: 16px;
+    padding: 9px 17px;
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
   }
-  .chip.blue { background: var(--cobalt); color: #fff; }
-  .chip.sun  { background: var(--sun); }
-  .shot { flex: none; display: flex; align-items: center; }
+  .chip.blue {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .chip.warm {
+    background: var(--warn-soft);
+    border-color: rgba(180, 83, 9, 0.25);
+    color: var(--warn);
+  }
+  .shot {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
   .shot img {
-    width: 460px; border-radius: 16px;
-    box-shadow: 10px 10px 0 var(--ink);
-    border: 3px solid var(--ink);
+    width: 452px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+    display: block;
   }
-  /* fake browser toolbar with badge, for the background frame */
+  .shot.wide img {
+    width: 560px;
+  }
   .toolbar {
-    display: inline-flex; align-items: center; gap: 18px;
-    background: #3c3f43; border: 3px solid var(--ink); border-radius: 14px;
-    box-shadow: 6px 6px 0 var(--ink);
-    padding: 16px 22px; margin-top: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: #1C1E23;
+    border: 1px solid #2E323B;
+    border-radius: 13px;
+    box-shadow: 0 12px 28px rgba(24, 26, 31, 0.16);
+    padding: 13px 20px;
+    margin-top: 28px;
   }
-  .toolbar .dot { width: 14px; height: 14px; border-radius: 50%; background: #6a6e74; }
-  .slot { position: relative; width: 44px; height: 44px; }
-  .slot img { width: 44px; height: 44px; }
+  .toolbar .dot { width: 11px; height: 11px; border-radius: 50%; background: #424754; }
+  .slot { position: relative; width: 42px; height: 42px; }
+  .slot img { width: 42px; height: 42px; display: block; }
   .badge {
-    position: absolute; right: -10px; bottom: -6px;
-    background: var(--sun); color: var(--ink);
-    font: 800 15px/1.4 var(--display);
-    padding: 1px 7px; border-radius: 5px; border: 2px solid var(--ink);
+    position: absolute;
+    right: -10px;
+    bottom: -6px;
+    background: #F5B80C;
+    color: #181A1F;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.35;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1.5px solid #1C1E23;
   }
 </style></head>
 <body>
@@ -58,73 +139,75 @@
 <!-- 1 · hero -->
 <section class="frame">
   <div class="copy">
+    <span class="eyebrow">Native Batch Downloader</span>
     <h1>Paste links.<br>Download <span class="acc">them all.</span></h1>
     <p class="sub">Batch downloads that run through your browser itself — so files behind a login download just like everything else.</p>
     <div class="chips">
       <span class="chip blue">No account</span>
       <span class="chip">24 languages</span>
-      <span class="chip sun">Free &amp; open source</span>
+      <span class="chip warm">Free &amp; open source</span>
     </div>
   </div>
-  <div class="shot"><img src="popup-running.png"></div>
+  <div class="shot"><img src="popup-running.png" alt="Running batch popup"></div>
 </section>
 
-<!-- 2 · login benefit -->
+<!-- 2 · login & import -->
 <section class="frame flip">
   <div class="copy">
-    <h1>Logged-in files? <span class="acc">Just work.</span></h1>
-    <p class="sub">The browser makes every download, exactly as if you clicked each link yourself. You stay signed in — no tokens, no setup, no copying anything.</p>
+    <h1>Logged-in files?<br><span class="acc">Just work.</span></h1>
+    <p class="sub">Every download uses Chrome's own session and cookies. Paste URLs, import .txt or .csv lists, and start with live link validation.</p>
     <div class="chips">
       <span class="chip">Stays signed in</span>
-      <span class="chip blue">Zero configuration</span>
+      <span class="chip blue">Import .txt / .csv</span>
+      <span class="chip">Zero setup</span>
     </div>
   </div>
-  <div class="shot"><img src="popup-idle.png"></div>
+  <div class="shot"><img src="popup-idle.png" alt="Idle prepare popup"></div>
 </section>
 
 <!-- 3 · control -->
 <section class="frame">
   <div class="copy">
-    <h1>You set <span class="acc">the pace.</span></h1>
-    <p class="sub">1–200 parallel downloads, with an optional gap between starts so careful servers stay happy. Your settings are remembered for next time.</p>
+    <h1>You set<br><span class="acc">the pace.</span></h1>
+    <p class="sub">Pick a speed preset or fine-tune 1–200 parallel downloads with an optional launch delay. Your preferences are saved automatically.</p>
     <div class="chips">
       <span class="chip blue">1–200 parallel</span>
-      <span class="chip">Spaced starts</span>
-      <span class="chip sun">Settings remembered</span>
+      <span class="chip">Speed presets</span>
+      <span class="chip warm">Settings remembered</span>
     </div>
   </div>
-  <div class="shot"><img src="popup-idle.png"></div>
+  <div class="shot"><img src="popup-idle-settings.png" alt="Settings drawer popup"></div>
 </section>
 
 <!-- 4 · dashboard -->
 <section class="frame flip">
   <div class="copy">
-    <h1>See <span class="acc">why</span> each one failed.</h1>
-    <p class="sub">The batch dashboard lists every link with its status and reason — filter to failures, copy a link, pause mid-batch, and retry in one click.</p>
+    <h1>See <span class="acc">why</span><br>each one failed.</h1>
+    <p class="sub">Open the full-tab dashboard to search links, filter by status, inspect failure reasons, copy failed URLs in one click, or retry.</p>
     <div class="chips">
       <span class="chip blue">Batch dashboard</span>
-      <span class="chip sun">Pause &amp; resume</span>
-      <span class="chip">Per-link reasons</span>
+      <span class="chip warm">Search &amp; filter</span>
+      <span class="chip">Copy failed links</span>
     </div>
   </div>
-  <div class="shot"><img src="dashboard-failures.png"></div>
+  <div class="shot wide"><img src="dashboard-failures.png" alt="Batch dashboard"></div>
 </section>
 
 <!-- 5 · background + tidy -->
 <section class="frame">
   <div class="copy">
-    <h1>Close it. It <span class="acc">keeps going.</span></h1>
-    <p class="sub">Downloads continue with the popup closed — the toolbar badge shows what's left. Files land in a tidy dated folder instead of burying your Downloads.</p>
+    <h1>Close it.<br>It <span class="acc">keeps going.</span></h1>
+    <p class="sub">Downloads continue in the background with live badge progress, tidy dated subfolders, and one-click folder access when finished.</p>
     <div class="toolbar">
       <span class="dot"></span><span class="dot"></span>
-      <span class="slot"><img src="../icons/icon48.png"><span class="badge">59</span></span>
+      <span class="slot"><img src="../icons/icon48.png" alt="Extension icon"><span class="badge">59</span></span>
     </div>
     <div class="chips">
       <span class="chip">BatchDL/&lt;date&gt;/</span>
-      <span class="chip blue">Drop a .txt of links</span>
+      <span class="chip blue">Open folder in 1 click</span>
     </div>
   </div>
-  <div class="shot"><img src="popup-running.png"></div>
+  <div class="shot"><img src="popup-done.png" alt="Completed popup"></div>
 </section>
 
 </body>

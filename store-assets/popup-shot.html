@@ -36,7 +36,7 @@
         <span class="input-label">Download links</span>
         <div class="tool-btns">
           <button type="button" class="tool-btn">Import file</button>
-          <button type="button" class="tool-btn">Clear</button>
+          <button type="button" class="tool-btn" id="clearBtn">Clear</button>
         </div>
       </div>
       <textarea id="urls" spellcheck="false"></textarea>
@@ -46,7 +46,7 @@
     </div>
 
     <div class="settings-box">
-      <button type="button" class="settings-toggle" aria-expanded="false">
+      <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false">
         <span class="settings-summary">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
@@ -55,6 +55,42 @@
         </span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
+
+      <div class="settings-drawer" id="settingsDrawer" hidden>
+        <div class="preset-row">
+          <span class="preset-label">Speed preset</span>
+          <button type="button" class="preset-chip" aria-pressed="false">Gentle (3 / 500ms)</button>
+          <button type="button" class="preset-chip" aria-pressed="true">Standard (10 / 0ms)</button>
+          <button type="button" class="preset-chip" aria-pressed="false">Fast (20 / 0ms)</button>
+        </div>
+
+        <div class="dial-grid">
+          <div class="field-box">
+            <label for="concurrency">Concurrency</label>
+            <div class="num-wrap">
+              <input type="number" id="concurrency" value="10" min="1" max="200" step="1">
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="delay">Delay</label>
+            <div class="num-wrap">
+              <input type="number" id="delay" value="0" min="0" max="10000" step="100">
+              <span class="unit">ms</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="switch-row" for="folder">
+          <span class="switch-meta">
+            <span class="switch-title">Save to subfolder</span>
+            <span class="switch-sub">BatchDL/YYYY-MM-DD</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="folder" checked>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </div>
     </div>
 
     <button id="startBtn" class="primary-btn" type="button"></button>
@@ -90,8 +126,8 @@
       </div>
 
       <div class="folder-strip" id="folderStrip" hidden>
-        <span class="folder-path">BatchDL/2026-10-03</span>
-        <button type="button" class="link-btn">Open default download folder</button>
+        <span class="folder-path">BatchDL/2026-12-01</span>
+        <button type="button" class="link-btn">Open folder</button>
       </div>
     </div>
 
@@ -129,7 +165,10 @@
   $id("urls").value = URLS;
   $id("startBtn").textContent = "Start Download · 6";
 
-  if (state !== "idle") {
+  if (state === "idle-settings") {
+    $id("settingsToggle").setAttribute("aria-expanded", "true");
+    $id("settingsDrawer").hidden = false;
+  } else if (state !== "idle") {
     $id("dashBtn").hidden = false;
     $id("preparePane").hidden = true;
     $id("monitorPane").hidden = false;
@@ -181,7 +220,7 @@
     $id("newBatchBtn").hidden = false;
     $id("log").innerHTML = [
       '<div class="err">All done — 143 OK, 5 failed</div>',
-      '<div class="info">Saved in Downloads: BatchDL/2026-10-03</div>',
+      '<div class="info">Saved in Downloads: BatchDL/2026-12-01</div>',
       '<div class="ok">contour-tiles.zip</div>',
       '<div class="ok">lecture-04.mp4</div>',
       '<div class="err">orders-may.csv — Download failed</div>',

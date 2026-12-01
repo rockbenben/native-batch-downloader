@@ -29,8 +29,8 @@ for name, size in EXPECT.items():
         print(f"{name}  {size[0]}x{size[1]}  mode=RGB  {p.stat().st_size:,}B")
         continue
     if img.mode != "RGB":
-        # composite over the cream canvas so any transparency flattens cleanly
-        bg = Image.new("RGB", img.size, (244, 237, 218))
+        # composite over the parchment-stone canvas so any transparency flattens cleanly
+        bg = Image.new("RGB", img.size, (245, 244, 239))
         bg.paste(img, mask=img.split()[-1] if img.mode == "RGBA" else None)
         img = bg
         img.save(p, optimize=True)
