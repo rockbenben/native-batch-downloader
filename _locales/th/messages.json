@@ -60,7 +60,7 @@
   "statusDone": { "message": "เสร็จสมบูรณ์" },
   "statusDoneWarn": { "message": "เสร็จสิ้นโดยมีข้อผิดพลาด" },
   "newBatch": { "message": "ชุดใหม่" },
-  "openFolder": { "message": "เปิดโฟลเดอร์" },
+  "openFolder": { "message": "เปิดโฟลเดอร์ดาวน์โหลดเริ่มต้น" },
   "logTitle": { "message": "บันทึกการทำงาน" },
   "searchPlaceholder": { "message": "กรองตามชื่อไฟล์ URL หรือข้อผิดพลาด…" },
   "copyFailed": { "message": "คัดลอกที่ล้มเหลว · $1" },

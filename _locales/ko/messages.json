@@ -60,7 +60,7 @@
   "statusDone": { "message": "모두 완료" },
   "statusDoneWarn": { "message": "오류 포함 완료" },
   "newBatch": { "message": "새 작업" },
-  "openFolder": { "message": "폴더 열기" },
+  "openFolder": { "message": "기본 다운로드 폴더 열기" },
   "logTitle": { "message": "활동 로그" },
   "searchPlaceholder": { "message": "파일 이름, URL 또는 오류로 검색…" },
   "copyFailed": { "message": "실패 항목 복사 · $1" },

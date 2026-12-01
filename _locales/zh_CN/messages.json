@@ -60,7 +60,7 @@
   "statusDone": { "message": "全部完成" },
   "statusDoneWarn": { "message": "已完成 · 有失败" },
   "newBatch": { "message": "新建批次" },
-  "openFolder": { "message": "打开文件夹" },
+  "openFolder": { "message": "打开默认下载目录" },
   "logTitle": { "message": "实时记录" },
   "searchPlaceholder": { "message": "搜索文件名、链接或错误原因…" },
   "copyFailed": { "message": "复制失败 · $1" },

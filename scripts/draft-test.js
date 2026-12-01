@@ -14,7 +14,7 @@
       ta.dispatchEvent(new Event("input")); // re-arm debounce just before start
       document.getElementById("startBtn").click();
       setTimeout(() => {
-        results.draftAfterStart = window.fakeLocal.draft ?? null;
+        results.editorAfterStart = ta.value;
         results.startSent = window.sent.some((m) => m.cmd === "start");
         r(JSON.stringify(results));
       }, 500); // longer than the debounce — a leaked save would resurface here

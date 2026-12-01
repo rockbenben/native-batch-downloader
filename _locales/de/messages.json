@@ -60,7 +60,7 @@
   "statusDone": { "message": "Fertig" },
   "statusDoneWarn": { "message": "Mit Fehlern beendet" },
   "newBatch": { "message": "Neuer Stapel" },
-  "openFolder": { "message": "Ordner öffnen" },
+  "openFolder": { "message": "Standard-Downloadordner öffnen" },
   "logTitle": { "message": "Aktivitätsprotokoll" },
   "searchPlaceholder": { "message": "Nach Dateiname, URL oder Fehler filtern…" },
   "copyFailed": { "message": "Fehler kopieren · $1" },

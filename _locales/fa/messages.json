@@ -60,7 +60,7 @@
   "statusDone": { "message": "همه انجام شد" },
   "statusDoneWarn": { "message": "با خطا پایان یافت" },
   "newBatch": { "message": "دسته جدید" },
-  "openFolder": { "message": "باز کردن پوشه" },
+  "openFolder": { "message": "باز کردن پوشهٔ پیش‌فرض دانلودها" },
   "logTitle": { "message": "گزارش فعالیت" },
   "searchPlaceholder": { "message": "فیلتر بر اساس نام فایل، نشانی یا خطا…" },
   "copyFailed": { "message": "کپی ناموفق‌ها · $1" },

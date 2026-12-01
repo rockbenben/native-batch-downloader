@@ -60,7 +60,7 @@
   "statusDone": { "message": "Semua selesai" },
   "statusDoneWarn": { "message": "Selesai dengan galat" },
   "newBatch": { "message": "Batch baru" },
-  "openFolder": { "message": "Buka folder" },
+  "openFolder": { "message": "Buka folder unduhan bawaan" },
   "logTitle": { "message": "Log aktivitas" },
   "searchPlaceholder": { "message": "Filter menurut nama file, URL, atau galat…" },
   "copyFailed": { "message": "Salin yang gagal · $1" },

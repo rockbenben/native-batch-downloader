@@ -60,7 +60,7 @@
   "statusDone": { "message": "Tapos na lahat" },
   "statusDoneWarn": { "message": "Natapos nang may mga error" },
   "newBatch": { "message": "Bagong batch" },
-  "openFolder": { "message": "Buksan ang folder" },
+  "openFolder": { "message": "Buksan ang default na folder ng mga download" },
   "logTitle": { "message": "Log ng aktibidad" },
   "searchPlaceholder": { "message": "I-filter ayon sa filename, URL, o error…" },
   "copyFailed": { "message": "Kopyahin ang nabigo · $1" },

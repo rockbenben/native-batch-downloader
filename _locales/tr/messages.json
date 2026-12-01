@@ -60,7 +60,7 @@
   "statusDone": { "message": "Tümü bitti" },
   "statusDoneWarn": { "message": "Hatalarla tamamlandı" },
   "newBatch": { "message": "Yeni grup" },
-  "openFolder": { "message": "Klasörü aç" },
+  "openFolder": { "message": "Varsayılan indirme klasörünü aç" },
   "logTitle": { "message": "Etkinlik günlüğü" },
   "searchPlaceholder": { "message": "Dosya adı, URL veya hataya göre filtrele…" },
   "copyFailed": { "message": "Hatalıları kopyala · $1" },

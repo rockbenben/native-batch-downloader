@@ -60,7 +60,7 @@
   "statusDone": { "message": "سب مکمل" },
   "statusDoneWarn": { "message": "غلطیوں کے ساتھ مکمل" },
   "newBatch": { "message": "نیا بیچ" },
-  "openFolder": { "message": "فولڈر کھولیں" },
+  "openFolder": { "message": "ڈیفالٹ ڈاؤن لوڈ فولڈر کھولیں" },
   "logTitle": { "message": "سرگرمی لاگ" },
   "searchPlaceholder": { "message": "فائل نام، لنک یا خرابی کے لحاظ سے تلاش کریں…" },
   "copyFailed": { "message": "ناکام کاپی کریں · $1" },

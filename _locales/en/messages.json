@@ -60,7 +60,7 @@
   "statusDone": { "message": "All done" },
   "statusDoneWarn": { "message": "Finished with errors" },
   "newBatch": { "message": "New batch" },
-  "openFolder": { "message": "Open folder" },
+  "openFolder": { "message": "Open default download folder" },
   "logTitle": { "message": "Activity log" },
   "searchPlaceholder": { "message": "Filter by filename, URL, or error…" },
   "copyFailed": { "message": "Copy failed · $1" },

@@ -84,6 +84,7 @@
   let settingsLoaded = false;
   let settingsTouched = false;
   let pendingStart = false;
+  let starting = false;
   let composingNew = false;
   let lastState = null;
 
@@ -175,21 +176,20 @@
   let draftTimer = null;
   let draftCache = "";
   let currentRunning = null;
+  function flushDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    return chrome.storage.local.set({ draft: urlsEl.value });
+  }
+
   function saveDraftSoon() {
     clearTimeout(draftTimer);
-    draftTimer = setTimeout(() => {
-      draftTimer = null;
-      chrome.storage.local.set({ draft: urlsEl.value });
-    }, 250);
+    draftTimer = setTimeout(flushDraft, 250);
   }
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden") return;
-    if (draftTimer !== null) {
-      clearTimeout(draftTimer);
-      draftTimer = null;
-      chrome.storage.local.set({ draft: urlsEl.value });
-    }
+    if (draftTimer !== null) flushDraft();
     saveSettings();
   });
 
@@ -200,10 +200,15 @@
     }
   }
 
-  chrome.storage.local.get("draft", (d) => {
-    draftCache = (d && d.draft) || "";
-    maybeRestoreDraft();
-  });
+  function loadDraft() {
+    chrome.storage.local.get("draft", (d) => {
+      if (urlsEl.value || starting) return;
+      draftCache = (d && d.draft) || "";
+      maybeRestoreDraft();
+    });
+  }
+
+  loadDraft();
 
   function validUrl(line) {
     const value = line.replace(/^\uFEFF/, "").trim();
@@ -266,7 +271,7 @@
     const { urls, invalid, dups } = parseInput();
     const n = urls.length;
     startBtn.textContent = n ? `${M("start")} · ${n}` : M("start");
-    startBtn.disabled = !!currentRunning || n === 0;
+    startBtn.disabled = starting || !!currentRunning || n === 0;
     clearBtn.hidden = !urlsEl.value.trim();
 
     preflightMain.textContent = n ? M("linksReady", n) : M("emptyHint");
@@ -349,7 +354,7 @@
     }
 
     currentRunning = st.running;
-    urlsEl.disabled = st.running;
+    urlsEl.disabled = starting || st.running;
     concurrencyEl.disabled = st.running;
     delayEl.disabled = st.running;
     folderEl.disabled = st.running;
@@ -419,7 +424,8 @@
     if (resp && resp.state) renderState(resp.state);
   });
 
-  function start() {
+  async function start() {
+    if (starting || currentRunning) return;
     if (!settingsLoaded && !settingsTouched) {
       pendingStart = true;
       return;
@@ -431,21 +437,40 @@
       syncLogPanel();
       return;
     }
-    composingNew = false;
-    logEl.innerHTML = "";
-    seenTotal = 0;
-    seenDropped = 0;
-    syncLogPanel();
-    clearTimeout(draftTimer);
-    draftTimer = null;
-    chrome.storage.local.remove("draft");
-    draftCache = "";
+    const draft = urlsEl.value;
+    starting = true;
+    urlsEl.disabled = true;
+    newBatchBtn.disabled = true;
+    updateStartLabel();
     const settings = readSettings();
     concurrencyEl.value = settings.concurrency;
     delayEl.value = settings.delay;
     chrome.storage.sync.set(settings);
     updateSettingsUI();
-    chrome.runtime.sendMessage({ cmd: "start", urls, ...settings, invalid, dups });
+    const wasComposingNew = composingNew;
+    let accepted = false;
+    try {
+      if (draftTimer !== null) await flushDraft().catch(console.error);
+      composingNew = false;
+      logEl.innerHTML = "";
+      seenTotal = 0;
+      seenDropped = 0;
+      syncLogPanel();
+      const response = await chrome.runtime.sendMessage({ cmd: "start", urls, draft, ...settings, invalid, dups });
+      accepted = response?.ok === true;
+      if (accepted) {
+        urlsEl.value = "";
+        draftCache = "";
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      starting = false;
+      newBatchBtn.disabled = false;
+      if (!accepted && !currentRunning) composingNew = wasComposingNew;
+      urlsEl.disabled = !!currentRunning;
+      updateStartLabel();
+    }
   }
 
   startBtn.addEventListener("click", start);
@@ -461,6 +486,7 @@
       preparePane.hidden = false;
       monitorPane.hidden = true;
     }
+    loadDraft();
     urlsEl.focus();
   });
   openFolderBtn.addEventListener("click", () => {
@@ -507,7 +533,7 @@
       })
     );
     const block = blocks.filter(Boolean).join("\n");
-    if (!block) return;
+    if (!block || urlsEl.disabled) return;
     const cur = urlsEl.value.trim();
     urlsEl.value = (cur ? cur + "\n" : "") + block + "\n";
     draftCache = urlsEl.value;
@@ -549,7 +575,7 @@
   setInterval(() => {
     if (document.hidden || !currentRunning) return;
     chrome.runtime.sendMessage({ cmd: "bytes" }, (b) => {
-      if (chrome.runtime.lastError) return;
+      if (chrome.runtime.lastError || !currentRunning) return;
       if (b && b.received > 0) {
         popupBytes.hidden = false;
         popupBytes.textContent = b.total ? `${mb(b.received)} / ${mb(b.total)}` : mb(b.received);

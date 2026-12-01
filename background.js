@@ -347,7 +347,7 @@ function repushSkippedIfTrimmed() {
 }
 
 function start({ urls, concurrency, delay, invalid = 0, dups = 0, subfolder = false, folder = null }) {
-  if (state.running) return; // a batch is already in progress; don't clobber it
+  if (state.running) return false;
   state.running = true;
   state.paused = false;
   launching = 0;
@@ -379,6 +379,7 @@ function start({ urls, concurrency, delay, invalid = 0, dups = 0, subfolder = fa
   scheduleMirror();
   broadcast();
   pump();
+  return true;
 }
 
 function stop() {
@@ -529,6 +530,18 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
   return true; // async suggest
 });
 
+const draftLines = (draft) => draft.split("\n").map((line) => line.trim()).filter(Boolean);
+let draftUpdate = Promise.resolve();
+
+function updateDraft(change) {
+  const update = draftUpdate.then(async () => {
+    const { draft = "" } = await chrome.storage.local.get("draft");
+    return change(draftLines(draft));
+  });
+  draftUpdate = update.catch(() => {});
+  return update;
+}
+
 // Right-click a link anywhere: append it to the popup's draft list so a batch
 // can be accumulated while browsing. No host permissions needed — the context
 // menu hands us the link URL directly.
@@ -541,11 +554,12 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
   const url = info.linkUrl;
   if (!/^https?:\/\//i.test(url)) return;
   await loadState();
-  const s = await chrome.storage.local.get("draft");
-  const lines = (s.draft || "").split("\n").map((l) => l.trim()).filter(Boolean);
-  const added = !lines.includes(url);
-  if (added) lines.push(url);
-  await chrome.storage.local.set({ draft: lines.join("\n") });
+  const added = await updateDraft(async (lines) => {
+    if (lines.includes(url)) return false;
+    lines.push(url);
+    await chrome.storage.local.set({ draft: lines.join("\n") });
+    return true;
+  });
   if (state.running) {
     // The badge shows the batch countdown — it can't also flash "+", so the
     // confirmation goes to the log the next time a surface opens.
@@ -563,8 +577,19 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
     await loadState();
     if (msg.cmd === "start") {
-      start(msg);
-      sendResponse({ ok: true });
+      const ok = start(msg);
+      if (ok && msg.draft) {
+        const submitted = draftLines(msg.draft);
+        // Keep links appended by the context menu while Start was in flight.
+        await updateDraft((lines) => {
+          if (!submitted.every((line, index) => line === lines[index])) return;
+          const remaining = lines.slice(submitted.length);
+          return remaining.length
+            ? chrome.storage.local.set({ draft: remaining.join("\n") })
+            : chrome.storage.local.remove("draft");
+        }).catch(console.error);
+      }
+      sendResponse({ ok });
     } else if (msg.cmd === "stop") {
       stop();
       sendResponse({ ok: true });
@@ -619,20 +644,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       // On-demand byte totals: polling downloads.search only while a view asks
       // keeps the onChanged path free of per-chunk bookkeeping.
       const ids = Object.keys(state.active).map(Number);
-      if (!ids.length) {
-        sendResponse({ received: 0, total: 0 });
-        return;
+      const results = await Promise.allSettled(ids.map((id) => chrome.downloads.search({ id })));
+      let received = 0;
+      let total = 0;
+      let totalKnown = true;
+      for (const result of results) {
+        const item = result.status === "fulfilled" ? result.value[0] : null;
+        received += item?.bytesReceived || 0;
+        if (item?.totalBytes >= 0) total += item.totalBytes;
+        else totalKnown = false;
       }
-      chrome.downloads.search({ id: ids }, (items) => {
-        let received = 0;
-        let total = 0;
-        for (const it of items || []) {
-          received += it.bytesReceived || 0;
-          if (it.fileSize && it.fileSize > 0) total += it.fileSize;
-        }
-        sendResponse({ received, total });
-      });
-      return; // respond from the search callback
+      sendResponse({ received, total: totalKnown ? total : 0 });
     }
   })();
   return true; // keep the message channel open for the async response

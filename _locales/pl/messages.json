@@ -60,7 +60,7 @@
   "statusDone": { "message": "Wszystko gotowe" },
   "statusDoneWarn": { "message": "Zakończono z błędami" },
   "newBatch": { "message": "Nowa partia" },
-  "openFolder": { "message": "Otwórz folder" },
+  "openFolder": { "message": "Otwórz domyślny folder pobierania" },
   "logTitle": { "message": "Dziennik aktywności" },
   "searchPlaceholder": { "message": "Filtruj po nazwie, URL lub błędzie…" },
   "copyFailed": { "message": "Kopiuj nieudane · $1" },

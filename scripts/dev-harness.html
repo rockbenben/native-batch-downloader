@@ -230,7 +230,7 @@
     statusDone: "All done",
     statusDoneWarn: "Finished with errors",
     newBatch: "New batch",
-    openFolder: "Open folder",
+    openFolder: "Open default download folder",
     logTitle: "Activity log",
     searchPlaceholder: "Filter by filename, URL, or error…",
     copyFailed: "Copy failed · $1",
@@ -261,7 +261,7 @@
           if (typeof key === "string") cb({ [key]: window.fakeLocal[key] });
           else cb({ ...window.fakeLocal });
         },
-        set: (obj) => Object.assign(window.fakeLocal, obj),
+        set: async (obj) => Object.assign(window.fakeLocal, obj),
         remove: (key) => { delete window.fakeLocal[key]; },
       },
     },
@@ -273,6 +273,7 @@
       onMessage: { addListener: (fn) => { window.__onMessage = fn; } },
       sendMessage: (msg, cb) => {
         window.sent.push(msg);
+        if (msg.cmd === "start") return window.acceptStart?.(msg) ?? Promise.resolve({ ok: true });
         if (msg.cmd === "getState" && cb) cb({ state: window.fakeState || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0 } });
         if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0, entries: {} } });
         if (msg.cmd === "bytes" && cb) cb({ received: 0, total: 0 });

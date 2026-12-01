@@ -60,7 +60,7 @@
   "statusDone": { "message": "Completato" },
   "statusDoneWarn": { "message": "Completato con errori" },
   "newBatch": { "message": "Nuovo batch" },
-  "openFolder": { "message": "Apri cartella" },
+  "openFolder": { "message": "Apri cartella di download predefinita" },
   "logTitle": { "message": "Registro attività" },
   "searchPlaceholder": { "message": "Filtra per nome file, URL o errore…" },
   "copyFailed": { "message": "Copia falliti · $1" },

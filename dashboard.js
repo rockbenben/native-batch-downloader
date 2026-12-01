@@ -259,10 +259,11 @@
     render();
   });
   copyFailedBtn.addEventListener("click", () => {
-    if (!lastFailedUrls.length) return;
-    navigator.clipboard.writeText(lastFailedUrls.join("\n")).then(() => {
+    const urls = lastFailedUrls;
+    if (!urls.length) return;
+    navigator.clipboard.writeText(urls.join("\n")).then(() => {
       clearTimeout(copyFailedTimer);
-      copyFailedBtn.textContent = M("copiedCount", lastFailedUrls.length);
+      copyFailedBtn.textContent = M("copiedCount", urls.length);
       copyFailedTimer = setTimeout(() => {
         copyFailedTimer = null;
         copyFailedBtn.textContent = M("copyFailed", lastFailedUrls.length);
@@ -270,10 +271,11 @@
     }).catch(() => {});
   });
   copyVisibleBtn.addEventListener("click", () => {
-    if (!lastVisibleUrls.length) return;
-    navigator.clipboard.writeText(lastVisibleUrls.join("\n")).then(() => {
+    const urls = lastVisibleUrls;
+    if (!urls.length) return;
+    navigator.clipboard.writeText(urls.join("\n")).then(() => {
       clearTimeout(copyVisibleTimer);
-      copyVisibleBtn.textContent = M("copiedCount", lastVisibleUrls.length);
+      copyVisibleBtn.textContent = M("copiedCount", urls.length);
       copyVisibleTimer = setTimeout(() => {
         copyVisibleTimer = null;
         copyVisibleBtn.textContent = M("copyVisible", lastVisibleUrls.length);
@@ -296,7 +298,7 @@
       return;
     }
     const b = await send("bytes");
-    if (b && b.received > 0) {
+    if (S?.running && b && b.received > 0) {
       bytesEl.hidden = false;
       bytesEl.textContent = b.total ? `${mb(b.received)} / ${mb(b.total)}` : mb(b.received);
     } else {

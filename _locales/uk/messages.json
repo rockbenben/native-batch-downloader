@@ -60,7 +60,7 @@
   "statusDone": { "message": "Усе завершено" },
   "statusDoneWarn": { "message": "Завершено з помилками" },
   "newBatch": { "message": "Нова черга" },
-  "openFolder": { "message": "Відкрити теку" },
+  "openFolder": { "message": "Відкрити типову теку завантажень" },
   "logTitle": { "message": "Журнал подій" },
   "searchPlaceholder": { "message": "Пошук за назвою, URL або помилкою…" },
   "copyFailed": { "message": "Копіювати помилки · $1" },

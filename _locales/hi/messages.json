@@ -60,7 +60,7 @@
   "statusDone": { "message": "सभी पूर्ण" },
   "statusDoneWarn": { "message": "त्रुटियों के साथ समाप्त" },
   "newBatch": { "message": "नया बैच" },
-  "openFolder": { "message": "फ़ोल्डर खोलें" },
+  "openFolder": { "message": "डिफ़ॉल्ट डाउनलोड फ़ोल्डर खोलें" },
   "logTitle": { "message": "गतिविधि लॉग" },
   "searchPlaceholder": { "message": "फ़ाइल नाम, URL या त्रुटि से फ़िल्टर करें…" },
   "copyFailed": { "message": "विफल कॉपी करें · $1" },

@@ -60,7 +60,7 @@
   "statusDone": { "message": "すべて完了" },
   "statusDoneWarn": { "message": "エラーを含み完了" },
   "newBatch": { "message": "新しいバッチ" },
-  "openFolder": { "message": "フォルダを開く" },
+  "openFolder": { "message": "既定のダウンロード先を開く" },
   "logTitle": { "message": "実行ログ" },
   "searchPlaceholder": { "message": "ファイル名・URL・エラーで絞り込み…" },
   "copyFailed": { "message": "失敗をコピー · $1" },

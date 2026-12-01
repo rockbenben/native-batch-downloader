@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const c = document.querySelector("#concurrency");
   const d = document.querySelector("#delay");
   const f = document.querySelector("#folder");
@@ -33,6 +33,7 @@
   ta.value = "https://example.com/one.pdf";
   ta.dispatchEvent(new Event("input"));
   start.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
   const msg = window.sent.filter((m) => m.cmd === "start").pop();
   out.startC = msg.concurrency;
   out.startD = msg.delay;

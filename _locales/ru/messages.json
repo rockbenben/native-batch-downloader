@@ -60,7 +60,7 @@
   "statusDone": { "message": "Все готово" },
   "statusDoneWarn": { "message": "Завершено с ошибками" },
   "newBatch": { "message": "Новая очередь" },
-  "openFolder": { "message": "Открыть папку" },
+  "openFolder": { "message": "Открыть папку загрузок по умолчанию" },
   "logTitle": { "message": "Журнал событий" },
   "searchPlaceholder": { "message": "Поиск по имени файла, URL или ошибке…" },
   "copyFailed": { "message": "Копировать ошибки · $1" },

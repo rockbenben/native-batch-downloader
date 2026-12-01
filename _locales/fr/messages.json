@@ -60,7 +60,7 @@
   "statusDone": { "message": "Terminé" },
   "statusDoneWarn": { "message": "Terminé avec des erreurs" },
   "newBatch": { "message": "Nouveau lot" },
-  "openFolder": { "message": "Ouvrir le dossier" },
+  "openFolder": { "message": "Ouvrir le dossier de téléchargement par défaut" },
   "logTitle": { "message": "Journal d'activité" },
   "searchPlaceholder": { "message": "Filtrer par fichier, URL ou erreur…" },
   "copyFailed": { "message": "Copier les échecs · $1" },

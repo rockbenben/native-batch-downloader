@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const ta = document.getElementById("urls");
   const clearBtn = document.getElementById("clearBtn");
   const startBtn = document.getElementById("startBtn");
@@ -29,21 +29,54 @@
   const savedDelay = window.savedSettings && window.savedSettings.delay;
   const summaryHasPreset = document.getElementById("settingsSummary").textContent.includes("3");
 
-  window.pushState({
+  const submitted = "https://example.com/previous.zip";
+  const next = "https://example.com/next.zip";
+  ta.value = submitted;
+  ta.dispatchEvent(new Event("input"));
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  window.acceptStart = async () => ({ ok: false });
+  startBtn.click();
+  await settle();
+  const keptDraftAfterRejection = ta.value === submitted && !startBtn.disabled;
+  window.acceptStart = async () => ({ ok: true });
+  startBtn.click();
+  await settle();
+
+  const running = {
     running: true, paused: false,
     stats: { total: 2, ok: 0, fail: 0 }, failed: 0,
     log: [], dropped: 0, pendingResume: 0,
-  });
+  };
+  window.pushState(running);
   const monitorShownRunning = preparePane.hidden && !monitorPane.hidden;
 
-  window.pushState({
+  const finished = {
     running: false, paused: false,
     stats: { total: 2, ok: 1, fail: 1 }, failed: 1,
-    log: [], dropped: 0, pendingResume: 0,
-  });
+    log: [], dropped: 0, pendingResume: 0, folder: "BatchDL/2026-12-01",
+  };
+  window.pushState(finished);
   const newBatchVisible = !newBatchBtn.hidden;
+  document.getElementById("openFolderBtn").click();
+  const opensDefaultFolder = window.sent.some((msg) => msg.cmd === "openFolder");
+  delete window.fakeLocal.draft; // The service worker consumes accepted drafts.
   newBatchBtn.click();
   const backToPrepare = !preparePane.hidden && monitorPane.hidden;
+  const newBatchEmpty = ta.value === "" && startBtn.disabled;
+
+  window.pushState(running);
+  window.fakeLocal.draft = next;
+  window.pushState(finished);
+  newBatchBtn.click();
+  const restoresNextDraft = ta.value === next && !startBtn.disabled;
+
+  window.acceptStart = async () => {
+    window.pushState(finished);
+    return { ok: true };
+  };
+  startBtn.click();
+  await settle();
+  const showsFastBatchResult = !monitorPane.hidden && preparePane.hidden;
 
   return JSON.stringify({
     preflightMain,
@@ -62,5 +95,10 @@
     monitorShownRunning,
     newBatchVisible,
     backToPrepare,
+    newBatchEmpty,
+    restoresNextDraft,
+    showsFastBatchResult,
+    keptDraftAfterRejection,
+    opensDefaultFolder,
   });
 })()

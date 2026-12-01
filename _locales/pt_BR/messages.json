@@ -60,7 +60,7 @@
   "statusDone": { "message": "Tudo pronto" },
   "statusDoneWarn": { "message": "Concluído com erros" },
   "newBatch": { "message": "Novo lote" },
-  "openFolder": { "message": "Abrir pasta" },
+  "openFolder": { "message": "Abrir pasta de downloads padrão" },
   "logTitle": { "message": "Registro de atividade" },
   "searchPlaceholder": { "message": "Filtrar por arquivo, URL ou erro…" },
   "copyFailed": { "message": "Copiar falhos · $1" },

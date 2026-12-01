@@ -13,6 +13,8 @@
     skippedInvalid: "Skipped $1 invalid URL(s)",
     skippedDuplicate: "Skipped $1 duplicate URL(s)",
   };
+  const listeners = {};
+  const local = {};
   window.chrome = {
     i18n: {
       getMessage: (key, subs) => {
@@ -29,9 +31,9 @@
     },
     storage: {
       local: {
-        get: () => Promise.resolve({}),
-        set: noop,
-        remove: noop,
+        get: async (key) => ({ [key]: local[key] }),
+        set: async (items) => Object.assign(local, items),
+        remove: async (key) => { delete local[key]; },
       },
       session: {
         get: () => Promise.resolve({}),
@@ -47,11 +49,11 @@
     },
     contextMenus: {
       create: (props, cb) => { if (cb) cb(); },
-      onClicked: { addListener: noop },
+      onClicked: { addListener: (listener) => { listeners.contextMenu = listener; } },
     },
     runtime: {
       lastError: null,
-      onMessage: { addListener: noop },
+      onMessage: { addListener: (listener) => { listeners.message = listener; } },
       sendMessage: () => Promise.resolve(),
     },
   };
@@ -64,6 +66,8 @@
     pushLog,
     repushSkippedIfTrimmed,
     M,
+    collect: (url) => listeners.contextMenu({ linkUrl: url }),
+    send: (msg) => new Promise((resolve) => listeners.message(msg, null, resolve)),
   };
 </script>
 </body>

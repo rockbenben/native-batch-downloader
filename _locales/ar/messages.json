@@ -60,7 +60,7 @@
   "statusDone": { "message": "اكتمل الكل" },
   "statusDoneWarn": { "message": "اكتمل مع أخطاء" },
   "newBatch": { "message": "دفعة جديدة" },
-  "openFolder": { "message": "فتح المجلد" },
+  "openFolder": { "message": "فتح مجلد التنزيلات الافتراضي" },
   "logTitle": { "message": "سجل النشاط" },
   "searchPlaceholder": { "message": "تصفية بالاسم أو الرابط أو الخطأ…" },
   "copyFailed": { "message": "نسخ الفاشلة · $1" },

@@ -60,7 +60,7 @@
   "statusDone": { "message": "সব সম্পন্ন" },
   "statusDoneWarn": { "message": "ত্রুটিসহ সম্পন্ন" },
   "newBatch": { "message": "নতুন ব্যাচ" },
-  "openFolder": { "message": "ফোল্ডার খুলুন" },
+  "openFolder": { "message": "ডিফল্ট ডাউনলোড ফোল্ডার খুলুন" },
   "logTitle": { "message": "কার্যকলাপ লগ" },
   "searchPlaceholder": { "message": "ফাইলের নাম, লিঙ্ক বা ত্রুটি দিয়ে খুঁজুন…" },
   "copyFailed": { "message": "ব্যর্থ কপি · $1" },

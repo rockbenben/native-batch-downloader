@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const ta = document.getElementById("urls");
   const results = {};
   // make visibilityState controllable, count session writes
@@ -6,7 +6,7 @@
   Object.defineProperty(document, "visibilityState", { get: () => vis, configurable: true });
   const rawSet = chrome.storage.local.set;
   let writes = 0;
-  chrome.storage.local.set = (o) => { writes++; rawSet(o); };
+  chrome.storage.local.set = (o) => { writes++; return rawSet(o); };
   const hide = () => { vis = "hidden"; document.dispatchEvent(new Event("visibilitychange")); vis = "visible"; };
 
   // 1. pending debounce + popup hides -> flushed immediately (no 250ms wait)
@@ -22,13 +22,14 @@
 
   // 3. start commits -> hide must NOT resurrect the cleared draft
   ta.dispatchEvent(new Event("input")); // re-arm debounce
-  document.getElementById("startBtn").click(); // clears draft + timer
+  document.getElementById("startBtn").click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const writesAfterStart = writes;
   hide();
-  results.noResurrectionAfterStart = !("draft" in window.fakeLocal);
+  results.noResurrectionAfterStart = ta.value === "" && writes === writesAfterStart;
 
   // 4. debounce still works on its own (timer nulls itself, flush stays quiet)
   return new Promise((r) => {
-    ta.disabled = false; // start() disabled nothing in stub, but be explicit
     ta.value = "https://later.example.com/b.zip";
     ta.dispatchEvent(new Event("input"));
     setTimeout(() => {

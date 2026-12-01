@@ -60,7 +60,7 @@
   "statusDone": { "message": "Alles voltooid" },
   "statusDoneWarn": { "message": "Voltooid met fouten" },
   "newBatch": { "message": "Nieuwe batch" },
-  "openFolder": { "message": "Map openen" },
+  "openFolder": { "message": "Standaarddownloadmap openen" },
   "logTitle": { "message": "Activiteitenlog" },
   "searchPlaceholder": { "message": "Filter op bestandsnaam, URL of fout…" },
   "copyFailed": { "message": "Mislukte kopiëren · $1" },

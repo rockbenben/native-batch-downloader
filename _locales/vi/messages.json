@@ -60,7 +60,7 @@
   "statusDone": { "message": "Hoàn tất" },
   "statusDoneWarn": { "message": "Hoàn tất có lỗi" },
   "newBatch": { "message": "Đợt mới" },
-  "openFolder": { "message": "Mở thư mục" },
+  "openFolder": { "message": "Mở thư mục tải xuống mặc định" },
   "logTitle": { "message": "Nhật ký hoạt động" },
   "searchPlaceholder": { "message": "Lọc theo tên tệp, URL hoặc lỗi…" },
   "copyFailed": { "message": "Sao chép lỗi · $1" },
