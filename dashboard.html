@@ -8,52 +8,76 @@
 </head>
 <body class="dash">
 
-<main class="cabinet">
+<main class="dash-shell">
 
-  <header class="hdr">
-    <span class="chute" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 4v10"/>
-        <path d="M7.5 10.5 12 15l4.5-4.5"/>
-        <path d="M5 20h14"/>
-      </svg>
-    </span>
-    <h1 id="titleText"></h1>
-    <span class="led" aria-hidden="true"></span>
+  <header class="dash-sticky">
+    <div class="dash-top">
+      <div class="dash-brand">
+        <span class="chute" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4v10"/>
+            <path d="M7.5 10.5 12 15l4.5-4.5"/>
+            <path d="M5 19.5h14"/>
+          </svg>
+        </span>
+        <h1 id="titleText"></h1>
+        <span class="status-pill" id="dashStatusPill" hidden></span>
+        <span class="led" aria-hidden="true"></span>
+      </div>
+
+      <div class="dash-actions">
+        <button id="pauseBtn" class="dash-btn btn-warn" type="button" disabled></button>
+        <button id="stopBtn" class="dash-btn btn-danger-soft" type="button" disabled></button>
+        <button id="dashRetry" class="dash-btn btn-primary" type="button" hidden></button>
+        <button id="dashFolderBtn" class="dash-btn btn-secondary" type="button"></button>
+      </div>
+    </div>
+
+    <div class="dash-progress-row">
+      <div class="belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="fill" id="bar"></div>
+      </div>
+      <div class="hero-numbers">
+        <span class="hero-pct" id="pctText">0%</span>
+        <span class="hero-frac" id="fracText">0 / 0</span>
+        <span class="bytes" id="bytes" hidden></span>
+      </div>
+    </div>
   </header>
 
-  <div class="resume-bar" id="resumeBar" hidden>
-    <span id="resumeText"></span>
-    <button id="resumeBtn" type="button"></button>
-    <button id="resumeX" type="button"></button>
-  </div>
+  <div class="dash-body">
+    <div class="resume-bar" id="resumeBar" hidden>
+      <span id="resumeText"></span>
+      <div class="resume-actions">
+        <button id="resumeBtn" type="button"></button>
+        <button id="resumeX" type="button"></button>
+      </div>
+    </div>
 
-  <div class="stats">
-    <div class="tile"><b id="total">0</b><span id="lblTotal"></span></div>
-    <div class="tile ok"><b id="ok">0</b><span id="lblOk"></span></div>
-    <div class="tile fail"><b id="fail">0</b><span id="lblFail"></span></div>
-    <div class="tile wait"><b id="wait">0</b><span id="lblWait"></span></div>
-  </div>
+    <div class="chips" id="chips"></div>
 
-  <div class="meter">
-    <div class="belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="fill" id="bar"></div>
+    <div class="table-toolbar">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="search" id="dashSearch">
+      </label>
+
+      <div class="toolbar-right">
+        <span class="saved" id="savedPath" hidden></span>
+        <button id="copyFailedBtn" class="dash-btn btn-secondary" type="button" hidden></button>
+        <button id="copyVisibleBtn" class="dash-btn btn-secondary" type="button" hidden></button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="rows" id="rows"></div>
+      <button class="more" id="more" type="button" hidden></button>
+      <p class="empty" id="empty" hidden></p>
     </div>
   </div>
-  <div class="bytes" id="bytes" hidden></div>
-  <div class="saved" id="savedPath" hidden></div>
-
-  <div class="chips" id="chips"></div>
-
-  <div class="dash-controls">
-    <button id="pauseBtn" type="button" disabled></button>
-    <button id="stopBtn" type="button" disabled></button>
-    <button id="dashRetry" type="button" hidden></button>
-  </div>
-
-  <div class="rows" id="rows"></div>
-  <button class="more" id="more" type="button" hidden></button>
-  <p class="empty" id="empty" hidden></p>
 
 </main>
 

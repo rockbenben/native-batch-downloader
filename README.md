@@ -111,7 +111,7 @@ Chrome may put the extension's background process to sleep after a period of ina
 No build step -- plain HTML/CSS/JS, loads unpacked as-is.
 
 - Run the behavior tests (headless Chrome over CDP): `node scripts/run-tests.mjs`
-- After changing the `title`/`start`/`stop`/`retryFailed`/`pause`/`resume`/`resumeDismiss` messages or adding a locale, regenerate the bundled display-font subsets: `pip install fonttools brotli`, then `python scripts/subset-display-fonts.py` (fails loudly on missing glyphs). `python scripts/subset-display-fonts.py --check` verifies that the committed fonts still cover those strings.
+- Run the i18n parity check across all 24 locales: `python scripts/i18n-check.py`
 - Build the Web Store upload zip: `python scripts/package.py`
 
 ## About the 365 Open Source Plan

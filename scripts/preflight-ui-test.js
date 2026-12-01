@@ -1,0 +1,66 @@
+(() => {
+  const ta = document.getElementById("urls");
+  const clearBtn = document.getElementById("clearBtn");
+  const startBtn = document.getElementById("startBtn");
+  const drawer = document.getElementById("settingsDrawer");
+  const toggle = document.getElementById("settingsToggle");
+  const preparePane = document.getElementById("preparePane");
+  const monitorPane = document.getElementById("monitorPane");
+  const newBatchBtn = document.getElementById("newBatchBtn");
+
+  ta.value = "https://a.example.com/1.pdf\nnot-a-link\nhttps://a.example.com/1.pdf\nhttps://b.example.com/2.zip";
+  ta.dispatchEvent(new Event("input"));
+  const preflightMain = document.getElementById("preflightMain").textContent;
+  const preflightWarn = document.getElementById("preflightWarn").textContent;
+  const clearVisible = !clearBtn.hidden;
+
+  clearBtn.click();
+  const clearedEmpty = ta.value === "";
+  const clearHidden = clearBtn.hidden;
+  const startDisabledWhenEmpty = startBtn.disabled;
+
+  const drawerInitiallyHidden = drawer.hidden;
+  toggle.click();
+  const drawerOpened = !drawer.hidden;
+  document.querySelector('[data-preset="3,500"]').click();
+  const presetConc = document.getElementById("concurrency").value;
+  const presetDelay = document.getElementById("delay").value;
+  const savedConc = window.savedSettings && window.savedSettings.concurrency;
+  const savedDelay = window.savedSettings && window.savedSettings.delay;
+  const summaryHasPreset = document.getElementById("settingsSummary").textContent.includes("3");
+
+  window.pushState({
+    running: true, paused: false,
+    stats: { total: 2, ok: 0, fail: 0 }, failed: 0,
+    log: [], dropped: 0, pendingResume: 0,
+  });
+  const monitorShownRunning = preparePane.hidden && !monitorPane.hidden;
+
+  window.pushState({
+    running: false, paused: false,
+    stats: { total: 2, ok: 1, fail: 1 }, failed: 1,
+    log: [], dropped: 0, pendingResume: 0,
+  });
+  const newBatchVisible = !newBatchBtn.hidden;
+  newBatchBtn.click();
+  const backToPrepare = !preparePane.hidden && monitorPane.hidden;
+
+  return JSON.stringify({
+    preflightMain,
+    preflightWarn,
+    clearVisible,
+    clearedEmpty,
+    clearHidden,
+    startDisabledWhenEmpty,
+    drawerInitiallyHidden,
+    drawerOpened,
+    presetConc,
+    presetDelay,
+    savedConc,
+    savedDelay,
+    summaryHasPreset,
+    monitorShownRunning,
+    newBatchVisible,
+    backToPrepare,
+  });
+})()

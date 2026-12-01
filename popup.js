@@ -4,50 +4,89 @@
     chrome.i18n.getMessage(key, subs.map(String)) || key;
 
   // -- i18n UI --
-  // Chrome resolves @@bidi_dir to "rtl" for RTL UI locales (ar/fa/ur), "ltr"
-  // otherwise; the extension must apply it itself — Chrome does not set page
-  // direction from the UI locale automatically.
   document.documentElement.dir = M("@@bidi_dir");
-  // Expose the UI locale to CSS :lang() — the SC/TC/JP/KR display-font
-  // subsets overlap in the CJK ranges, so popup.html picks the family by lang.
   document.documentElement.lang = M("@@ui_locale").replace(/_/g, "-");
 
   document.title = M("extName");
+  $("#cabinet").dataset.dropHint = M("dropHint");
   $("#titleText").textContent = M("title");
+  $("#dashBtnLabel").textContent = M("dashShort");
+  $("#urlsLabel").textContent = M("urlsAria");
+  $("#importBtnLabel").textContent = M("importFile");
+  $("#clearBtn").textContent = M("clearList");
   $("#urls").placeholder = M("placeholder");
+  $("#presetLabel").textContent = M("presetLabel");
+  $("#presetGentle").textContent = `${M("presetGentle")} (3 / 500ms)`;
+  $("#presetStandard").textContent = `${M("presetStandard")} (10 / 0ms)`;
+  $("#presetFast").textContent = `${M("presetFast")} (20 / 0ms)`;
   $("#concLabel").textContent = M("concurrency");
   $("#delayLabel").textContent = M("delay");
   $("#stopBtn").textContent = M("stop");
   $("#folderLabel").textContent = M("subfolder");
   $("#folderDial").title = M("subfolderTip");
+  $("#idleTip").textContent = M("idleTip");
   $("#lblTotal").textContent = M("total");
   $("#lblOk").textContent = M("success");
   $("#lblFail").textContent = M("failed");
   $("#lblWait").textContent = M("remaining");
+  $("#openFolderBtn").textContent = M("openFolder");
+  $("#newBatchBtn").textContent = M("newBatch");
+  $("#logTitle").textContent = M("logTitle");
 
   const urlsEl = $("#urls");
+  const preparePane = $("#preparePane");
+  const monitorPane = $("#monitorPane");
   const startBtn = $("#startBtn");
   const stopBtn = $("#stopBtn");
   const retryBtn = $("#retryBtn");
+  const newBatchBtn = $("#newBatchBtn");
   const popupPause = $("#popupPause");
   const popupResume = $("#popupResume");
   const dashBtn = $("#dashBtn");
+  const tileTotal = $("#tileTotal");
   const tileFail = $("#tileFail");
+  const tileWait = $("#tileWait");
+  const statusPill = $("#statusPill");
+  const pctText = $("#pctText");
+  const fracText = $("#fracText");
+  const heroSub = $("#heroSub");
+  const popupConc = $("#popupConc");
+  const popupBytes = $("#popupBytes");
+  const folderStrip = $("#folderStrip");
+  const folderPathText = $("#folderPathText");
+  const openFolderBtn = $("#openFolderBtn");
   const resumeBar = $("#resumeBar");
   const resumeText = $("#resumeText");
   const resumeBtn = $("#resumeBtn");
   const resumeX = $("#resumeX");
+  const importBtn = $("#importBtn");
+  const clearBtn = $("#clearBtn");
+  const fileInput = $("#fileInput");
+  const preflightMain = $("#preflightMain");
+  const preflightWarn = $("#preflightWarn");
+  const settingsToggle = $("#settingsToggle");
+  const settingsSummary = $("#settingsSummary");
+  const settingsDrawer = $("#settingsDrawer");
+  const presetBtns = [...document.querySelectorAll("[data-preset]")];
   const concurrencyEl = $("#concurrency");
   const delayEl = $("#delay");
   const folderEl = $("#folder");
+  const totalEl = $("#total");
+  const okEl = $("#ok");
+  const failEl = $("#fail");
+  const waitEl = $("#wait");
+  const beltEl = $("#belt");
+  const barEl = $("#bar");
+  const logPanel = $("#logPanel");
+  const logCountEl = $("#logCount");
+  const logEl = $("#log");
+
   let settingsLoaded = false;
   let settingsTouched = false;
   let pendingStart = false;
+  let composingNew = false;
+  let lastState = null;
 
-  // Settings persist across sessions. Save on change and when the popup hides,
-  // not only on Start: a user who adjusts a dial and closes the popup expects
-  // the value back. Start still saves, and writes the clamped value back to the
-  // controls so the UI shows what will actually run (1-200 / 0-10000 ms).
   function readSettings() {
     const parsedConc = parseInt(concurrencyEl.value, 10);
     const parsedDelay = parseInt(delayEl.value, 10);
@@ -57,16 +96,24 @@
       subfolder: folderEl.checked,
     };
   }
+
+  function updateSettingsUI() {
+    const s = readSettings();
+    settingsSummary.textContent = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${s.subfolder ? M("subfolderOn") : M("subfolderOff")}`;
+    const key = `${s.concurrency},${s.delay}`;
+    for (const btn of presetBtns) {
+      btn.setAttribute("aria-pressed", btn.dataset.preset === key ? "true" : "false");
+    }
+  }
+
   function saveSettings() {
-    // The sync load below is async; a popup hidden before it lands must not
-    // write the HTML defaults (10/0/true) over the user's saved values.
     if (!settingsLoaded && !settingsTouched) return null;
     const settings = readSettings();
     chrome.storage.sync.set(settings);
     return settings;
   }
+
   chrome.storage.sync.get({ concurrency: 10, delay: 0, subfolder: true }, (s) => {
-    // A user edit that raced the load wins; never overwrite it with stale data.
     if (!settingsTouched) {
       const parsedConc = parseInt(s.concurrency, 10);
       const parsedDelay = parseInt(s.delay, 10);
@@ -75,27 +122,41 @@
       folderEl.checked = !!s.subfolder;
     }
     settingsLoaded = true;
+    updateSettingsUI();
     if (pendingStart) {
       pendingStart = false;
       start();
     }
   });
+
   function markSettingsTouched(save) {
     settingsTouched = true;
+    updateSettingsUI();
     if (save) saveSettings();
   }
+
   concurrencyEl.addEventListener("input", () => markSettingsTouched(false));
   delayEl.addEventListener("input", () => markSettingsTouched(false));
   concurrencyEl.addEventListener("change", () => markSettingsTouched(true));
   delayEl.addEventListener("change", () => markSettingsTouched(true));
   folderEl.addEventListener("change", () => markSettingsTouched(true));
-  const totalEl = $("#total");
-  const okEl = $("#ok");
-  const failEl = $("#fail");
-  const waitEl = $("#wait");
-  const beltEl = $("#belt");
-  const barEl = $("#bar");
-  const logEl = $("#log");
+  updateSettingsUI();
+
+  settingsToggle.addEventListener("click", () => {
+    const open = settingsDrawer.hidden;
+    settingsDrawer.hidden = !open;
+    settingsToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  for (const btn of presetBtns) {
+    btn.addEventListener("click", () => {
+      if (concurrencyEl.disabled) return;
+      const [c, d] = btn.dataset.preset.split(",");
+      concurrencyEl.value = c;
+      delayEl.value = d;
+      markSettingsTouched(true);
+    });
+  }
 
   urlsEl.setAttribute("aria-label", M("urlsAria"));
   beltEl.setAttribute("aria-label", M("progressAria"));
@@ -108,17 +169,12 @@
   resumeBtn.textContent = M("resume");
   resumeX.textContent = M("resumeDismiss");
 
-  let seenTotal = 0; // logical count of log entries already rendered (survives trimming)
-  let seenDropped = 0; // how many trimmed front entries were already removed from the DOM
+  let seenTotal = 0;
+  let seenDropped = 0;
 
-  // -- draft persistence --
-  // An unstarted URL list is the user's accumulated work; losing it because the
-  // popup closed (one stray click) or the browser restarted is brutal. Keep it
-  // in storage.local — unlike session, that survives a browser exit — and
-  // commit-clear on Start.
   let draftTimer = null;
   let draftCache = "";
-  let currentRunning = null; // null until the first state arrives
+  let currentRunning = null;
   function saveDraftSoon() {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(() => {
@@ -126,12 +182,7 @@
       chrome.storage.local.set({ draft: urlsEl.value });
     }, 250);
   }
-  // The popup can die inside the debounce window (paste, then a stray click
-  // closes it 100ms later) — exactly the loss this feature exists to prevent.
-  // visibilitychange fires before teardown and extension API calls still go
-  // through, so flush any pending save here. Guarded on draftTimer: after
-  // Start commits the list, the timer is nulled and this must NOT resurrect
-  // the cleared draft.
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden") return;
     if (draftTimer !== null) {
@@ -139,28 +190,21 @@
       draftTimer = null;
       chrome.storage.local.set({ draft: urlsEl.value });
     }
-    // Also catches a dial edited just before the popup closed, even if the
-    // input's change event never fired.
     saveSettings();
   });
-  // Wait for BOTH the saved draft and a non-running state before restoring:
-  // while a batch runs the editor is disabled, and restoring between those two
-  // async results made the next-batch draft appear only sometimes. If the user
-  // keeps the popup open, restore once the batch finishes instead.
+
   function maybeRestoreDraft() {
     if (currentRunning === false && draftCache && !urlsEl.value && !urlsEl.disabled) {
       urlsEl.value = draftCache;
       updateStartLabel();
     }
   }
+
   chrome.storage.local.get("draft", (d) => {
     draftCache = (d && d.draft) || "";
     maybeRestoreDraft();
   });
 
-  // A line only counts if it is a complete http(s) URL with a host. The old
-  // prefix-only test let "https://" through to Chrome, which then failed with a
-  // raw English "Invalid URL" instead of the pre-flight invalid-line count.
   function validUrl(line) {
     const value = line.replace(/^\uFEFF/, "").trim();
     if (!/^https?:\/\//i.test(value)) return null;
@@ -172,9 +216,6 @@
     }
   }
 
-  // CSV rows commonly wrap the URL in a column ("name,url") or quote it because
-  // the query string contains a comma. Pull URL cells out instead of dumping
-  // the raw row into the editor, where every header row became an invalid line.
   function csvCells(line) {
     const cells = [];
     let cur = "";
@@ -197,6 +238,7 @@
     cells.push(cur);
     return cells;
   }
+
   function urlsFromCsv(text) {
     const urls = [];
     for (const line of text.split(/\r?\n/)) {
@@ -208,13 +250,11 @@
     return urls;
   }
 
-  // Parse the textarea into the unique, valid URL list plus what was skipped.
   function parseInput() {
     const lines = urlsEl.value
       .split("\n")
       .map((l) => l.replace(/^\uFEFF/, "").trim())
       .filter(Boolean);
-    // URL schemes are case-insensitive (RFC 3986), so HTTP:// / HTTPS:// are valid.
     const valid = lines.map(validUrl).filter(Boolean);
     const seen = new Set();
     const urls = [];
@@ -222,17 +262,43 @@
     return { urls, invalid: lines.length - valid.length, dups: valid.length - urls.length };
   }
 
-  // The Start button doubles as a pre-flight readout: it shows how many links
-  // will actually be queued, so a paste is confirmed at a glance before committing.
   function updateStartLabel() {
-    const n = parseInput().urls.length;
+    const { urls, invalid, dups } = parseInput();
+    const n = urls.length;
     startBtn.textContent = n ? `${M("start")} · ${n}` : M("start");
+    startBtn.disabled = !!currentRunning || n === 0;
+    clearBtn.hidden = !urlsEl.value.trim();
+
+    preflightMain.textContent = n ? M("linksReady", n) : M("emptyHint");
+    preflightMain.classList.toggle("has-links", n > 0);
+    const warnParts = [];
+    if (invalid) warnParts.push(M("ignoredInvalid", invalid));
+    if (dups) warnParts.push(M("ignoredDuplicate", dups));
+    const warnText = warnParts.join(" · ");
+    preflightWarn.hidden = !warnText;
+    preflightWarn.textContent = warnText;
   }
+
   updateStartLabel();
   urlsEl.addEventListener("input", () => {
     draftCache = urlsEl.value;
     updateStartLabel();
     saveDraftSoon();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (urlsEl.disabled) return;
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    urlsEl.value = "";
+    draftCache = "";
+    chrome.storage.local.remove("draft");
+    updateStartLabel();
+    urlsEl.focus();
+  });
+
+  importBtn.addEventListener("click", () => {
+    if (!urlsEl.disabled) fileInput.click();
   });
 
   function logLine(text, cls) {
@@ -242,46 +308,88 @@
     logEl.prepend(d);
   }
 
+  function syncLogPanel() {
+    const count = logEl.children.length;
+    logCountEl.textContent = String(count);
+    logPanel.hidden = count === 0;
+  }
+
   function renderState(st) {
+    lastState = st;
+    if (st.running) composingNew = false;
+
     const done = st.stats.ok + st.stats.fail;
+    const rem = Math.max(0, st.stats.total - done);
     totalEl.textContent = st.stats.total;
     okEl.textContent = st.stats.ok;
     failEl.textContent = st.stats.fail;
-    waitEl.textContent = st.stats.total - done;
+    waitEl.textContent = rem;
+
     const pct = st.stats.total ? Math.round((done / st.stats.total) * 100) : 0;
+    pctText.textContent = `${pct}%`;
+    fracText.textContent = `${done} / ${st.stats.total}`;
     barEl.style.width = `${pct}%`;
     beltEl.setAttribute("aria-valuenow", pct);
 
-    startBtn.disabled = st.running;
-    stopBtn.disabled = !st.running;
-    urlsEl.disabled = st.running;
+    const finished = !st.running && !st.paused && st.stats.total > 0;
+    barEl.className = finished ? (st.stats.fail ? "fill done-warn" : "fill done-ok") : "fill";
+
+    if (st.running && st.paused) {
+      statusPill.className = "status-pill paused";
+      statusPill.textContent = M("statusPaused");
+    } else if (st.running) {
+      statusPill.className = "status-pill running";
+      statusPill.textContent = M("downloading");
+    } else if (st.stats.fail > 0) {
+      statusPill.className = "status-pill err";
+      statusPill.textContent = M("statusDoneWarn");
+    } else {
+      statusPill.className = "status-pill ok";
+      statusPill.textContent = M("statusDone");
+    }
+
     currentRunning = st.running;
-    // Concurrency/delay are read only at Start; lock them while running so the
-    // controls don't appear to do something they can't.
+    urlsEl.disabled = st.running;
     concurrencyEl.disabled = st.running;
     delayEl.disabled = st.running;
     folderEl.disabled = st.running;
     maybeRestoreDraft();
-    // Offer a retry once the batch is over and something failed.
+    updateStartLabel();
+
+    const hasBatch = st.running || st.paused || st.stats.total > 0;
+    const showMonitor = hasBatch && !composingNew;
+    preparePane.hidden = showMonitor;
+    monitorPane.hidden = !showMonitor;
+
+    tileTotal.hidden = st.running || st.paused;
+    tileWait.hidden = !st.running && !st.paused;
+
+    const conc = st.concurrency || readSettings().concurrency;
+    popupConc.textContent = `${M("concurrency")} ${conc}`;
+    heroSub.hidden = !st.running && !st.paused;
+    if (!st.running) popupBytes.hidden = true;
+
+    const showFolder = !!st.folder && !st.running && !st.paused && st.stats.ok > 0;
+    folderStrip.hidden = !showFolder;
+    if (showFolder) folderPathText.textContent = st.folder;
+
+    stopBtn.disabled = !st.running;
+    stopBtn.hidden = !st.running;
     const failed = st.failed || 0;
     retryBtn.hidden = st.running || !failed;
     retryBtn.textContent = `${M("retryFailed")} · ${failed}`;
-    // The yellow service slot holds one action at a time: Pause while running,
-    // Resume while paused, Retry after a finished batch with failures.
+    newBatchBtn.hidden = st.running;
+    newBatchBtn.className = failed ? "btn btn-secondary" : "btn btn-primary";
     popupPause.hidden = !st.running || st.paused;
     popupResume.hidden = !st.paused;
     document.body.classList.toggle("paused", !!st.paused);
     tileFail.setAttribute("aria-disabled", failed ? "false" : "true");
+
     const resumable = !st.running && (st.pendingResume || 0) > 0;
     resumeBar.hidden = !resumable;
     if (resumable) resumeText.textContent = M("resumeAsk", st.pendingResume);
-    // The dashboard has nothing to show before a batch exists — opening it then
-    // is an empty machine room, so the door stays hidden until there is state.
     dashBtn.hidden = !st.running && !st.paused && st.stats.total === 0 && !resumable;
 
-    // Render by logical index so front-trimming of the capped log doesn't
-    // desync the view. total = entries ever produced this run; st.log holds the
-    // last (total - dropped) of them. A drop in total means a new run -> rebuild.
     const dropped = st.dropped || 0;
     const total = dropped + st.log.length;
     if (total < seenTotal) {
@@ -289,9 +397,6 @@
       seenTotal = 0;
       seenDropped = 0;
     }
-    // The state log is capped; keep the DOM in step or an open popup keeps
-    // showing entries the state already dropped (e.g. the original Skipped
-    // line plus the end-of-batch restatement).
     if (dropped > seenDropped) {
       let remove = dropped - seenDropped;
       while (remove-- > 0 && logEl.lastElementChild) logEl.lastElementChild.remove();
@@ -302,6 +407,7 @@
       logLine(e.text, e.cls);
     }
     seenTotal = total;
+    syncLogPanel();
   }
 
   chrome.runtime.onMessage.addListener((msg) => {
@@ -314,8 +420,6 @@
   });
 
   function start() {
-    // If Start is pressed before the async settings load lands, wait for it:
-    // starting with the HTML defaults would both use and save the wrong settings.
     if (!settingsLoaded && !settingsTouched) {
       pendingStart = true;
       return;
@@ -324,16 +428,14 @@
     const { urls, invalid, dups } = parseInput();
     if (!urls.length) {
       logLine(M("noUrls"), "err");
+      syncLogPanel();
       return;
     }
-    // Locally-added lines (the "no URLs" error) aren't counted in seenTotal,
-    // so the incoming batch's log would otherwise render above a stale error.
+    composingNew = false;
     logEl.innerHTML = "";
     seenTotal = 0;
     seenDropped = 0;
-    // The list is committed to the batch now — drop the draft (and any save
-    // still pending in the debounce window, which would resurrect it; null the
-    // timer so the visibilitychange flush can't resurrect it either).
+    syncLogPanel();
     clearTimeout(draftTimer);
     draftTimer = null;
     chrome.storage.local.remove("draft");
@@ -342,13 +444,27 @@
     concurrencyEl.value = settings.concurrency;
     delayEl.value = settings.delay;
     chrome.storage.sync.set(settings);
+    updateSettingsUI();
     chrome.runtime.sendMessage({ cmd: "start", urls, ...settings, invalid, dups });
   }
 
   startBtn.addEventListener("click", start);
   retryBtn.addEventListener("click", () => {
     retryBtn.hidden = true;
+    composingNew = false;
     chrome.runtime.sendMessage({ cmd: "retry" });
+  });
+  newBatchBtn.addEventListener("click", () => {
+    composingNew = true;
+    if (lastState) renderState(lastState);
+    else {
+      preparePane.hidden = false;
+      monitorPane.hidden = true;
+    }
+    urlsEl.focus();
+  });
+  openFolderBtn.addEventListener("click", () => {
+    chrome.runtime.sendMessage({ cmd: "openFolder" });
   });
   tileFail.addEventListener("click", () => {
     if (tileFail.getAttribute("aria-disabled") === "true") return;
@@ -364,42 +480,25 @@
     chrome.runtime.sendMessage({ cmd: "resume" });
   });
   resumeBtn.addEventListener("click", () => {
+    composingNew = false;
     chrome.runtime.sendMessage({ cmd: "resumeBatch" });
   });
   resumeX.addEventListener("click", () => {
     chrome.runtime.sendMessage({ cmd: "dismissResume" });
   });
 
-  // -- drop a .txt/.csv of URLs anywhere on the popup --
-  // Handlers live on document because disabled elements swallow no events and
-  // a drop outside the textarea would otherwise navigate the popup.
   const MAX_DROP_BYTES = 5 * 1024 * 1024;
-  document.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    if (!urlsEl.disabled) document.body.classList.add("dragging");
-  });
-  document.addEventListener("dragleave", (e) => {
-    if (!e.relatedTarget) document.body.classList.remove("dragging");
-  });
-  document.addEventListener("drop", async (e) => {
-    e.preventDefault();
-    document.body.classList.remove("dragging");
+  async function ingestFiles(fileList) {
     if (urlsEl.disabled) return;
-    const files = [...(e.dataTransfer?.files || [])].filter(
+    const files = [...(fileList || [])].filter(
       (f) =>
         f.size <= MAX_DROP_BYTES &&
-        // text files only — a mis-dropped PNG would flood the editor with
-        // mojibake. Match MIME or extension: Windows registers .csv as
-        // application/vnd.ms-excel when Excel is installed, and some sources
-        // deliver no MIME type at all.
         (f.type.startsWith("text/") || /\.(txt|csv)$/i.test(f.name))
     );
     if (!files.length) return;
     const blocks = await Promise.all(
       files.map(async (f) => {
         const text = (await f.text().catch(() => "")).replace(/^\uFEFF/, "");
-        // A .csv row is data, not a URL line: extract the URL cells. Keep the
-        // raw text when nothing matches so the user can see what was dropped.
         if (f.type === "text/csv" || /\.csv$/i.test(f.name)) {
           const urls = urlsFromCsv(text);
           if (urls.length) return urls.join("\n");
@@ -414,9 +513,26 @@
     draftCache = urlsEl.value;
     updateStartLabel();
     saveDraftSoon();
+  }
+
+  fileInput.addEventListener("change", async () => {
+    await ingestFiles(fileInput.files);
+    fileInput.value = "";
   });
 
-  // Ctrl/Cmd + Enter from the URL field launches the batch.
+  document.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (!urlsEl.disabled) document.body.classList.add("dragging");
+  });
+  document.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget) document.body.classList.remove("dragging");
+  });
+  document.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    document.body.classList.remove("dragging");
+    await ingestFiles(e.dataTransfer?.files);
+  });
+
   urlsEl.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !startBtn.disabled) {
       e.preventDefault();
@@ -428,4 +544,18 @@
     stopBtn.disabled = true;
     chrome.runtime.sendMessage({ cmd: "stop" });
   });
+
+  const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+  setInterval(() => {
+    if (document.hidden || !currentRunning) return;
+    chrome.runtime.sendMessage({ cmd: "bytes" }, (b) => {
+      if (chrome.runtime.lastError) return;
+      if (b && b.received > 0) {
+        popupBytes.hidden = false;
+        popupBytes.textContent = b.total ? `${mb(b.received)} / ${mb(b.total)}` : mb(b.received);
+      } else {
+        popupBytes.hidden = true;
+      }
+    });
+  }, 1000);
 })();

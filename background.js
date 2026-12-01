@@ -87,6 +87,7 @@ function publicState() {
   return {
     running: state.running,
     paused: state.paused,
+    concurrency: state.concurrency,
     stats: state.stats,
     failed: failCount(),
     log: state.log,
@@ -609,6 +610,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       }
     } else if (msg.cmd === "getFull") {
       sendResponse({ state: { ...publicState(), entries: state.entries } });
+    } else if (msg.cmd === "openFolder") {
+      if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
+        chrome.downloads.showDefaultFolder();
+      }
+      sendResponse({ ok: true });
     } else if (msg.cmd === "bytes") {
       // On-demand byte totals: polling downloads.search only while a view asks
       // keeps the onChanged path free of per-chunk bookkeeping.

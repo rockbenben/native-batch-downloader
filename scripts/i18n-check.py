@@ -7,21 +7,16 @@ Run from anywhere; checks, per locale:
   2. the locale directory set matches the shipped registry
   3. key set AND order identical to en
   4. $1/$2 placeholder multiset identical to en per key
-  5. frozen display-font keys (title/start/stop/retryFailed/pause/resume/
-     resumeDismiss) unchanged versus HEAD — changing one means re-running
-     scripts/subset-display-fonts.py, so it must be a deliberate act
-     (extName is excluded: it only shows in the browser chrome)
-  6. the placeholder keeps its two example URL lines
-  7. no untranslated prose: a >=4-word sentence identical to English is a
+  5. the placeholder keeps its two example URL lines
+  6. no untranslated prose: a >=4-word sentence identical to English is a
      missed translation (brand keys exempt)
 
 Exits non-zero on any finding; this is the CI gate, not a report.
 """
-import json, subprocess, sys, collections, pathlib
+import json, sys, collections, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOCALES = ROOT / "_locales"
-FROZEN = ["title", "start", "stop", "retryFailed", "pause", "resume", "resumeDismiss"]  # == subset DISPLAY_KEYS; extName is not display-font rendered
 SHIPPED = {"en", "ar", "bn", "de", "es", "fa", "fil", "fr", "hi", "id", "it",
            "ja", "ko", "nl", "pl", "pt_BR", "ru", "th", "tr", "uk", "ur", "vi",
            "zh_CN", "zh_TW"}
@@ -71,16 +66,6 @@ for p in sorted(LOCALES.iterdir()):
         continue
     if dups:
         problems.append(f"{loc}: DUPLICATE keys {sorted(set(dups))} — the earlier entry is silently dead")
-    old = subprocess.run(
-        ["git", "show", f"HEAD:_locales/{loc}/messages.json"],
-        cwd=ROOT, capture_output=True)
-    if old.returncode == 0:
-        old_data = json.loads(old.stdout.decode("utf-8"))
-        for k in FROZEN:
-            if k in old_data and data.get(k, {}).get("message") != old_data[k]["message"]:
-                problems.append(
-                    f"{loc}: FROZEN key {k} changed: {old_data[k]['message']!r} -> "
-                    f"{data.get(k, {}).get('message')!r} — rerun scripts/subset-display-fonts.py")
     baseline[loc] = data
 
 if "en" not in baseline:

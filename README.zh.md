@@ -111,7 +111,7 @@ PDF 等常规文档类型完全不受影响，直接用就行。
 本扩展无构建步骤——纯 HTML/CSS/JS，直接「加载已解压的扩展程序」即可。
 
 - 跑行为测试（headless Chrome 经 CDP 驱动）：`node scripts/run-tests.mjs`
-- 修改任何语言的 `title`/`start`/`stop`/`retryFailed`/`pause`/`resume`/`resumeDismiss` 消息或新增语言后，需重新生成打包的展示字体子集：先 `pip install fonttools brotli`，再 `python scripts/subset-display-fonts.py`（缺字会直接报错）。`python scripts/subset-display-fonts.py --check` 用于校验已提交的字体是否仍覆盖这些文案。
+- 校验 24 种语言的文案与占位符一致性：`python scripts/i18n-check.py`
 - 生成商店上传包：`python scripts/package.py`
 
 ## 关于 365 开源计划

@@ -34,7 +34,6 @@ RUNTIME = [
 RUNTIME_DIRS = {
     "_locales": "**/messages.json",
     "icons": "*.png",
-    "fonts": "*.woff2",
 }
 
 
@@ -94,17 +93,6 @@ def validate(files: list) -> None:
                 continue
             if ref not in rel:
                 fail(f"{page} references {ref} but it is not packaged")
-
-    # every font the stylesheets load must be in the package, and vice versa
-    font_refs = set()
-    for sheet in ("popup.css", "dashboard.css"):
-        css = (ROOT / sheet).read_text("utf-8")
-        font_refs |= set(re.findall(r'url\("(fonts/[^"]+)"\)', css))
-    packaged_fonts = {p for p in rel if p.startswith("fonts/")}
-    if missing := font_refs - packaged_fonts:
-        fail(f"stylesheets load unpackaged fonts: {sorted(missing)}")
-    if orphans := packaged_fonts - font_refs:
-        fail(f"packaged fonts nothing references: {sorted(orphans)}")
 
     # default locale must exist
     if f"_locales/{manifest['default_locale']}/messages.json" not in rel:

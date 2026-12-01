@@ -98,6 +98,16 @@ const SAVED_FULL = encodeURIComponent(JSON.stringify({
   folder: "BatchDL/2026-10-27",
   entries: { u0: { label: "alpha.txt", status: "ok" }, u1: { label: "beta.txt", status: "ok" } },
 }));
+const DASH_TOOLS_FULL = encodeURIComponent(JSON.stringify({
+  running: true, paused: false, stats: { total: 4, ok: 1, fail: 1 },
+  failed: 1, log: [], dropped: 0, pendingResume: 0,
+  entries: {
+    "https://example.com/a.zip": { label: "a.zip", status: "active" },
+    "https://example.com/b.zip": { label: "b.zip", status: "wait" },
+    "https://example.com/c.pdf": { label: "c.pdf", status: "ok" },
+    "https://example.com/d.bin": { label: "d.bin", status: "fail", reason: "HTTP 403 Forbidden" },
+  },
+}));
 const RACE_SEED = encodeURIComponent(JSON.stringify({ concurrency: 3, delay: 500, subfolder: false }));
 const TESTS = [
   {
@@ -292,6 +302,46 @@ const TESTS = [
       afterFinal: 3,
       rows: 2,
       finalOk: "2",
+    },
+  },
+  {
+    name: "preflight-ui-test",
+    url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}`,
+    file: "preflight-ui-test.js",
+    expect: {
+      preflightMain: "Valid links: 2",
+      preflightWarn: "Invalid: 1 · Duplicates: 1",
+      clearVisible: true,
+      clearedEmpty: true,
+      clearHidden: true,
+      startDisabledWhenEmpty: true,
+      drawerInitiallyHidden: true,
+      drawerOpened: true,
+      presetConc: "3",
+      presetDelay: "500",
+      savedConc: 3,
+      savedDelay: 500,
+      summaryHasPreset: true,
+      monitorShownRunning: true,
+      newBatchVisible: true,
+      backToPrepare: true,
+    },
+  },
+  {
+    name: "dashboard-tools-test",
+    url: `http://127.0.0.1:${PORT}/scripts/dev-harness-dash.html?ci=${Date.now()}&full=${DASH_TOOLS_FULL}`,
+    file: "dashboard-tools-test.js",
+    expect: {
+      chipTotal: "4",
+      chipActive: "1",
+      chipWait: "1",
+      chipOk: "1",
+      chipFail: "1",
+      copyFailedVisible: true,
+      searchRows: 1,
+      noMatchRows: 0,
+      noMatchMsg: true,
+      failFilterRows: 1,
     },
   },
 ];

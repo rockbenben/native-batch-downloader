@@ -14,40 +14,10 @@ node scripts/smoke.mjs                             # real-install: SW + contextM
                                                    # stable ignores --load-extension)
 python store-assets/flatten.py --check             # store images: exact sizes, 24-bit RGB (local only —
                                                    # store PNGs are generated output, gitignored)
-python scripts/subset-display-fonts.py             # font coverage (fails on missing glyphs)
-python scripts/subset-display-fonts.py --check     # committed fonts/ still cover the current display strings
 python scripts/release-notes.py --check            # both changelogs carry a section for manifest's version
 ```
 
 Every gate was sabotage-tested (break it → go red → restore). Keep it that way when editing gates.
-
-The dev-only Python dependencies (fontTools, brotli) are declared as ranges in
-`requirements-dev.txt`; setup-python caches pip against that file, so CI
-installs the font tooling from cache.
-
-## Frozen display keys
-
-`title`, `start`, `stop`, `retryFailed`, `pause`, `resume`, `resumeDismiss` are
-baked into the per-script display-font subsets in `fonts/` — they are the
-strings rendered in the display font (the title and every button label). The
-set must stay in sync with `DISPLAY_KEYS` in the subset script and with
-`FROZEN` in `i18n-check.py`; `extName` shows only in browser chrome, not in
-display-font UI, so it is not frozen. Changing any of their values in any
-locale REQUIRES rerunning `scripts/subset-display-fonts.py` (needs network;
-retry on `IncompleteRead`; byte-churn-only subsets can be `git checkout`-reverted,
-glyph-changed ones must be committed). `i18n-check.py` fails on frozen-key
-drift, and `subset-display-fonts.py --check` fails when the committed subsets
-no longer cover the current strings.
-
-A display-font string that is missing from the subsets does not fail loudly —
-the browser falls back to a system font for just the missing characters, so
-the label renders half in the display font and half in a fallback. That is why
-the key list is pinned from three places instead of one.
-
-The freeze check compares the working tree against `HEAD`, so editing a frozen
-key turns `i18n-check.py` red immediately and it stays red until the locale
-change and the re-baked fonts are committed together. That is the intended
-"deliberate act" signal, not a broken gate — commit both in the same commit.
 
 ## CSS single source
 

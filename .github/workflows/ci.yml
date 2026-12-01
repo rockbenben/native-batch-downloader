@@ -63,8 +63,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "${{ env.PYTHON_VERSION }}"
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
 
       - name: JS syntax
         run: |
@@ -72,7 +70,7 @@ jobs:
           node --check popup.js
           node --check dashboard.js
 
-      - name: locale parity, placeholders, frozen keys
+      - name: locale parity & placeholders
         run: python scripts/i18n-check.py
 
       - name: package gate (runtime file + asset cross-references)
@@ -82,23 +80,6 @@ jobs:
 
       - name: behavior tests (popup/dashboard/background over CDP)
         run: node scripts/run-tests.mjs
-
-      - name: display-font coverage of the committed subsets
-        run: |
-          pip install -r requirements-dev.txt
-          python scripts/subset-display-fonts.py --check
-
-      - name: display-font source coverage
-        # The rebuild is network-bound (it pulls ~40 MB of Noto/Google sources)
-        # and only proves the SOURCE fonts can render the current strings.
-        # --check above already proves the committed subsets cover them, and
-        # the author re-bakes locally, so this only runs for a release —
-        # where a font that cannot render the shipped copy would matter most.
-        if: github.ref_type == 'tag'
-        run: |
-          python scripts/subset-display-fonts.py
-          # the gate is glyph coverage, not recompased bytes — ship what is committed
-          git checkout -- fonts/
 
       - name: release notes exist for the current version
         # Both changelogs must carry a section for the version in
