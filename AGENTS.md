@@ -14,7 +14,6 @@ node scripts/smoke.mjs                             # real-install: SW + contextM
                                                    # stable ignores --load-extension)
 python store-assets/flatten.py --check             # store images: exact sizes, 24-bit RGB (local only —
                                                    # store PNGs are generated output, gitignored)
-python scripts/release-notes.py --check            # both changelogs carry a section for manifest's version
 ```
 
 Every gate was sabotage-tested (break it → go red → restore). Keep it that way when editing gates.
@@ -64,15 +63,10 @@ Plain-version bumps, push, tags and store publishing each need explicit user
 approval. The order that works:
 
 1. Bump the version in `manifest.json`.
-2. Land a `## [X.Y.Z] - <date>` section in BOTH `CHANGELOG.md` and
-   `CHANGELOG.zh.md` — the two sections are concatenated (English first) as
-   the GitHub Release notes. Keep-a-changelog layout: the version section
-   follows the preamble directly, and a release leaves no empty `[Unreleased]`
-   section behind.
-3. `scripts/release-notes.py --check` (a CI gate on every push) fails if
-   either changelog lacks the section for the version in `manifest.json`, so
-   a version bump without its sections goes red immediately.
-4. Push to main, then `git tag vX.Y.Z && git push --tags`.
+2. Push to main, then create and push the release tag with
+   `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+GitHub generates the release notes from repository changes.
 
 CI's release job runs only for a tag, only after the gates passed, and only
 when the tag matches manifest.json. It builds the store zip and publishes the
@@ -81,5 +75,4 @@ manual, and the store listing copy lives outside this repo.
 
 The tag-vs-manifest check is its own job, so a mistyped tag fails in seconds
 instead of after the whole gate suite. The release step is idempotent: re-
-running a tag updates the existing release instead of failing on "release
-already exists".
+running a tag replaces the existing release ZIP and preserves its notes.

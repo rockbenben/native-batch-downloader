@@ -81,12 +81,6 @@ jobs:
       - name: behavior tests (popup/dashboard/background over CDP)
         run: node scripts/run-tests.mjs
 
-      - name: release notes exist for the current version
-        # Both changelogs must carry a section for the version in
-        # manifest.json. Checking it on every push catches a version bump
-        # without its changelog sections here, not at release time.
-        run: python scripts/release-notes.py --check
-
   release:
     needs: [tag-version, gates]
     if: github.ref_type == 'tag' && needs.tag-version.result == 'success' && needs.gates.result == 'success'
@@ -103,9 +97,6 @@ jobs:
       - name: build the store zip
         run: python scripts/package.py
 
-      - name: build the release notes
-        run: python scripts/release-notes.py "${GITHUB_REF_NAME#v}" > notes.md
-
       - name: publish the GitHub Release
         env:
           GH_TOKEN: "${{ github.token }}"
@@ -115,8 +106,8 @@ jobs:
           # failing on "release already exists".
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" native-batch-downloader-v*.zip --clobber
-            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md --title "$GITHUB_REF_NAME"
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME"
           else
             gh release create "$GITHUB_REF_NAME" native-batch-downloader-v*.zip \
-              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+              --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
           fi
