@@ -63,7 +63,7 @@
   "openFolder": { "message": "開啟預設下載資料夾" },
   "logTitle": { "message": "即時紀錄" },
   "searchPlaceholder": { "message": "搜尋檔名、連結或錯誤原因…" },
-  "copyFailed": { "message": "複製失敗 · $1" },
+  "copyFailed": { "message": "複製失敗項：$1" },
   "copyVisible": { "message": "複製列表 · $1" },
   "copiedCount": { "message": "已複製 · $1" },
   "noMatches": { "message": "沒有符合目前篩選或搜尋的連結" }

@@ -257,10 +257,7 @@
         remove: (key) => delete window.fakeSession[key],
       },
       local: {
-        get: (key, cb) => {
-          if (typeof key === "string") cb({ [key]: window.fakeLocal[key] });
-          else cb({ ...window.fakeLocal });
-        },
+        get: async (key) => ({ [key]: window.fakeLocal[key] }),
         set: async (obj) => Object.assign(window.fakeLocal, obj),
         remove: (key) => { delete window.fakeLocal[key]; },
       },

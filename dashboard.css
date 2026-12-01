@@ -13,7 +13,7 @@ body.dash {
   border: 1px solid var(--border-strong);
   border-radius: 18px;
   box-shadow: var(--shadow-md);
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* ----- sticky top bar ----- */

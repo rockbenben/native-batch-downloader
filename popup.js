@@ -200,12 +200,11 @@
     }
   }
 
-  function loadDraft() {
-    chrome.storage.local.get("draft", (d) => {
-      if (urlsEl.value || starting) return;
-      draftCache = (d && d.draft) || "";
-      maybeRestoreDraft();
-    });
+  async function loadDraft() {
+    const { draft = "" } = await chrome.storage.local.get("draft").catch(() => ({}));
+    if (urlsEl.value || starting) return;
+    draftCache = draft;
+    maybeRestoreDraft();
   }
 
   loadDraft();
@@ -479,15 +478,19 @@
     composingNew = false;
     chrome.runtime.sendMessage({ cmd: "retry" });
   });
-  newBatchBtn.addEventListener("click", () => {
+  function showPrepare() {
     composingNew = true;
     if (lastState) renderState(lastState);
     else {
       preparePane.hidden = false;
       monitorPane.hidden = true;
     }
-    loadDraft();
     urlsEl.focus();
+  }
+
+  newBatchBtn.addEventListener("click", () => {
+    showPrepare();
+    loadDraft();
   });
   openFolderBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ cmd: "openFolder" });
@@ -534,10 +537,13 @@
     );
     const block = blocks.filter(Boolean).join("\n");
     if (!block || urlsEl.disabled) return;
+    if (preparePane.hidden && !urlsEl.value) await loadDraft();
+    if (urlsEl.disabled) return;
     const cur = urlsEl.value.trim();
     urlsEl.value = (cur ? cur + "\n" : "") + block + "\n";
     draftCache = urlsEl.value;
-    updateStartLabel();
+    if (preparePane.hidden) showPrepare();
+    else updateStartLabel();
     saveDraftSoon();
   }
 

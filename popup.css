@@ -21,6 +21,7 @@
   --accent-hover: #1C42B5;
   --accent-soft: #EBF0FD;
   --on-accent: #FFFFFF;
+  --on-primary: var(--on-accent);
   --ok: #15804A;
   --ok-soft: #E8F6EE;
   --warn: #B45309;
@@ -62,6 +63,7 @@
     --accent-hover: #628DF6;
     --accent-soft: rgba(76, 123, 244, 0.16);
     --on-accent: #FFFFFF;
+    --on-primary: #141518;
     --ok: #34D399;
     --ok-soft: rgba(52, 211, 153, 0.14);
     --warn: #FBBF24;
@@ -720,7 +722,7 @@ textarea#urls::-webkit-scrollbar-thumb {
   padding: 10px 14px;
   border-radius: 11px;
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--on-primary);
   font-size: 13.5px;
   font-weight: 600;
   box-shadow: var(--shadow-cta);
@@ -1028,7 +1030,7 @@ body.paused .belt .fill::after {
 
 .btn-primary {
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {

@@ -68,6 +68,7 @@
   window.fakeLocal.draft = next;
   window.pushState(finished);
   newBatchBtn.click();
+  await settle();
   const restoresNextDraft = ta.value === next && !startBtn.disabled;
 
   window.acceptStart = async () => {
@@ -77,6 +78,26 @@
   startBtn.click();
   await settle();
   const showsFastBatchResult = !monitorPane.hidden && preparePane.hidden;
+
+  const drop = (file) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+  };
+  drop(new File(["ignored"], "image.png", { type: "image/png" }));
+  await settle();
+  const invalidDropKeepsResult = !monitorPane.hidden && preparePane.hidden;
+
+  const imported = "https://example.com/imported.zip";
+  drop(new File([imported], "links.txt", { type: "text/plain" }));
+  // The drop handler reads from both the file and storage before rendering.
+  for (let attempt = 0; attempt < 50 && preparePane.hidden; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const dropOpensPrepare = !preparePane.hidden && monitorPane.hidden;
+  const dropKeepsDraft = ta.value.trim() === next + "\n" + imported;
+  const dropReadyToStart = document.activeElement === ta && !startBtn.disabled &&
+    document.getElementById("preflightMain").textContent === "Valid links: 2";
 
   return JSON.stringify({
     preflightMain,
@@ -98,6 +119,10 @@
     newBatchEmpty,
     restoresNextDraft,
     showsFastBatchResult,
+    invalidDropKeepsResult,
+    dropOpensPrepare,
+    dropKeepsDraft,
+    dropReadyToStart,
     keptDraftAfterRejection,
     opensDefaultFolder,
   });

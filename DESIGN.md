@@ -80,7 +80,7 @@ All colors come from `:root` tokens (and `@media (prefers-color-scheme: dark)` o
 - `--bg`: warm paper-stone canvas (light) / deep slate (dark), with zero background pattern noise.
 - `--surface`, `--surface-subtle`, `--surface-hover`: primary card, recessed strip/metric fill, and hover elevation.
 - `--border` / `--border-strong`: crisp 1px structural framing.
-- `--accent` / `--accent-hover` / `--accent-soft`: primary cobalt CTA, active filter highlight, and progress track fill.
+- `--accent` / `--accent-hover` / `--accent-soft`: primary cobalt CTA, active filter highlight, and progress track fill. `--on-primary` sets a readable text color for solid primary buttons in each theme.
 - Semantic pairs (`--ok`/`--ok-soft`, `--warn`/`--warn-soft`, `--err`/`--err-soft`) carry status meaning alongside explicit glyphs (`✓`, `▸`, `○`, `✗`) so color is never the sole indicator.
 
 ## Typography

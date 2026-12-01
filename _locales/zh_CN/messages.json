@@ -63,7 +63,7 @@
   "openFolder": { "message": "打开默认下载目录" },
   "logTitle": { "message": "实时记录" },
   "searchPlaceholder": { "message": "搜索文件名、链接或错误原因…" },
-  "copyFailed": { "message": "复制失败 · $1" },
+  "copyFailed": { "message": "复制失败项：$1" },
   "copyVisible": { "message": "复制列表 · $1" },
   "copiedCount": { "message": "已复制 · $1" },
   "noMatches": { "message": "没有匹配当前筛选或搜索的链接" }
