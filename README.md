@@ -27,16 +27,16 @@ That also sets the boundary: if a link doesn't download by clicking it in this b
 - **Remembers your settings** -- concurrency, delay, the subfolder toggle, and any custom subfolder name save as soon as you change them (synced to your browser profile); out-of-range values snap to the allowed 1-200 / 0-10000 ms range as soon as you leave the field, and are clamped again when a batch starts.
 - **Badge progress** -- the toolbar icon shows the remaining count while a batch runs, or `II` while paused, so progress stays visible with the popup closed.
 - **Retry failed** -- after a batch ends, one click re-queues every URL that failed, was interrupted, or was abandoned by Stop.
-- **Batch dashboard** -- the door icon in the popup header opens a full-page view: every link with its status and failure reason (400 rows at a time, with **Show more** for larger batches), filter chips, live byte progress, one-click copy of any link, the save folder, and Pause/Resume. The FAIL tile jumps straight to the failures.
+- **Batch dashboard** -- click **All ↗** in the popup to open a full-page view with virtual scrolling for large batches, status filter chips, search by filename/URL/error, one-click copy of visible or failed links, the saved folder path, and Pause/Resume. Clicking the failure link in the popup jumps straight to failed items.
 - **Pause & resume** -- hold new launches while in-flight downloads finish, then continue -- from the popup's Pause/Resume button or the dashboard.
 - **Right-click to collect** -- right-click any link on any page to add it to the popup's draft; start the batch when you have enough.
 - **Survives browser restarts** -- if Chrome restarts mid-batch, every unfinished link is kept -- including one that was already downloading -- and the popup offers to resume them.
 - **Drop a list file** -- drag a `.txt` or `.csv` of URLs onto the popup to load it; CSV rows are read for their URL cells, so exported tables work.
-- **Tidy or custom subfolder** -- files save into `BatchDL/<date>/` inside your Downloads folder by default, or any custom relative subfolder you enter (toggleable), so a 200-file batch doesn't bury everything else. The dashboard and completion view name that folder.
-- **Real-time progress** -- live stats for total / succeeded / failed / remaining, with a progress bar.
+- **Tidy or custom subfolder** -- files save into `BatchDL/<date>/` inside your Downloads folder by default, or any custom relative subfolder you enter (toggleable), so a 200-file batch doesn't bury everything else. Clicking **Open default download folder** reveals the batch's saved folder directly when completed files exist.
+- **Real-time progress** -- live progress headline and bar in the popup, with up to three inline failure rows (showing Chrome's error code) when errors occur.
 - **Any file type** -- PDF, images, videos, archives, executables -- anything a direct URL points to.
 - **Keeps running in the background** -- closing the popup doesn't stop the queue; reopen anytime to resume the live view.
-- **Smart de-duplication** -- duplicate URLs download once, and skipped invalid/duplicate lines are reported in the log.
+- **Smart de-duplication** -- duplicate URLs download once, and skipped invalid or duplicate lines are shown in a preflight note before you start.
 - **Sensible filenames** -- files keep their proper names automatically, whether the name comes from the link or from the server.
 - **24 languages** -- AR, BN, DE, EN, ES, FA, FIL, FR, HI, ID, IT, JA, KO, NL, PL, PT-BR, RU, TH, TR, UK, UR, VI, ZH-CN, ZH-TW.
 
@@ -64,11 +64,11 @@ Install directly from the [Chrome Web Store](https://chromewebstore.google.com/d
 2. Paste direct download URLs into the text area, **one per line** -- or drag a `.txt`/`.csv` file of URLs onto the popup, or right-click links on any page and choose **Add link to batch**. The Start button shows how many valid links it found. An unstarted list is kept if the popup closes or the browser restarts -- reopen and it's still there.
 3. Adjust **Concurrency** (default 6) and **Delay** (default 0 ms) if needed, and choose whether files go into a subfolder inside Downloads (on by default: `BatchDL/<date>/` when blank, or enter a custom relative subfolder name). All settings are remembered for next time.
 4. Click **Start Download** (or press **Ctrl/Cmd+Enter** in the text area).
-5. Watch the log and stats update in real time. You can close the popup -- downloads keep going, and the toolbar badge shows how many are left. Click **Stop** to cancel the batch, including downloads in progress. If Chrome itself restarts mid-batch, every unfinished link survives (in-progress downloads included) and the popup offers to resume them.
-6. Need more room? Click the **door icon** in the popup header -- it appears once a batch exists -- to open the batch dashboard: every link with its status and failure reason (400 rows at a time; **Show more** reveals the rest), filter chips, byte progress, the save folder, and **Pause**. You can also pause/resume from the popup. When a batch has failures, clicking the **FAIL** tile goes straight to them; copy any link from its row. The dashboard's fourth tile counts everything still unfinished (including in-flight downloads), while its **Waiting** filter chip counts only queued links.
-7. If anything failed, a **Retry Failed** button appears after the batch ends -- one click re-queues exactly those URLs.
+5. Watch progress update in real time. You can close the popup -- downloads keep going, and the toolbar badge shows how many are left. Click **Stop** twice to cancel the batch, including downloads in progress. If Chrome itself restarts mid-batch, every unfinished link survives (in-progress downloads included) and the popup offers to resume them.
+6. Need the full list? Click **All ↗** in the popup to open the batch dashboard: virtual-scrolled rows for thousands of links, status filter chips (**All**, **Downloading**, **Waiting**, **Done**, **Failed**), instant search, one-click copy of the visible or failed links, the saved folder path, and **Pause/Resume**. When failures happen in the popup, click the failure count link to jump straight to the **Failed** tab.
+7. After a batch ends, click **Open default download folder** to reveal the saved batch folder directly, or click **Retry Failed** to re-queue every failed URL.
 
-![The batch dashboard: per-link status and reasons, filters, byte progress, pause](assets/dashboard.png)
+![The batch dashboard: per-link status and reasons, filters, search, copy, pause](assets/dashboard.png)
 
 ## Important Notes
 
@@ -82,7 +82,7 @@ The extension declares exactly three permissions and **no host permissions**:
 
 ### URLs must be direct links
 
-If a website generates a temporary download URL via JavaScript after you click a button (e.g. cloud storage "Download" buttons), pasting the page URL won't work. You need the actual file URL. If a link returns an HTML page instead, the batch still saves it as a file but marks it as "a web page, not a file" in the dashboard and log, with a reminder to use the direct file link.
+If a website generates a temporary download URL via JavaScript after you click a button (e.g. cloud storage "Download" buttons), pasting the page URL won't work. You need the actual file URL. If a link returns an HTML page instead, the batch still saves it as a file but marks it as "a web page, not a file" in the popup failure preview and dashboard, with a reminder to use the direct file link.
 
 ### Login state matters
 

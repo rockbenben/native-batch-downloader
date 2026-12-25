@@ -48,9 +48,9 @@
   await bg.send({ cmd: "resume" });
   await tick();
 
-  // Remaining two downloads (items 3 & 4): fail item 3, complete item 4
+  // Remaining two downloads (items 3 & 4): fail item 3 with real error code, complete item 4
   const nextIds = [...bg.activeDownloads.keys()].filter((id) => !firstTwoIds.includes(id));
-  await bg.fireChanged({ id: nextIds[0], state: { current: "interrupted" } });
+  await bg.fireChanged({ id: nextIds[0], state: { current: "interrupted" }, error: { current: "SERVER_FORBIDDEN" } });
   await tick();
   await bg.fireChanged({ id: nextIds[1], state: { current: "complete" } });
   await tick();
@@ -59,7 +59,31 @@
   const doneCountsOk = snap.state.running === false && snap.state.stats.ok === 3 && snap.state.stats.fail === 1;
   const uniquifiedLabelOk = snap.labels[0] === "report-real (1).pdf";
   const webPageMarkedOk = snap.web.includes(1) && snap.reasons[1] === bg.M("webPage");
-  const failedPreviewOk = snap.state.failedItems.length === 1 && snap.state.failedItems[0].url === urls[2];
+  const failedPreviewOk =
+    snap.state.failedItems.length === 1 &&
+    snap.state.failedItems[0].url === urls[2] &&
+    snap.state.failedItems[0].reason === "SERVER_FORBIDDEN" &&
+    snap.reasons[2] === "SERVER_FORBIDDEN";
+
+  // Verify openFolder reveals the last completed download even after cold reload,
+  // and falls back to showDefaultFolder when the file was removed.
+  const shownIds = [];
+  let defaultFolderOpens = 0;
+  const origShow = chrome.downloads.show;
+  const origShowDefault = chrome.downloads.showDefaultFolder;
+  chrome.downloads.show = (id) => { shownIds.push(id); };
+  chrome.downloads.showDefaultFolder = () => { defaultFolderOpens++; };
+
+  bg.dropMemoryForColdReload();
+  await bg.send({ cmd: "openFolder" });
+  const openFolderRevealsSaved = shownIds.length === 1 && shownIds[0] === nextIds[1] && defaultFolderOpens === 0;
+
+  bg.activeDownloads.get(nextIds[1]).exists = false;
+  await bg.send({ cmd: "openFolder" });
+  const openFolderFallsBackWhenMissing = shownIds.length === 1 && defaultFolderOpens === 1;
+
+  chrome.downloads.show = origShow;
+  chrome.downloads.showDefaultFolder = origShowDefault;
 
   // 2. Bounded storage.session write volume on 200-item batch (O(N), never O(N^2))
   bg.stats.sessionWrites = 0;
@@ -110,6 +134,7 @@
     !!(customSug && customSug.filename === "Invoices/Q4/inv.pdf");
   await bg.fireChanged({ id: customId, state: { current: "interrupted" } });
   await tick();
+  const fallbackInterruptedReason = (await bg.send({ cmd: "getSnapshot" })).snapshot.reasons[0] === bg.M("interrupted");
   await bg.send({ cmd: "retry" });
   await tick();
   const retryPreservedCustomFolder = bg.getState().folder === "Invoices/Q4";
@@ -147,11 +172,14 @@
     uniquifiedLabelOk,
     webPageMarkedOk,
     failedPreviewOk,
+    openFolderRevealsSaved,
+    openFolderFallsBackWhenMissing,
     bigOk,
     boundedSessionWrites,
     resumeOffered,
     resumedRunning,
     customFolderRouted,
+    fallbackInterruptedReason,
     retryPreservedCustomFolder,
     invalidFolderFallback,
     directSaveIgnoresFolder,

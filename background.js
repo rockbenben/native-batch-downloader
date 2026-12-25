@@ -126,6 +126,7 @@ function blankState() {
     concurrency: DEFAULT_CONCURRENCY,
     delay: 0,
     folder: null,
+    lastSavedId: null,
     seq: 0,
   };
 }
@@ -197,6 +198,7 @@ function loadState() {
         concurrency: batch.concurrency || DEFAULT_CONCURRENCY,
         delay: batch.delay || 0,
         folder: batch.folder || null,
+        lastSavedId: typeof meta.lastSavedId === "number" ? meta.lastSavedId : null,
         seq: meta.seq || 0,
       };
       return state;
@@ -216,6 +218,7 @@ function serializeMeta() {
     reasons: Object.fromEntries(state.reasons),
     web: [...state.web],
     active: [...state.active.entries()],
+    lastSavedId: state.lastSavedId,
     seq: state.seq,
   };
 }
@@ -490,6 +493,7 @@ function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
     concurrency: conc,
     delay: del,
     folder: targetFolder,
+    lastSavedId: null,
     seq: 0,
   };
 
@@ -558,13 +562,15 @@ chrome.downloads.onChanged.addListener(async (delta) => {
       if (finalLabel && finalLabel !== defaultLabel(idx)) state.labels.set(idx, finalLabel);
       if (item && (item.mime || "").startsWith("text/html")) state.web.add(idx);
       if (state.web.has(idx)) state.reasons.set(idx, M("webPage"));
+      state.lastSavedId = delta.id;
       state.active.delete(delta.id);
       setStatus(idx, OK);
       onSettle();
     });
   } else if (delta.state.current === "interrupted") {
     state.active.delete(delta.id);
-    markFail(idx, M("interrupted"));
+    const reason = (delta.error && delta.error.current) || M("interrupted");
+    markFail(idx, reason);
     onSettle();
   }
 });
@@ -711,8 +717,24 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     } else if (msg.cmd === "getSnapshot") {
       sendResponse({ snapshot: snapshotPayload() });
     } else if (msg.cmd === "openFolder") {
-      if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
-        chrome.downloads.showDefaultFolder();
+      const openDefault = () => {
+        if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
+          chrome.downloads.showDefaultFolder();
+        }
+      };
+      if (state.lastSavedId != null && chrome.downloads && typeof chrome.downloads.show === "function") {
+        await new Promise((resolve) => {
+          chrome.downloads.search({ id: state.lastSavedId }, (items) => {
+            if (!chrome.runtime.lastError && items && items[0] && items[0].exists !== false) {
+              chrome.downloads.show(state.lastSavedId);
+            } else {
+              openDefault();
+            }
+            resolve();
+          });
+        });
+      } else {
+        openDefault();
       }
       sendResponse({ ok: true });
     }

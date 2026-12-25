@@ -91,6 +91,7 @@
           url: opts.url,
           filename: opts.filename || opts.url.split("/").pop() || `file-${id}`,
           mime: "application/octet-stream",
+          exists: true,
         };
         activeDownloads.set(id, item);
         queueMicrotask(() => cb(id));
@@ -99,6 +100,7 @@
         activeDownloads.delete(id);
         if (cb) cb();
       },
+      show: noop,
       showDefaultFolder: noop,
     },
     contextMenus: {
