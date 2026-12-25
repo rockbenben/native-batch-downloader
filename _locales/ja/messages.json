@@ -66,5 +66,14 @@
   "copyFailed": { "message": "失敗をコピー · $1" },
   "copyVisible": { "message": "表示中をコピー · $1" },
   "copiedCount": { "message": "コピー済み · $1" },
-  "noMatches": { "message": "条件に一致するリンクがありません" }
+  "noMatches": { "message": "条件に一致するリンクがありません" },
+  "emptyPrompt": { "message": "ファイルの直リンクを1行ずつ貼り付け" },
+  "emptySub": { "message": "または .txt / .csv をここにドロップ" },
+  "startEmpty": { "message": "リンクを貼り付けて開始" },
+  "customSpeed": { "message": "同時数と間隔をカスタム設定" },
+  "confirmStop": { "message": "停止を確認" },
+  "bgContinue": { "message": "ポップアップを閉じてもバックグラウンドで続行します" },
+  "savedCount": { "message": "保存完了：$1" },
+  "viewAllFailed": { "message": "失敗をすべて表示：$1" },
+  "settingsTip": { "message": "ダウンロード設定" }
 }

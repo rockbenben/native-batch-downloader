@@ -66,5 +66,14 @@
   "copyFailed": { "message": "ناکام کاپی کریں · $1" },
   "copyVisible": { "message": "ظاہر لنکس کاپی کریں · $1" },
   "copiedCount": { "message": "کاپی ہو گیا · $1" },
-  "noMatches": { "message": "موجودہ فلٹر یا تلاش سے کوئی لنک میل نہیں کھاتا" }
+  "noMatches": { "message": "موجودہ فلٹر یا تلاش سے کوئی لنک میل نہیں کھاتا" },
+  "emptyPrompt": { "message": "فائل لنکس پیسٹ کریں، ہر سطر میں ایک" },
+  "emptySub": { "message": "یا یہاں .txt / .csv فائل ڈراپ کریں" },
+  "startEmpty": { "message": "شروع کرنے کے لیے لنکس پیسٹ کریں" },
+  "customSpeed": { "message": "حسبِ منشا ہم وقت اور وقفہ" },
+  "confirmStop": { "message": "روکنے کی تصدیق کریں" },
+  "bgContinue": { "message": "پاپ اپ بند کرنے پر بھی ڈاؤن لوڈ جاری رہے گا" },
+  "savedCount": { "message": "محفوظ شدہ: $1" },
+  "viewAllFailed": { "message": "تمام ناکام دیکھیں: $1" },
+  "settingsTip": { "message": "ڈاؤن لوڈ ترتیبات" }
 }

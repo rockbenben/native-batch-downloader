@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
 <title>Native Batch Downloader — dashboard harness</title>
 <link rel="stylesheet" href="../popup.css">
 <link rel="stylesheet" href="../dashboard.css">
@@ -11,37 +12,19 @@
 <main class="dash-shell">
 
   <header class="dash-sticky">
-    <div class="dash-top">
-      <div class="dash-brand">
-        <span class="chute" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 4v10"/>
-            <path d="M7.5 10.5 12 15l4.5-4.5"/>
-            <path d="M5 19.5h14"/>
-          </svg>
-        </span>
-        <h1 id="titleText"></h1>
-        <span class="status-pill" id="dashStatusPill" hidden></span>
-        <span class="led" aria-hidden="true"></span>
-      </div>
-
-      <div class="dash-actions">
-        <button id="pauseBtn" class="dash-btn btn-warn" type="button" disabled></button>
-        <button id="stopBtn" class="dash-btn btn-danger-soft" type="button" disabled></button>
-        <button id="dashRetry" class="dash-btn btn-primary" type="button" hidden></button>
-        <button id="dashFolderBtn" class="dash-btn btn-secondary" type="button"></button>
-      </div>
-    </div>
-
-    <div class="dash-progress-row">
-      <div class="belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="dash-lead">
+      <h1 class="stage-title" id="stageTitle"></h1>
+      <div class="belt dash-belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
         <div class="fill" id="bar"></div>
       </div>
-      <div class="hero-numbers">
-        <span class="hero-pct" id="pctText">0%</span>
-        <span class="hero-frac" id="fracText">0 / 0</span>
-        <span class="bytes" id="bytes" hidden></span>
-      </div>
+      <span class="saved" id="savedPath" hidden></span>
+    </div>
+
+    <div class="dash-actions">
+      <button id="pauseBtn" class="dash-btn btn-secondary" type="button" hidden disabled></button>
+      <button id="stopBtn" class="dash-btn btn-danger-ghost" type="button" hidden disabled></button>
+      <button id="dashRetry" class="dash-btn btn-primary" type="button" hidden></button>
+      <button id="dashFolderBtn" class="dash-btn btn-secondary" type="button"></button>
     </div>
   </header>
 
@@ -54,20 +37,17 @@
       </div>
     </div>
 
-    <div class="chips" id="chips"></div>
-
-    <div class="table-toolbar">
-      <label class="search-box">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="m20 20-3.5-3.5"/>
-        </svg>
-        <input type="search" id="dashSearch">
-      </label>
+    <div class="inspector-bar">
+      <div class="chips" id="chips" role="tablist"></div>
 
       <div class="toolbar-right">
-        <span class="saved" id="savedPath" hidden></span>
-        <button id="copyFailedBtn" class="dash-btn btn-secondary" type="button" hidden></button>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input type="search" id="dashSearch">
+        </label>
         <button id="copyVisibleBtn" class="dash-btn btn-secondary" type="button" hidden></button>
       </div>
     </div>
@@ -98,58 +78,28 @@
   const MSGS = {
     extName: "Native Batch Downloader",
     title: "Native Batch Downloader",
-    placeholder: "Paste download URLs, one per line",
-    concurrency: "Concurrency",
-    delay: "Delay",
-    subfolder: "Save to subfolder",
-    subfolderTip: "tip",
-    start: "Start Download",
+    confirmStop: "Confirm stop",
+    savedCount: "Saved: $1",
     stop: "Stop",
     retryFailed: "Retry Failed",
     total: "Total",
     success: "Done",
     failed: "Failed",
     waiting: "Waiting",
-    noUrls: "Paste at least one URL starting with http:// or https://",
-    urlsAria: "Download links",
     progressAria: "Download progress",
     pause: "Pause",
     resume: "Resume",
-    resumed: "Resumed",
     paused: "Paused",
     all: "All",
-    viewDetails: "View failure details",
-    openDash: "Open batch dashboard",
     copyTip: "Copy link",
-    menuAddLink: "Add link to batch",
     resumeAsk: "Unfinished batch: $1 links left",
     resumeDismiss: "Discard",
     dashEmpty: "No batch yet — paste links in the popup and press Start",
     downloading: "Downloading",
-    interrupted: "interrupted",
     showMore: "Show more · $1",
     savedFolder: "Saved in Downloads: $1",
-    dashShort: "Dashboard",
-    importFile: "Import file",
-    clearList: "Clear",
-    dropHint: "Drop .txt or .csv to import links",
-    linksReady: "Valid links: $1",
-    emptyHint: "Paste or drop file links to begin",
-    ignoredInvalid: "Invalid: $1",
-    ignoredDuplicate: "Duplicates: $1",
-    presetLabel: "Speed preset",
-    presetGentle: "Gentle",
-    presetStandard: "Standard",
-    presetFast: "Fast",
-    subfolderOn: "Subfolder",
-    subfolderOff: "Direct save",
-    idleTip: "Ctrl+Enter to start · Drop .txt/.csv or right-click links",
     statusPaused: "Paused",
-    statusDone: "All done",
-    statusDoneWarn: "Finished with errors",
-    newBatch: "New batch",
     openFolder: "Open default download folder",
-    logTitle: "Activity log",
     searchPlaceholder: "Filter by filename, URL, or error…",
     copyFailed: "Copy failed · $1",
     copyVisible: "Copy visible · $1",
@@ -167,15 +117,14 @@
     },
     contextMenus: { create: () => {}, onClicked: { addListener: () => {} } },
     tabs: { create: (o) => window.sent.push({ cmd: "openTab", ...o }) },
-    downloads: { search: (q, cb) => cb([{ bytesReceived: 7340032, fileSize: 20971520 }, { bytesReceived: 1048576, fileSize: 0 }]), showDefaultFolder: () => {} },
+    downloads: { search: (q, cb) => cb([]), showDefaultFolder: () => {} },
     runtime: {
       lastError: null,
       onMessage: { addListener: (fn) => { window.__onMessage = fn; } },
       sendMessage: (msg, cb) => {
         window.sent.push(msg);
         if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0, entries: {} } });
-        if (msg.cmd === "bytes" && cb) cb({ received: 8388608, total: 20971520 });
-        if (cb && msg.cmd !== "getFull" && msg.cmd !== "bytes") cb({ ok: true });
+        if (cb && msg.cmd !== "getFull") cb({ ok: true });
       },
       getURL: (p) => p,
     },

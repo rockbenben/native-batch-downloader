@@ -66,5 +66,14 @@
   "copyFailed": { "message": "ব্যর্থ কপি · $1" },
   "copyVisible": { "message": "দৃশ্যমান কপি · $1" },
   "copiedCount": { "message": "কপি হয়েছে · $1" },
-  "noMatches": { "message": "বর্তমান ফিল্টার বা অনুসন্ধানের সাথে কোনো লিঙ্ক মেলেনি" }
+  "noMatches": { "message": "বর্তমান ফিল্টার বা অনুসন্ধানের সাথে কোনো লিঙ্ক মেলেনি" },
+  "emptyPrompt": { "message": "ফাইল লিংক পেস্ট করুন, প্রতি লাইনে একটি" },
+  "emptySub": { "message": "অথবা .txt / .csv ফাইল এখানে ড্রপ করুন" },
+  "startEmpty": { "message": "শুরু করতে লিংক পেস্ট করুন" },
+  "customSpeed": { "message": "কাস্টম কনকারেন্সি ও বিরতি" },
+  "confirmStop": { "message": "থামানো নিশ্চিত করুন" },
+  "bgContinue": { "message": "পপআপ বন্ধ করলেও ডাউনলোড ব্যাকগ্রাউন্ডে চলবে" },
+  "savedCount": { "message": "সংরক্ষিত: $1" },
+  "viewAllFailed": { "message": "সব ব্যর্থ আইটেম দেখুন: $1" },
+  "settingsTip": { "message": "ডাউনলোড সেটিংস" }
 }

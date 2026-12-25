@@ -66,5 +66,14 @@
   "copyFailed": { "message": "نسخ الفاشلة · $1" },
   "copyVisible": { "message": "نسخ الظاهرة · $1" },
   "copiedCount": { "message": "تم النسخ · $1" },
-  "noMatches": { "message": "لا توجد روابط تطابق التصفية أو البحث الحالي" }
+  "noMatches": { "message": "لا توجد روابط تطابق التصفية أو البحث الحالي" },
+  "emptyPrompt": { "message": "الصق روابط الملفات، رابطاً في كل سطر" },
+  "emptySub": { "message": "أو أسقط ملف .txt أو .csv هنا" },
+  "startEmpty": { "message": "الصق الروابط للبدء" },
+  "customSpeed": { "message": "تخصيص التزامن والمهلة" },
+  "confirmStop": { "message": "تأكيد الإيقاف" },
+  "bgContinue": { "message": "تستمر التنزيلات في الخلفية عند إغلاق النافذة" },
+  "savedCount": { "message": "تم الحفظ: $1" },
+  "viewAllFailed": { "message": "عرض كل الفاشلة: $1" },
+  "settingsTip": { "message": "إعدادات التنزيل" }
 }

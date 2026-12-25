@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Копіювати помилки · $1" },
   "copyVisible": { "message": "Копіювати список · $1" },
   "copiedCount": { "message": "Скопійовано · $1" },
-  "noMatches": { "message": "Немає посилань, що відповідають фільтру або пошуку" }
+  "noMatches": { "message": "Немає посилань, що відповідають фільтру або пошуку" },
+  "emptyPrompt": { "message": "Вставте посилання на файли, по одному в рядку" },
+  "emptySub": { "message": "Або перетягніть сюди файл .txt / .csv" },
+  "startEmpty": { "message": "Вставте посилання для початку" },
+  "customSpeed": { "message": "Власні потоки й затримка" },
+  "confirmStop": { "message": "Підтвердити зупинку" },
+  "bgContinue": { "message": "Завантаження триватиме у фоні після закриття вікна" },
+  "savedCount": { "message": "Збережено: $1" },
+  "viewAllFailed": { "message": "Переглянути всі помилки: $1" },
+  "settingsTip": { "message": "Налаштування завантаження" }
 }

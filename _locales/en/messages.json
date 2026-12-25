@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Copy failed · $1" },
   "copyVisible": { "message": "Copy visible · $1" },
   "copiedCount": { "message": "Copied · $1" },
-  "noMatches": { "message": "No links match the current filter or search" }
+  "noMatches": { "message": "No links match the current filter or search" },
+  "emptyPrompt": { "message": "Paste file links, one per line" },
+  "emptySub": { "message": "Or drop .txt / .csv here" },
+  "startEmpty": { "message": "Paste links to start" },
+  "customSpeed": { "message": "Custom concurrency & delay" },
+  "confirmStop": { "message": "Confirm stop" },
+  "bgContinue": { "message": "Downloads continue if you close this popup" },
+  "savedCount": { "message": "Saved: $1" },
+  "viewAllFailed": { "message": "View all failed: $1" },
+  "settingsTip": { "message": "Download settings" }
 }

@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Copiar fallidos · $1" },
   "copyVisible": { "message": "Copiar visibles · $1" },
   "copiedCount": { "message": "Copiados · $1" },
-  "noMatches": { "message": "Ningún enlace coincide con el filtro o la búsqueda actual" }
+  "noMatches": { "message": "Ningún enlace coincide con el filtro o la búsqueda actual" },
+  "emptyPrompt": { "message": "Pega enlaces de archivos, uno por línea" },
+  "emptySub": { "message": "O suelta un archivo .txt / .csv aquí" },
+  "startEmpty": { "message": "Pega enlaces para empezar" },
+  "customSpeed": { "message": "Concurrencia e intervalo personalizados" },
+  "confirmStop": { "message": "Confirmar detención" },
+  "bgContinue": { "message": "Las descargas siguen en segundo plano al cerrar" },
+  "savedCount": { "message": "Guardados: $1" },
+  "viewAllFailed": { "message": "Ver todos los fallos: $1" },
+  "settingsTip": { "message": "Ajustes de descarga" }
 }

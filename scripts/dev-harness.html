@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
 <title>Native Batch Downloader — dev harness</title>
 <!-- Single source of truth: the real popup stylesheet, no copy-paste. -->
 <link rel="stylesheet" href="../popup.css">
@@ -9,27 +10,6 @@
 <body class="popup">
 
 <main class="cabinet" id="cabinet">
-
-  <header class="hdr">
-    <span class="chute" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 4v10"/>
-        <path d="M7.5 10.5 12 15l4.5-4.5"/>
-        <path d="M5 19.5h14"/>
-      </svg>
-    </span>
-    <h1 id="titleText"></h1>
-    <div class="hdr-actions">
-      <button class="dashdoor" id="dashBtn" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="3"/>
-          <path d="M3 10h18M9 20V10"/>
-        </svg>
-        <span id="dashBtnLabel"></span>
-      </button>
-      <span class="led" aria-hidden="true"></span>
-    </div>
-  </header>
 
   <div class="resume-bar" id="resumeBar" hidden>
     <span id="resumeText"></span>
@@ -40,50 +20,58 @@
   </div>
 
   <section id="preparePane">
-    <div class="input-card">
-      <div class="input-toolbar">
-        <span class="input-label" id="urlsLabel"></span>
-        <div class="tool-btns">
-          <button type="button" class="tool-btn" id="importBtn">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 15V4"/>
-              <path d="m7.5 8.5 4.5-4.5 4.5 4.5"/>
-              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-            </svg>
-            <span id="importBtnLabel"></span>
-          </button>
-          <button type="button" class="tool-btn" id="clearBtn" hidden></button>
-        </div>
-      </div>
+    <div class="canvas" id="inputCanvas">
       <textarea id="urls" spellcheck="false"></textarea>
-      <div class="input-footer">
-        <span class="preflight-main" id="preflightMain"></span>
-        <span class="preflight-warn" id="preflightWarn" hidden></span>
+
+      <div class="canvas-empty" id="canvasEmpty">
+        <p class="empty-prompt" id="emptyPrompt"></p>
+        <p class="empty-sub" id="emptySub"></p>
+        <button type="button" class="ghost-pill" id="importEmptyBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V4"/>
+            <path d="m7.5 8.5 4.5-4.5 4.5 4.5"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span id="importEmptyLabel"></span>
+        </button>
+      </div>
+
+      <div class="canvas-corner" id="canvasCorner" hidden>
+        <button type="button" class="corner-btn" id="importBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V4"/>
+            <path d="m7.5 8.5 4.5-4.5 4.5 4.5"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span id="importBtnLabel"></span>
+        </button>
+        <button type="button" class="corner-btn" id="clearBtn"></button>
       </div>
     </div>
     <input type="file" id="fileInput" accept=".txt,.csv,text/plain,text/csv" multiple hidden>
 
-    <div class="settings-box" id="settingsBox">
-      <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="settingsDrawer">
-        <span class="settings-summary">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
-          </svg>
-          <span class="settings-summary-text" id="settingsSummary"></span>
+    <p class="preflight-note" id="preflightWarn" hidden></p>
+
+    <div class="settings-sheet" id="settingsDrawer" hidden>
+      <div class="preset-seg" role="group" id="presetGroup">
+        <button type="button" class="seg-btn" data-preset="3,500" id="presetGentle"></button>
+        <button type="button" class="seg-btn" data-preset="10,0" id="presetStandard"></button>
+        <button type="button" class="seg-btn" data-preset="20,0" id="presetFast"></button>
+      </div>
+
+      <label class="switch-row" id="folderDial" for="folder">
+        <span class="switch-meta">
+          <span class="switch-title" id="folderLabel"></span>
+          <span class="switch-sub" id="folderSub">BatchDL/YYYY-MM-DD</span>
         </span>
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 9 6 6 6-6"/>
-        </svg>
-      </button>
+        <span class="switch">
+          <input type="checkbox" id="folder" checked>
+          <span class="switch-track"></span>
+        </span>
+      </label>
 
-      <div class="settings-drawer" id="settingsDrawer" hidden>
-        <div class="preset-row">
-          <span class="preset-label" id="presetLabel"></span>
-          <button type="button" class="preset-chip" data-preset="3,500" id="presetGentle"></button>
-          <button type="button" class="preset-chip" data-preset="10,0" id="presetStandard"></button>
-          <button type="button" class="preset-chip" data-preset="20,0" id="presetFast"></button>
-        </div>
-
+      <details class="advanced-details" id="advancedDetails">
+        <summary id="advancedLabel"></summary>
         <div class="dial-grid">
           <div class="field-box">
             <label id="concLabel" for="concurrency"></label>
@@ -99,72 +87,60 @@
             </div>
           </div>
         </div>
-
-        <label class="switch-row" id="folderDial" for="folder">
-          <span class="switch-meta">
-            <span class="switch-title" id="folderLabel"></span>
-            <span class="switch-sub" id="folderSub">BatchDL/YYYY-MM-DD</span>
-          </span>
-          <span class="switch">
-            <input type="checkbox" id="folder" checked>
-            <span class="switch-track"></span>
-          </span>
-        </label>
-      </div>
+      </details>
     </div>
 
-    <button id="startBtn" class="primary-btn" type="button"></button>
-    <p class="hint-foot" id="idleTip"></p>
+    <div class="launch-dock">
+      <button id="startBtn" class="primary-btn" type="button"></button>
+      <button type="button" class="gear-btn" id="settingsToggle" aria-expanded="false" aria-controls="settingsDrawer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+        </svg>
+        <span class="gear-badge" id="settingsBadge" hidden></span>
+      </button>
+    </div>
   </section>
 
   <section id="monitorPane" hidden>
-    <div class="hero-card">
-      <div class="hero-top">
-        <span class="status-pill" id="statusPill"></span>
-        <div class="hero-numbers">
-          <span class="hero-pct" id="pctText">0%</span>
-          <span class="hero-frac" id="fracText">0 / 0</span>
-        </div>
+    <div class="stage-card">
+      <div class="stage-head">
+        <h1 class="stage-title" id="stageTitle"></h1>
+        <button class="subtle-link" id="dashBtn" type="button" hidden>
+          <span id="dashBtnLabel"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8"/>
+          </svg>
+        </button>
       </div>
 
-      <div class="meter">
-        <div class="belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="fill" id="bar"></div>
-        </div>
+      <div class="belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div class="fill" id="bar"></div>
       </div>
 
-      <div class="hero-sub" id="heroSub" hidden>
-        <span id="popupConc"></span>
-        <span class="bytes-ltr" id="popupBytes" hidden></span>
+      <div class="stage-sub" id="stageSub" hidden>
+        <span class="stage-note" id="stageNote"></span>
+        <button type="button" class="fail-jump" id="failJumpBtn" hidden></button>
       </div>
 
-      <div class="stats">
-        <div class="tile" id="tileTotal" hidden><b id="total">0</b><span id="lblTotal"></span></div>
-        <div class="tile ok" id="tileOk"><b id="ok">0</b><span id="lblOk"></span></div>
-        <button class="tile fail" id="tileFail" type="button" aria-disabled="true"><b id="fail">0</b><span id="lblFail"></span></button>
-        <div class="tile wait" id="tileWait"><b id="wait">0</b><span id="lblWait"></span></div>
-      </div>
-
-      <div class="folder-strip" id="folderStrip" hidden>
-        <span class="folder-path" id="folderPathText"></span>
-        <button type="button" class="link-btn" id="openFolderBtn"></button>
+      <div class="fail-list" id="failList" hidden>
+        <div class="fail-rows" id="failRows"></div>
+        <button type="button" class="fail-more" id="failMoreBtn" hidden></button>
       </div>
     </div>
 
-    <div class="action-row">
-      <button id="popupPause" class="btn btn-warn" type="button" hidden></button>
-      <button id="popupResume" class="btn btn-primary" type="button" hidden></button>
-      <button id="stopBtn" class="btn btn-danger-soft" type="button" disabled></button>
-      <button id="retryBtn" class="btn btn-primary" type="button" hidden></button>
-      <button id="newBatchBtn" class="btn btn-secondary" type="button" hidden></button>
+    <div class="action-row" id="runningActions" hidden>
+      <button id="popupPause" class="btn btn-secondary btn-wide" type="button" hidden></button>
+      <button id="popupResume" class="btn btn-primary btn-wide" type="button" hidden></button>
+      <button id="stopBtn" class="btn btn-danger-ghost btn-compact" type="button" disabled></button>
     </div>
 
-    <div class="log-panel" id="logPanel" hidden>
-      <div class="log-head">
-        <span id="logTitle"></span>
-        <span class="bytes-ltr" id="logCount">0</span>
+    <div class="action-stack" id="doneActions" hidden>
+      <button id="retryBtn" class="btn btn-primary btn-full" type="button" hidden></button>
+      <button id="openFolderBtn" class="btn btn-primary btn-full" type="button" hidden></button>
+      <div class="secondary-row" id="doneSecondary">
+        <button id="openFolderSubBtn" class="btn btn-secondary" type="button" hidden></button>
+        <button id="newBatchBtn" class="btn btn-ghost" type="button" hidden></button>
       </div>
-      <div id="log" role="log" aria-live="polite"></div>
     </div>
   </section>
 
@@ -183,6 +159,15 @@
     extName: "Native Batch Downloader",
     title: "Native Batch Downloader",
     placeholder: "Paste file links (not web pages), one per line\nhttps://example.com/file1.pdf\nhttps://example.com/file2.pdf",
+    emptyPrompt: "Paste file links, one per line",
+    emptySub: "Or drop .txt / .csv here",
+    startEmpty: "Paste links to start",
+    customSpeed: "Custom concurrency & delay",
+    confirmStop: "Confirm stop",
+    bgContinue: "Downloads continue if you close this popup",
+    savedCount: "Saved: $1",
+    viewAllFailed: "View all failed: $1",
+    settingsTip: "Download settings",
     concurrency: "Concurrency",
     delay: "Delay",
     subfolder: "Save to subfolder",
@@ -215,23 +200,17 @@
     importFile: "Import file",
     clearList: "Clear",
     dropHint: "Drop .txt or .csv to import links",
-    linksReady: "Valid links: $1",
-    emptyHint: "Paste or drop file links to begin",
     ignoredInvalid: "Invalid: $1",
     ignoredDuplicate: "Duplicates: $1",
-    presetLabel: "Speed preset",
     presetGentle: "Gentle",
     presetStandard: "Standard",
     presetFast: "Fast",
     subfolderOn: "Subfolder",
     subfolderOff: "Direct save",
-    idleTip: "Ctrl+Enter to start · Drop .txt/.csv or right-click links",
     statusPaused: "Paused",
     statusDone: "All done",
-    statusDoneWarn: "Finished with errors",
     newBatch: "New batch",
     openFolder: "Open default download folder",
-    logTitle: "Activity log",
     searchPlaceholder: "Filter by filename, URL, or error…",
     copyFailed: "Copy failed · $1",
     copyVisible: "Copy visible · $1",
@@ -271,8 +250,8 @@
       sendMessage: (msg, cb) => {
         window.sent.push(msg);
         if (msg.cmd === "start") return window.acceptStart?.(msg) ?? Promise.resolve({ ok: true });
-        if (msg.cmd === "getState" && cb) cb({ state: window.fakeState || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0 } });
-        if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0, entries: {} } });
+        if (msg.cmd === "getState" && cb) cb({ state: window.fakeState || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, failedItems: [], log: [], dropped: 0, pendingResume: 0 } });
+        if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, failedItems: [], log: [], dropped: 0, pendingResume: 0, entries: {} } });
         if (msg.cmd === "bytes" && cb) cb({ received: 0, total: 0 });
         if (cb && msg.cmd !== "getState" && msg.cmd !== "getFull" && msg.cmd !== "bytes") cb({ ok: true });
       },

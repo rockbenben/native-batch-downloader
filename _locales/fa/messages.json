@@ -66,5 +66,14 @@
   "copyFailed": { "message": "کپی ناموفق‌ها · $1" },
   "copyVisible": { "message": "کپی موارد نمایش‌داده‌شده · $1" },
   "copiedCount": { "message": "کپی شد · $1" },
-  "noMatches": { "message": "هیچ پیوندی با فیلتر یا جستجوی فعلی مطابقت ندارد" }
+  "noMatches": { "message": "هیچ پیوندی با فیلتر یا جستجوی فعلی مطابقت ندارد" },
+  "emptyPrompt": { "message": "لینک فایل‌ها را در هر خط یکی جای‌گذاری کنید" },
+  "emptySub": { "message": "یا فایل .txt یا .csv را اینجا رها کنید" },
+  "startEmpty": { "message": "برای شروع لینک‌ها را جای‌گذاری کنید" },
+  "customSpeed": { "message": "هم‌زمانی و وقفه دلخواه" },
+  "confirmStop": { "message": "تأیید توقف" },
+  "bgContinue": { "message": "با بستن این پنجره دانلود در پس‌زمینه ادامه می‌یابد" },
+  "savedCount": { "message": "ذخیره‌شده: $1" },
+  "viewAllFailed": { "message": "مشاهده همه ناموفق‌ها: $1" },
+  "settingsTip": { "message": "تنظیمات دانلود" }
 }

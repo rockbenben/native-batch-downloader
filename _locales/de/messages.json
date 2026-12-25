@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Fehler kopieren · $1" },
   "copyVisible": { "message": "Sichtbare kopieren · $1" },
   "copiedCount": { "message": "Kopiert · $1" },
-  "noMatches": { "message": "Keine Links entsprechen dem aktuellen Filter oder der Suche" }
+  "noMatches": { "message": "Keine Links entsprechen dem aktuellen Filter oder der Suche" },
+  "emptyPrompt": { "message": "Dateilinks einfügen, ein Link pro Zeile" },
+  "emptySub": { "message": "Oder .txt / .csv hier ablegen" },
+  "startEmpty": { "message": "Links einfügen zum Starten" },
+  "customSpeed": { "message": "Eigene Parallelität & Pause" },
+  "confirmStop": { "message": "Stopp bestätigen" },
+  "bgContinue": { "message": "Downloads laufen nach dem Schließen weiter" },
+  "savedCount": { "message": "Gespeichert: $1" },
+  "viewAllFailed": { "message": "Alle Fehler ansehen: $1" },
+  "settingsTip": { "message": "Download-Einstellungen" }
 }

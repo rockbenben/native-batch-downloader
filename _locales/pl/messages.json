@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Kopiuj nieudane · $1" },
   "copyVisible": { "message": "Kopiuj widoczne · $1" },
   "copiedCount": { "message": "Skopiowano · $1" },
-  "noMatches": { "message": "Żaden link nie pasuje do bieżącego filtra ani wyszukiwania" }
+  "noMatches": { "message": "Żaden link nie pasuje do bieżącego filtra ani wyszukiwania" },
+  "emptyPrompt": { "message": "Wklej linki do plików, po jednym w wierszu" },
+  "emptySub": { "message": "Lub upuść tutaj plik .txt / .csv" },
+  "startEmpty": { "message": "Wklej linki, aby rozpocząć" },
+  "customSpeed": { "message": "Własna współbieżność i opóźnienie" },
+  "confirmStop": { "message": "Potwierdź zatrzymanie" },
+  "bgContinue": { "message": "Pobieranie trwa w tle po zamknięciu okna" },
+  "savedCount": { "message": "Zapisano: $1" },
+  "viewAllFailed": { "message": "Zobacz wszystkie błędy: $1" },
+  "settingsTip": { "message": "Ustawienia pobierania" }
 }

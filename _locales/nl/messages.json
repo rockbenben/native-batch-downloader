@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Mislukte kopiëren · $1" },
   "copyVisible": { "message": "Zichtbare kopiëren · $1" },
   "copiedCount": { "message": "Gekopieerd · $1" },
-  "noMatches": { "message": "Geen links komen overeen met het huidige filter of de zoekopdracht" }
+  "noMatches": { "message": "Geen links komen overeen met het huidige filter of de zoekopdracht" },
+  "emptyPrompt": { "message": "Plak bestandslinks, één per regel" },
+  "emptySub": { "message": "Of sleep een .txt- / .csv-bestand hierheen" },
+  "startEmpty": { "message": "Plak links om te starten" },
+  "customSpeed": { "message": "Aangepaste gelijktijdigheid & vertraging" },
+  "confirmStop": { "message": "Stoppen bevestigen" },
+  "bgContinue": { "message": "Downloads gaan door als je dit venster sluit" },
+  "savedCount": { "message": "Opgeslagen: $1" },
+  "viewAllFailed": { "message": "Alle mislukte bekijken: $1" },
+  "settingsTip": { "message": "Downloadinstellingen" }
 }

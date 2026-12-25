@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Salin yang gagal · $1" },
   "copyVisible": { "message": "Salin yang tampil · $1" },
   "copiedCount": { "message": "Tersalin · $1" },
-  "noMatches": { "message": "Tidak ada tautan yang cocok dengan filter atau pencarian saat ini" }
+  "noMatches": { "message": "Tidak ada tautan yang cocok dengan filter atau pencarian saat ini" },
+  "emptyPrompt": { "message": "Tempel tautan file, satu per baris" },
+  "emptySub": { "message": "Atau jatuhkan file .txt / .csv di sini" },
+  "startEmpty": { "message": "Tempel tautan untuk mulai" },
+  "customSpeed": { "message": "Konkurensi & jeda kustom" },
+  "confirmStop": { "message": "Konfirmasi hentikan" },
+  "bgContinue": { "message": "Unduhan tetap berjalan meski popup ditutup" },
+  "savedCount": { "message": "Tersimpan: $1" },
+  "viewAllFailed": { "message": "Lihat semua gagal: $1" },
+  "settingsTip": { "message": "Pengaturan unduhan" }
 }

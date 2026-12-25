@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Копировать ошибки · $1" },
   "copyVisible": { "message": "Копировать список · $1" },
   "copiedCount": { "message": "Скопировано · $1" },
-  "noMatches": { "message": "Нет ссылок, подходящих под текущий фильтр или поиск" }
+  "noMatches": { "message": "Нет ссылок, подходящих под текущий фильтр или поиск" },
+  "emptyPrompt": { "message": "Вставьте ссылки на файлы, по одной в строке" },
+  "emptySub": { "message": "Или перетащите сюда файл .txt / .csv" },
+  "startEmpty": { "message": "Вставьте ссылки для запуска" },
+  "customSpeed": { "message": "Свои потоки и задержка" },
+  "confirmStop": { "message": "Подтвердить стоп" },
+  "bgContinue": { "message": "Загрузка продолжится в фоне после закрытия окна" },
+  "savedCount": { "message": "Сохранено: $1" },
+  "viewAllFailed": { "message": "Показать все ошибки: $1" },
+  "settingsTip": { "message": "Настройки загрузки" }
 }

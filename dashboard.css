@@ -1,6 +1,6 @@
-/* ===== Native Batch Downloader — Dashboard Workbench =====
+/* ===== Native Batch Downloader — Batch Inspector =====
    Reuses tokens and base components from popup.css (linked first),
-   arranged as a full-width batch inspection and management workbench. */
+   arranged as a compact single-bar full-batch inspector. */
 
 body.dash {
   max-width: 880px;
@@ -11,38 +11,60 @@ body.dash {
 .dash-shell {
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: var(--shadow-md);
   overflow: clip;
 }
 
-/* ----- sticky top bar ----- */
+/* ----- single-row sticky top bar ----- */
 .dash-sticky {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 15px 18px;
-}
-
-.dash-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 13px 18px;
 }
 
-.dash-brand {
+.dash-lead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  gap: 12px;
+  flex: 1;
+  min-width: 220px;
 }
 
-.dash-brand h1 {
-  flex: 0 1 auto;
+.dash-lead .stage-title {
+  flex: none;
+  font-size: 15px;
+}
+
+.dash-belt {
+  flex: 1;
+  min-width: 110px;
+  max-width: 240px;
+  margin-top: 0;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dash-actions {
@@ -58,85 +80,74 @@ body.dash {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 32px;
   padding: 6px 12px;
   border-radius: 9px;
   font-size: 12.5px;
   font-weight: 600;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
 }
 
-.dash-progress-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 13px;
-}
-
-.dash-progress-row .belt {
-  flex: 1;
-}
-
-.dash-progress-row .hero-pct {
-  font-size: 15px;
-}
-
-.bytes {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-  border-inline-start: 1px solid var(--border-strong);
-  padding-inline-start: 10px;
-  margin-inline-start: 2px;
-  white-space: nowrap;
+.dash-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .dash-body {
-  padding: 16px 18px 20px;
+  padding: 14px 18px 18px;
 }
 
-/* ----- 5-card unified filter strip ----- */
+/* ----- unified single-row filter + search bar ----- */
+.inspector-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .chips {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-}
-
-@media (max-width: 680px) {
-  .chips {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
 }
 
 .chip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  text-align: start;
-  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .chip:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
+  color: var(--ink);
 }
 
 .chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
 }
 
 .filter-num {
   font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  color: var(--ink-3);
+}
+
+.chip[aria-pressed="true"] .filter-num {
   color: var(--ink);
 }
 
@@ -145,40 +156,24 @@ body.dash {
 .chip[data-f="ok"] .filter-num { color: var(--ok); }
 .chip[data-f="fail"] .filter-num { color: var(--err); }
 
-.filter-name {
-  font-size: 11.5px;
-  font-weight: 550;
-  color: var(--ink-2);
-  margin-top: 3px;
-}
-
-.chip[aria-pressed="true"] .filter-name {
-  color: var(--accent);
-  font-weight: 650;
-}
-
-/* ----- table toolbar ----- */
-.table-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.search-box {
-  flex: 1;
-  min-width: 210px;
-  max-width: 340px;
+.toolbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 0 10px;
-  height: 34px;
+  height: 32px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .search-box:focus-within {
@@ -187,8 +182,8 @@ body.dash {
 }
 
 .search-box svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   stroke: var(--ink-3);
   stroke-width: 2;
   fill: none;
@@ -199,7 +194,7 @@ body.dash {
   width: 100%;
   border: none;
   background: none;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink);
 }
 
@@ -209,28 +204,6 @@ body.dash {
 
 .search-box input::placeholder {
   color: var(--ink-3);
-}
-
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.saved {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: var(--surface-subtle);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--ink-2);
-  max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* ----- batch table ----- */
@@ -244,24 +217,30 @@ body.dash {
 }
 
 .rows {
-  max-height: 54vh;
+  max-height: 62vh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
-.rows::-webkit-scrollbar {
-  width: 6px;
-}
-
-.rows::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: var(--r-pill);
+@supports not (scrollbar-color: auto) {
+  .rows {
+    scrollbar-width: auto;
+  }
+  .rows::-webkit-scrollbar {
+    width: 6px;
+  }
+  .rows::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--r-pill);
+  }
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 13px;
+  padding: 8px 13px;
   border-bottom: 1px solid var(--border);
   transition: background 0.12s ease;
 }
@@ -276,12 +255,12 @@ body.dash {
 
 .row .g {
   flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   display: grid;
   place-items: center;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -324,25 +303,28 @@ body.dash {
 
 .row .cp {
   flex: none;
-  min-width: 28px;
-  min-height: 28px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink-2);
+  color: var(--ink-3);
   display: grid;
   place-items: center;
-  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  opacity: 0.42;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.row:hover .cp,
+.row:focus-within .cp,
+.row.copied .cp {
+  opacity: 1;
 }
 
 .row .cp:hover {
-  border-color: var(--border-strong);
   color: var(--ink);
   background: var(--surface-subtle);
 }
 
 .row.copied .cp {
-  border-color: var(--ok);
   background: var(--ok-soft);
   color: var(--ok);
 }
@@ -379,6 +361,14 @@ body.dash {
   text-align: center;
   color: var(--ink-3);
   font-size: 12.5px;
+}
+
+@media (max-width: 640px) {
+  .search-box {
+    width: 100%;
+    flex: 1;
+    min-width: 180px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -66,5 +66,14 @@
   "copyFailed": { "message": "विफल कॉपी करें · $1" },
   "copyVisible": { "message": "दिखने वाले कॉपी करें · $1" },
   "copiedCount": { "message": "कॉपी किया गया · $1" },
-  "noMatches": { "message": "वर्तमान फ़िल्टर या खोज से कोई लिंक मेल नहीं खाता" }
+  "noMatches": { "message": "वर्तमान फ़िल्टर या खोज से कोई लिंक मेल नहीं खाता" },
+  "emptyPrompt": { "message": "फ़ाइल लिंक पेस्ट करें, प्रति पंक्ति एक" },
+  "emptySub": { "message": "या यहाँ .txt / .csv फ़ाइल ड्रॉप करें" },
+  "startEmpty": { "message": "शुरू करने के लिए लिंक पेस्ट करें" },
+  "customSpeed": { "message": "कस्टम समवर्तीता और अंतराल" },
+  "confirmStop": { "message": "रोकने की पुष्टि करें" },
+  "bgContinue": { "message": "पॉपअप बंद करने पर भी डाउनलोड जारी रहेगा" },
+  "savedCount": { "message": "सहेजे गए: $1" },
+  "viewAllFailed": { "message": "सभी विफल देखें: $1" },
+  "settingsTip": { "message": "डाउनलोड सेटिंग्स" }
 }

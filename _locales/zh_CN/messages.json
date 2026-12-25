@@ -66,5 +66,14 @@
   "copyFailed": { "message": "复制失败项：$1" },
   "copyVisible": { "message": "复制列表 · $1" },
   "copiedCount": { "message": "已复制 · $1" },
-  "noMatches": { "message": "没有匹配当前筛选或搜索的链接" }
+  "noMatches": { "message": "没有匹配当前筛选或搜索的链接" },
+  "emptyPrompt": { "message": "粘贴文件直链，每行一个" },
+  "emptySub": { "message": "或将 .txt / .csv 拖放到此处" },
+  "startEmpty": { "message": "粘贴链接以开始" },
+  "customSpeed": { "message": "自定义并发与间隔" },
+  "confirmStop": { "message": "确认停止" },
+  "bgContinue": { "message": "关闭弹窗仍会在后台继续下载" },
+  "savedCount": { "message": "已保存：$1" },
+  "viewAllFailed": { "message": "查看全部失败项：$1" },
+  "settingsTip": { "message": "下载设置" }
 }

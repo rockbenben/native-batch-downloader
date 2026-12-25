@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Kopyahin ang nabigo · $1" },
   "copyVisible": { "message": "Kopyahin ang nakikita · $1" },
   "copiedCount": { "message": "Nakopya · $1" },
-  "noMatches": { "message": "Walang link na tumutugma sa kasalukuyang filter o paghahanap" }
+  "noMatches": { "message": "Walang link na tumutugma sa kasalukuyang filter o paghahanap" },
+  "emptyPrompt": { "message": "I-paste ang mga link ng file, isa bawat linya" },
+  "emptySub": { "message": "O mag-drop ng .txt / .csv dito" },
+  "startEmpty": { "message": "Mag-paste ng link para magsimula" },
+  "customSpeed": { "message": "Custom na sabay at pagitan" },
+  "confirmStop": { "message": "Kumpirmahin ang paghinto" },
+  "bgContinue": { "message": "Magpapatuloy ang pag-download kahit isara ito" },
+  "savedCount": { "message": "Na-save: $1" },
+  "viewAllFailed": { "message": "Tingnan lahat ng bigo: $1" },
+  "settingsTip": { "message": "Mga setting ng download" }
 }

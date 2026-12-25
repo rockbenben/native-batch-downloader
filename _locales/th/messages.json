@@ -66,5 +66,14 @@
   "copyFailed": { "message": "คัดลอกที่ล้มเหลว · $1" },
   "copyVisible": { "message": "คัดลอกรายการนี้ · $1" },
   "copiedCount": { "message": "คัดลอกแล้ว · $1" },
-  "noMatches": { "message": "ไม่มีลิงก์ที่ตรงกับตัวกรองหรือคำค้นหา" }
+  "noMatches": { "message": "ไม่มีลิงก์ที่ตรงกับตัวกรองหรือคำค้นหา" },
+  "emptyPrompt": { "message": "วางลิงก์ไฟล์ บรรทัดละหนึ่งลิงก์" },
+  "emptySub": { "message": "หรือลากไฟล์ .txt / .csv มาวางที่นี่" },
+  "startEmpty": { "message": "วางลิงก์เพื่อเริ่มต้น" },
+  "customSpeed": { "message": "กำหนดจำนวนพร้อมกันและระยะห่างเอง" },
+  "confirmStop": { "message": "ยืนยันการหยุด" },
+  "bgContinue": { "message": "การดาวน์โหลดจะทำงานต่อแม้ปิดหน้าต่างนี้" },
+  "savedCount": { "message": "บันทึกแล้ว: $1" },
+  "viewAllFailed": { "message": "ดูรายการที่ล้มเหลวทั้งหมด: $1" },
+  "settingsTip": { "message": "ตั้งค่าการดาวน์โหลด" }
 }

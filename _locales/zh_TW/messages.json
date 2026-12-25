@@ -66,5 +66,14 @@
   "copyFailed": { "message": "複製失敗項：$1" },
   "copyVisible": { "message": "複製列表 · $1" },
   "copiedCount": { "message": "已複製 · $1" },
-  "noMatches": { "message": "沒有符合目前篩選或搜尋的連結" }
+  "noMatches": { "message": "沒有符合目前篩選或搜尋的連結" },
+  "emptyPrompt": { "message": "貼上檔案直連，每行一個" },
+  "emptySub": { "message": "或將 .txt / .csv 拖放到此處" },
+  "startEmpty": { "message": "貼上連結以開始" },
+  "customSpeed": { "message": "自訂並行數與間隔" },
+  "confirmStop": { "message": "確認停止" },
+  "bgContinue": { "message": "關閉彈窗仍會在背景繼續下載" },
+  "savedCount": { "message": "已儲存：$1" },
+  "viewAllFailed": { "message": "檢視全部失敗項目：$1" },
+  "settingsTip": { "message": "下載設定" }
 }

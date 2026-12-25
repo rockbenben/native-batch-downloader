@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Sao chép lỗi · $1" },
   "copyVisible": { "message": "Sao chép danh sách · $1" },
   "copiedCount": { "message": "Đã sao chép · $1" },
-  "noMatches": { "message": "Không có liên kết nào khớp với bộ lọc hoặc tìm kiếm hiện tại" }
+  "noMatches": { "message": "Không có liên kết nào khớp với bộ lọc hoặc tìm kiếm hiện tại" },
+  "emptyPrompt": { "message": "Dán liên kết tệp, mỗi dòng một liên kết" },
+  "emptySub": { "message": "Hoặc thả tệp .txt / .csv vào đây" },
+  "startEmpty": { "message": "Dán liên kết để bắt đầu" },
+  "customSpeed": { "message": "Tùy chỉnh đồng thời & độ trễ" },
+  "confirmStop": { "message": "Xác nhận dừng" },
+  "bgContinue": { "message": "Quá trình tải vẫn tiếp tục khi bạn đóng cửa sổ này" },
+  "savedCount": { "message": "Đã lưu: $1" },
+  "viewAllFailed": { "message": "Xem tất cả lỗi: $1" },
+  "settingsTip": { "message": "Cài đặt tải xuống" }
 }

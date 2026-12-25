@@ -83,6 +83,18 @@ function failCount() {
   return n;
 }
 
+function failedPreview(limit = 3) {
+  const items = [];
+  for (const url in state.entries) {
+    const e = state.entries[url];
+    if (e.status === "fail") {
+      items.push({ url, label: e.label || url, reason: e.reason || "", web: !!e.web });
+      if (items.length >= limit) break;
+    }
+  }
+  return items;
+}
+
 function publicState() {
   return {
     running: state.running,
@@ -90,6 +102,7 @@ function publicState() {
     concurrency: state.concurrency,
     stats: state.stats,
     failed: failCount(),
+    failedItems: failedPreview(3),
     log: state.log,
     dropped: state.dropped || 0,
     pendingResume: pendingResume ? pendingResume.queue.length : 0,

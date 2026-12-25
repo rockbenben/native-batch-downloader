@@ -66,5 +66,14 @@
   "copyFailed": { "message": "Hatalıları kopyala · $1" },
   "copyVisible": { "message": "Görünenleri kopyala · $1" },
   "copiedCount": { "message": "Kopyalandı · $1" },
-  "noMatches": { "message": "Mevcut filtre veya aramayla eşleşen bağlantı yok" }
+  "noMatches": { "message": "Mevcut filtre veya aramayla eşleşen bağlantı yok" },
+  "emptyPrompt": { "message": "Dosya bağlantılarını her satıra bir tane yapıştırın" },
+  "emptySub": { "message": "Veya buraya .txt / .csv dosyası bırakın" },
+  "startEmpty": { "message": "Başlamak için bağlantı yapıştırın" },
+  "customSpeed": { "message": "Özel eşzamanlılık ve gecikme" },
+  "confirmStop": { "message": "Durdurmayı onayla" },
+  "bgContinue": { "message": "Pencereyi kapatsanız da indirmeler sürer" },
+  "savedCount": { "message": "Kaydedildi: $1" },
+  "viewAllFailed": { "message": "Tüm hatalıları gör: $1" },
+  "settingsTip": { "message": "İndirme ayarları" }
 }
