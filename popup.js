@@ -76,7 +76,6 @@
   const fileInput = $("#fileInput");
   const preflightWarn = $("#preflightWarn");
   const settingsToggle = $("#settingsToggle");
-  const settingsBadge = $("#settingsBadge");
   const settingsDrawer = $("#settingsDrawer");
   const presetBtns = [...document.querySelectorAll("[data-preset]")];
   const concurrencyEl = $("#concurrency");
@@ -135,13 +134,6 @@
   function updateSettingsUI() {
     syncFolderValidation(false);
     const s = readSettings();
-    const activeFolder = s.subfolder ? s.folderName : "";
-    settingsBadge.hidden = !(
-      s.concurrency !== DEFAULT_CONCURRENCY ||
-      s.delay !== DEFAULT_DELAY ||
-      !s.subfolder ||
-      !!activeFolder
-    );
     const folderSummary = s.subfolder ? (s.folderName || M("subfolderOn")) : M("subfolderOff");
     const summary = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${folderSummary}`;
     settingsToggle.title = `${M("settingsTip")} (${summary})`;

@@ -75,7 +75,7 @@ All colors come from `:root` tokens (and `@media (prefers-color-scheme: dark)` o
 - `--bg`: warm paper-stone canvas (light) / deep slate (dark), with zero background pattern noise.
 - `--surface`, `--surface-subtle`, `--surface-hover`: primary stage card, recessed segmented track, and hover elevation.
 - `--border` / `--border-strong`: crisp 1px structural framing.
-- `--accent` / `--accent-hover` / `--accent-soft`: primary cobalt CTA, custom-settings indicator dot, and progress fill. `--on-primary` sets a readable text color for solid primary buttons in each theme.
+- `--accent` / `--accent-hover` / `--accent-soft`: primary cobalt CTA and progress fill. `--on-primary` sets a readable text color for solid primary buttons in each theme.
 - Semantic pairs (`--ok`/`--ok-soft`, `--warn`/`--warn-soft`, `--err`/`--err-soft`) carry status meaning alongside explicit glyphs (`✓`, `▸`, `○`, `✗`) and text labels so color is never the sole indicator.
 
 ## Typography
@@ -102,7 +102,7 @@ Clean squircle and pill hierarchy: `16px` dashboard shell, `13px` (`--r-lg`) pri
 ## Components
 
 - `.canvas`: single-border `212px` LTR mono `<textarea id="urls">` with centered `.canvas-empty` prompt (`pointer-events: none` except its `Import file` pill) and bottom-corner `.canvas-corner` utilities when non-empty. Dragging a `.txt`/`.csv` over the popup renders a dashed `--accent` drop overlay.
-- `.launch-dock` & `.settings-sheet`: pairs `#startBtn` with the `42×42` `.gear-btn` (showing a `6px` `.gear-badge` dot only when settings deviate from defaults). The sheet exposes 3 segmented presets (`Gentle`, `Standard`, `Fast`), `Save to subfolder` with an optional LTR mono relative-folder input (inline validation error when invalid), and a collapsed native `<details>` block for raw `Concurrency` and `Delay` fields.
+- `.launch-dock` & `.settings-sheet`: pairs `#startBtn` with the `42×42` `.gear-btn`. The sheet exposes 3 segmented presets (`Gentle`, `Standard`, `Fast`), `Save to subfolder` with an optional LTR mono relative-folder input (inline validation error when invalid), and a collapsed native `<details>` block for raw `Concurrency` and `Delay` fields.
 - `.belt`: `6px` pill progress bar (`role="progressbar"`); animates subtle diagonal sheen (`convey`) while running, freezes (`animation: none`) in amber on pause, and hides on completion.
 - `.fail-list` / `.fail-row` (Popup): exception-first inline preview showing up to 3 failed files with error reason and low-noise copy icon, plus a `View all failed` jump button when more exist.
 - `#stopBtn`: compact danger-ghost control that transitions in place to solid danger `Confirm stop` for 2.5 seconds before cancelling the batch—zero extra confirmation dialogs.

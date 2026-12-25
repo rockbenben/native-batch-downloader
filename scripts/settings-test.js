@@ -6,7 +6,6 @@
   const folderName = document.querySelector("#folderName");
   const folderError = document.querySelector("#folderError");
   const drawer = document.querySelector("#settingsDrawer");
-  const badge = document.querySelector("#settingsBadge");
   const toggle = document.querySelector("#settingsToggle");
   const ta = document.querySelector("#urls");
   const start = document.querySelector("#startBtn");
@@ -25,12 +24,11 @@
   out.savedD = window.savedSettings.delay;
   out.savedFolder = window.savedSettings.subfolder;
 
-  // Custom subfolder normalizes backslashes and trailing slashes, persists, and updates badge/title.
+  // Custom subfolder normalizes backslashes and trailing slashes, persists, and updates title.
   folderName.value = "Work\\Q4\\";
   folderName.dispatchEvent(new Event("change", { bubbles: true }));
   out.normalizedFolder = folderName.value;
   out.savedFolderName = window.savedSettings.folderName;
-  out.badgeShownForFolder = !badge.hidden;
   out.titleHasFolder = toggle.title.includes("Work/Q4");
 
   // Invalid folder (drive letter / traversal) shows accessible error, preserves last valid setting, and blocks Start.

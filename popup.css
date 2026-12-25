@@ -672,7 +672,6 @@ textarea#urls:disabled {
 }
 
 .gear-btn {
-  position: relative;
   flex: none;
   width: 42px;
   height: 42px;
@@ -706,16 +705,6 @@ textarea#urls:disabled {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.gear-badge {
-  position: absolute;
-  top: 7px;
-  inset-inline-end: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 /* ----- stage 2: focused monitor & exception-first result ----- */

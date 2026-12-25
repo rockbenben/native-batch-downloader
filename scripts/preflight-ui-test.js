@@ -4,7 +4,6 @@
   const startBtn = document.getElementById("startBtn");
   const drawer = document.getElementById("settingsDrawer");
   const toggle = document.getElementById("settingsToggle");
-  const badge = document.getElementById("settingsBadge");
   const preparePane = document.getElementById("preparePane");
   const monitorPane = document.getElementById("monitorPane");
   const newBatchBtn = document.getElementById("newBatchBtn");
@@ -28,7 +27,6 @@
   const startDisabledWhenEmpty = startBtn.disabled;
 
   const drawerInitiallyHidden = drawer.hidden;
-  const badgeInitiallyHidden = badge.hidden;
   toggle.click();
   const drawerOpened = !drawer.hidden;
   document.querySelector('[data-preset="3,500"]').click();
@@ -36,7 +34,6 @@
   const presetDelay = document.getElementById("delay").value;
   const savedConc = window.savedSettings && window.savedSettings.concurrency;
   const savedDelay = window.savedSettings && window.savedSettings.delay;
-  const badgeShownForCustom = !badge.hidden;
   const toggleTitleHasPreset = toggle.title.includes("3");
 
   const submitted = "https://example.com/previous.zip";
@@ -164,13 +161,11 @@
     clearHidden,
     startDisabledWhenEmpty,
     drawerInitiallyHidden,
-    badgeInitiallyHidden,
     drawerOpened,
     presetConc,
     presetDelay,
     savedConc,
     savedDelay,
-    badgeShownForCustom,
     toggleTitleHasPreset,
     monitorShownRunning,
     noLogPanel,
