@@ -67,21 +67,27 @@
   function decodeStatus(b64, len) {
     const u8 = new Uint8Array(len);
     if (!b64) return u8;
-    const bin = atob(b64);
-    const n = Math.min(len, bin.length);
-    for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    try {
+      const bin = atob(b64);
+      const n = Math.min(len, bin.length);
+      for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    } catch {}
     return u8;
   }
+
+  const copyTimers = new WeakMap();
 
   function copyWithFeedback(text, btn, row) {
     if (!text) return;
     navigator.clipboard.writeText(text).then(() => {
+      clearTimeout(copyTimers.get(btn));
       if (row) row.classList.add("copied");
       btn.innerHTML = CHECK_SVG;
-      setTimeout(() => {
+      copyTimers.set(btn, setTimeout(() => {
+        copyTimers.delete(btn);
         if (row) row.classList.remove("copied");
         btn.innerHTML = COPY_SVG;
-      }, 900);
+      }, 900));
     }).catch(() => {});
   }
 
@@ -151,8 +157,8 @@
     return { cls: "stage-title", text: idleKey ? M(idleKey) : "" };
   }
 
-  window.NBD = {
-    $, M, COPY_SVG, CHECK_SVG,
+  globalThis.NBD = {
+    $, M, COPY_SVG, CHECK_SVG, BAD_NAME,
     initLocale, send, filenameFromUrl, sanitizeFolderPath, decodeStatus,
     copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
   };

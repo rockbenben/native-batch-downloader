@@ -14,6 +14,10 @@
       out.afterD = d.value;
       out.afterF = f.checked;
       out.savedAfterLoad = fmt(window.savedSettings);
+      // Hiding again when settings are ready (unedited) must not waste a sync write.
+      vis = "hidden";
+      document.dispatchEvent(new Event("visibilitychange"));
+      out.savedAfterIdleHide = fmt(window.savedSettings);
       resolve(JSON.stringify(out));
     }, 800)
   );

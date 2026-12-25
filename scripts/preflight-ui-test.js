@@ -136,6 +136,23 @@
   const dropReadyToStart = document.activeElement === ta && !startBtn.disabled &&
     startBtn.textContent === "Start Download · 2";
 
+  // Paste on finished monitor screen also preserves queued context-menu draft.
+  clearBtn.click();
+  window.fakeLocal.draft = "https://example.com/queued.zip";
+  window.pushState(running);
+  window.pushState(finishedClean);
+  const pasteEv = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(pasteEv, "clipboardData", {
+    value: { getData: () => "https://example.com/pasted.zip" },
+  });
+  document.dispatchEvent(pasteEv);
+  for (let attempt = 0; attempt < 50 && preparePane.hidden; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const pasteKeepsQueuedDraft =
+    !preparePane.hidden &&
+    ta.value.trim() === "https://example.com/queued.zip\nhttps://example.com/pasted.zip";
+
   return JSON.stringify({
     autoFocusedOnOpen,
     visibleControlsEmpty,
@@ -172,6 +189,7 @@
     dropOpensPrepare,
     dropKeepsDraft,
     dropReadyToStart,
+    pasteKeepsQueuedDraft,
     keptDraftAfterRejection,
     opensDefaultFolder,
   });

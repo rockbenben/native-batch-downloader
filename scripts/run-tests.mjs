@@ -132,7 +132,7 @@ const TESTS = [
     name: "url-test",
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}`,
     file: "url-test.js",
-    expect: { label: "Start Download · 2", bomAccepted: true },
+    expect: { label: "Start Download · 4", bomAccepted: true, warn: "Invalid: 5" },
   },
   {
     name: "csv-test",
@@ -245,6 +245,7 @@ const TESTS = [
       afterD: "500",
       afterF: false,
       savedAfterLoad: null,
+      savedAfterIdleHide: null,
     },
   },
   {
@@ -284,6 +285,10 @@ const TESTS = [
       firstLabelBefore: "item-00000.bin",
       reachedDeepItem: true,
       noMoreButton: true,
+      row0CopiedBeforeScroll: true,
+      noCopiedLeakOnScroll: true,
+      row0CopiedRestored: true,
+      chipsRoleGroup: true,
     },
   },
   {
@@ -349,6 +354,7 @@ const TESTS = [
       dropOpensPrepare: true,
       dropKeepsDraft: true,
       dropReadyToStart: true,
+      pasteKeepsQueuedDraft: true,
       keptDraftAfterRejection: true,
       opensDefaultFolder: true,
     },

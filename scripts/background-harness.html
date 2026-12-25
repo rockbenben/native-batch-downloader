@@ -117,11 +117,22 @@
     },
   };
 </script>
+<script src="../ui-shared.js"></script>
 <script src="../background.js"></script>
 <script>
   window.__bg = {
-    resetState: () => { state = blankState(); statePromise = null; },
-    dropMemoryForColdReload: () => { state = null; statePromise = null; },
+    resetState: () => {
+      state = blankState();
+      statePromise = null;
+      pendingResume = null;
+      pendingResumePromise = null;
+    },
+    dropMemoryForColdReload: () => {
+      state = null;
+      statePromise = null;
+      pendingResume = null;
+      pendingResumePromise = null;
+    },
     getState: () => state,
     M,
     local,
@@ -135,11 +146,8 @@
     collect: (url) => listeners.contextMenu({ linkUrl: url }),
     send: (msg) => new Promise((resolve) => listeners.message(msg, null, resolve)),
     reloadResume: () => {
-      pendingResumePromise = readStorage(chrome.storage.local, ["dlResumeUrls", "dlResumeMeta"]).then((s) => {
-        pendingResume = parseResume(s);
-        return pendingResume;
-      });
-      return pendingResumePromise;
+      pendingResumePromise = null;
+      return loadPendingResume();
     },
   };
 </script>

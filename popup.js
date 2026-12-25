@@ -1,7 +1,7 @@
 (() => {
   const {
     $, M, COPY_SVG,
-    initLocale, sanitizeFolderPath, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
+    initLocale, send, sanitizeFolderPath, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
   } = window.NBD;
 
   const DEFAULT_CONCURRENCY = 6;
@@ -104,7 +104,7 @@
     armedClass: "btn btn-danger-solid btn-compact",
     onConfirm: () => {
       stopBtn.disabled = true;
-      chrome.runtime.sendMessage({ cmd: "stop" });
+      send("stop");
     },
   });
 
@@ -264,7 +264,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden") return;
     if (draftTimer !== null) flushDraft();
-    saveSettings();
+    if (settingsPhase === "edited") saveSettings();
   });
 
   function maybeRestoreDraft() {
@@ -282,8 +282,8 @@
   }
   loadDraft();
 
-  // Fast ASCII URL validator; falls back to new URL() for Unicode/IPv6/edge cases.
-  const FAST_URL = /^https?:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;
+  // Fast ASCII URL validator; falls back to new URL() for ports/IPv4/IPv6/Unicode/edge cases.
+  const FAST_URL = /^https?:\/\/(?:[a-z0-9-]+\.)*[a-z][a-z0-9-]*(?:[/?#][^\s]*)?$/i;
   function validUrl(line) {
     const value = line.replace(/^\uFEFF/, "").trim();
     if (!/^https?:\/\//i.test(value)) return null;
@@ -531,8 +531,7 @@
     if (msg && msg.evt === "sync" && msg.state) renderState(msg.state);
   });
 
-  chrome.runtime.sendMessage({ cmd: "getState" }, (resp) => {
-    if (chrome.runtime.lastError) return;
+  send("getState").then((resp) => {
     if (resp && resp.state) renderState(resp.state);
   });
 
@@ -602,7 +601,9 @@
   retryBtn.addEventListener("click", () => {
     retryBtn.hidden = true;
     composingNew = false;
-    chrome.runtime.sendMessage({ cmd: "retry" });
+    send("retry").then((resp) => {
+      if (!resp?.ok && lastState) renderState(lastState);
+    });
   });
 
   function showPrepare() {
@@ -621,7 +622,7 @@
     loadDraft();
   });
 
-  const openFolder = () => chrome.runtime.sendMessage({ cmd: "openFolder" });
+  const openFolder = () => send("openFolder");
   openFolderBtn.addEventListener("click", openFolder);
   openFolderSubBtn.addEventListener("click", openFolder);
 
@@ -632,23 +633,25 @@
 
   popupPause.addEventListener("click", () => {
     stopCtrl.reset();
-    chrome.runtime.sendMessage({ cmd: "pause" });
+    send("pause");
   });
   popupResume.addEventListener("click", () => {
     stopCtrl.reset();
-    chrome.runtime.sendMessage({ cmd: "resume" });
+    send("resume");
   });
   $("#resumeBtn").addEventListener("click", () => {
     composingNew = false;
-    chrome.runtime.sendMessage({ cmd: "resumeBatch" });
+    send("resumeBatch");
   });
-  $("#resumeX").addEventListener("click", () => chrome.runtime.sendMessage({ cmd: "dismissResume" }));
+  $("#resumeX").addEventListener("click", () => send("dismissResume"));
 
-  document.addEventListener("paste", (e) => {
+  document.addEventListener("paste", async (e) => {
     if (!preparePane.hidden || currentRunning || urlsEl.disabled) return;
     const text = (e.clipboardData?.getData("text") || "").trim();
     if (!text) return;
     e.preventDefault();
+    if (!urlsEl.value) await loadDraft();
+    if (urlsEl.disabled) return;
     const cur = urlsEl.value.trim();
     urlsEl.value = (cur ? cur + "\n" : "") + text + "\n";
     draftCache = urlsEl.value;

@@ -1,9 +1,20 @@
 (() => {
   const ta = document.getElementById("urls");
-  ta.value = "\uFEFFhttp://example.com/bom.pdf\nhttps://\nftp://example.com/x\nnot a link\nhttp://example.com/ok.pdf";
+  ta.value = [
+    "\uFEFFhttp://example.com/bom.pdf",
+    "https://",
+    "ftp://example.com/x",
+    "not a link",
+    "http://example.com/ok.pdf",
+    "https://example.com:8080/port-ok.zip",
+    "https://example.com:99999/port-bad.zip",
+    "http://127.0.0.1/ip-ok.zip",
+    "https://999.999.999.999/ip-bad.zip",
+  ].join("\n");
   ta.dispatchEvent(new Event("input"));
   return JSON.stringify({
     label: document.getElementById("startBtn").textContent,
-    bomAccepted: document.getElementById("startBtn").textContent.endsWith("· 2"),
+    bomAccepted: document.getElementById("startBtn").textContent.endsWith("· 4"),
+    warn: document.getElementById("preflightWarn").textContent,
   });
 })()

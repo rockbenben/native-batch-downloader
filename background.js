@@ -1,7 +1,8 @@
 // background.js — MV3 batch download engine using immutable batch manifests
 // (dlBatch) + compact columnar checkpoints (dlMeta) + incremental sync deltas.
 
-const M = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+if (typeof importScripts === "function") importScripts("ui-shared.js");
+const { M, sanitizeFolderPath, filenameFromUrl, decodeStatus } = globalThis.NBD;
 
 const STATE_V = 3;
 const DEFAULT_CONCURRENCY = 6;
@@ -9,22 +10,15 @@ const WAIT = 0;
 const ACTIVE = 1;
 const OK = 2;
 const FAIL = 3;
-const BAD_NAME = /[\/\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
-function sanitizeFolderPath(raw) {
-  const trimmed = String(raw ?? "").trim();
-  if (!trimmed) return { ok: true, value: "" };
-  const norm = trimmed.replace(/\\/g, "/");
-  if (/^[a-zA-Z]:/.test(norm) || norm.startsWith("/")) return { ok: false, value: "" };
-  const clean = norm.replace(/\/+$/, "");
-  if (!clean || clean.length > 120) return { ok: false, value: "" };
-  const parts = clean.split("/");
-  for (const part of parts) {
-    if (!part || part === "." || part === ".." || /^\s/.test(part) || BAD_NAME.test(part)) {
-      return { ok: false, value: "" };
-    }
+function canonicalUrl(raw) {
+  try {
+    const u = new URL(raw);
+    u.hash = "";
+    return u.href;
+  } catch {
+    return raw;
   }
-  return { ok: true, value: parts.join("/") };
 }
 
 chrome.action.setBadgeBackgroundColor({ color: "#f5b80c" });
@@ -64,37 +58,6 @@ function encodeStatus(u8) {
     bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
   }
   return btoa(bin);
-}
-
-function decodeStatus(b64, len) {
-  const u8 = new Uint8Array(len);
-  if (!b64) return u8;
-  const bin = atob(b64);
-  const n = Math.min(len, bin.length);
-  for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
-  return u8;
-}
-
-function filenameFromUrl(url) {
-  const schemeEnd = url.indexOf("://");
-  if (schemeEnd === -1) return null;
-  const pathStart = url.indexOf("/", schemeEnd + 3);
-  if (pathStart === -1) return null;
-  let end = url.length;
-  const q = url.indexOf("?", pathStart);
-  if (q !== -1 && q < end) end = q;
-  const h = url.indexOf("#", pathStart);
-  if (h !== -1 && h < end) end = h;
-  const slash = url.lastIndexOf("/", end - 1);
-  if (slash < pathStart) return null;
-  const last = url.slice(slash + 1, end);
-  if (!last) return null;
-  try {
-    const decoded = last.includes("%") ? decodeURIComponent(last) : last;
-    return BAD_NAME.test(decoded) ? null : decoded;
-  } catch {
-    return null;
-  }
 }
 
 function defaultLabel(idx) {
@@ -152,15 +115,27 @@ function parseResume(stored) {
   };
 }
 
-let pendingResumePromise = readStorage(chrome.storage.local, ["dlResumeUrls", "dlResumeMeta"]).then((s) => {
-  pendingResume = parseResume(s);
-  return pendingResume;
-});
+let pendingResumePromise = null;
+let resumeGen = 0;
+
+function loadPendingResume() {
+  if (!pendingResumePromise) {
+    const gen = resumeGen;
+    pendingResumePromise = readStorage(chrome.storage.local, ["dlResumeUrls", "dlResumeMeta"]).then((s) => {
+      if (gen === resumeGen) pendingResume = parseResume(s);
+      return pendingResume;
+    });
+  }
+  return pendingResumePromise;
+}
 
 function loadState() {
   if (state) return Promise.resolve(state);
   if (!statePromise) {
-    statePromise = readStorage(chrome.storage.session, ["dlBatch", "dlMeta"]).then((stored) => {
+    statePromise = Promise.all([
+      readStorage(chrome.storage.session, ["dlBatch", "dlMeta"]),
+      loadPendingResume(),
+    ]).then(([stored]) => {
       const batch = stored && stored.dlBatch;
       const meta = stored && stored.dlMeta;
       if (!batch || !meta || batch.v !== STATE_V || meta.v !== STATE_V || batch.batchId !== meta.batchId || !Array.isArray(batch.urls)) {
@@ -262,7 +237,7 @@ function publicState() {
       reason: state.reasons.get(idx) || "",
       web: state.web.has(idx),
     })),
-    pendingResume: pendingResume ? pendingResume.count : 0,
+    pendingResume: !isRunning() && pendingResume ? pendingResume.count : 0,
     folder: state.folder,
   };
 }
@@ -366,7 +341,9 @@ function scheduleMirror() {
 function clearMirror() {
   clearTimeout(mirrorTimer);
   mirrorTimer = null;
+  resumeGen++;
   pendingResume = null;
+  pendingResumePromise = Promise.resolve(null);
   removeStorage(chrome.storage.local, ["dlResumeUrls", "dlResumeMeta"]);
 }
 
@@ -381,7 +358,8 @@ function startDownload(idx) {
   const opts = { url, saveAs: false };
   if (filename && filename.includes(".")) opts.filename = filename;
   const myEpoch = epoch;
-  launching.set(url, idx);
+  const launchKey = canonicalUrl(url);
+  launching.set(launchKey, idx);
 
   chrome.downloads.download(opts, (downloadId) => {
     if (myEpoch !== epoch) {
@@ -390,7 +368,7 @@ function startDownload(idx) {
       }
       return;
     }
-    launching.delete(url);
+    launching.delete(launchKey);
     if (chrome.runtime.lastError) {
       markFail(idx, chrome.runtime.lastError.message);
       onSettle();
@@ -440,7 +418,7 @@ function pump() {
 }
 
 function checkDone() {
-  if (state.phase !== "running") return;
+  if (!isRunning()) return;
   if (state.active.size === 0 && launching.size === 0 && state.cursor >= state.urls.length) {
     state.phase = "done";
     clearMirror();
@@ -497,7 +475,9 @@ function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
     seq: 0,
   };
 
+  resumeGen++;
   pendingResume = null;
+  pendingResumePromise = Promise.resolve(null);
   writeStorage(chrome.storage.session, {
     dlBatch: { v: STATE_V, batchId: nextBatchId, urls: list, concurrency: conc, delay: del, folder: targetFolder },
     dlMeta: serializeMeta(),
@@ -560,7 +540,7 @@ chrome.downloads.onChanged.addListener(async (delta) => {
       const saved = item && item.filename;
       const finalLabel = saved ? saved.split(/[\\/]/).pop() : null;
       if (finalLabel && finalLabel !== defaultLabel(idx)) state.labels.set(idx, finalLabel);
-      if (item && (item.mime || "").startsWith("text/html")) state.web.add(idx);
+      if (item && (item.mime || "").toLowerCase().startsWith("text/html")) state.web.add(idx);
       if (state.web.has(idx)) state.reasons.set(idx, M("webPage"));
       state.lastSavedId = delta.id;
       state.active.delete(delta.id);
@@ -576,32 +556,36 @@ chrome.downloads.onChanged.addListener(async (delta) => {
 });
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  loadState().then(() => {
-    const idx = state.active.has(item.id) ? state.active.get(item.id) : launching.get(item.url);
-    const ours = idx !== undefined;
-    if (ours) {
-      const base = (item.filename || "").split(/[\\/]/).pop();
-      let changed = false;
-      if (base && base !== defaultLabel(idx) && state.labels.get(idx) !== base) {
-        state.labels.set(idx, base);
-        changed = true;
+  loadState()
+    .then(() => {
+      const idx = state.active.has(item.id)
+        ? state.active.get(item.id)
+        : launching.get(canonicalUrl(item.url));
+      const ours = idx !== undefined;
+      if (ours) {
+        const base = (item.filename || "").split(/[\\/]/).pop();
+        let changed = false;
+        if (base && base !== defaultLabel(idx) && state.labels.get(idx) !== base) {
+          state.labels.set(idx, base);
+          changed = true;
+        }
+        if (item.mime && item.mime.toLowerCase().startsWith("text/html") && !state.web.has(idx)) {
+          state.web.add(idx);
+          changed = true;
+        }
+        if (changed) {
+          pendingDelta.add(idx);
+          persist(false);
+          broadcast(false);
+        }
       }
-      if (item.mime && item.mime.startsWith("text/html") && !state.web.has(idx)) {
-        state.web.add(idx);
-        changed = true;
+      if (ours && state.folder && item.filename) {
+        suggest({ filename: `${state.folder}/${item.filename}`, conflictAction: "uniquify" });
+      } else {
+        suggest();
       }
-      if (changed) {
-        pendingDelta.add(idx);
-        persist(false);
-        broadcast(false);
-      }
-    }
-    if (ours && state.folder) {
-      suggest({ filename: `${state.folder}/${item.filename}`, conflictAction: "uniquify" });
-    } else {
-      suggest();
-    }
-  });
+    })
+    .catch(() => suggest());
   return true;
 });
 
@@ -617,10 +601,19 @@ function updateDraft(change) {
   return update;
 }
 
-chrome.contextMenus.create(
-  { id: "addlink", title: M("menuAddLink"), contexts: ["link"] },
-  () => void chrome.runtime.lastError
-);
+function ensureContextMenu() {
+  chrome.contextMenus.create(
+    { id: "addlink", title: M("menuAddLink"), contexts: ["link"] },
+    () => void chrome.runtime.lastError
+  );
+}
+
+if (chrome.runtime.onInstalled && chrome.runtime.onStartup) {
+  chrome.runtime.onInstalled.addListener(ensureContextMenu);
+  chrome.runtime.onStartup.addListener(ensureContextMenu);
+} else {
+  ensureContextMenu();
+}
 
 chrome.contextMenus.onClicked.addListener(async (info) => {
   const url = info.linkUrl;
@@ -642,101 +635,112 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
-    await loadState();
-    if (msg.cmd === "start") {
-      const ok = start(msg);
-      if (ok && msg.draft) {
-        const submitted = draftLines(msg.draft);
-        await updateDraft((lines) => {
-          if (!submitted.every((line, index) => line === lines[index])) return;
-          const remaining = lines.slice(submitted.length);
-          return remaining.length
-            ? writeStorage(chrome.storage.local, { draft: remaining.join("\n") })
-            : removeStorage(chrome.storage.local, "draft");
-        }).catch(console.error);
+    try {
+      if (!msg || typeof msg !== "object") {
+        sendResponse({ ok: false });
+        return;
       }
-      sendResponse({ ok });
-    } else if (msg.cmd === "stop") {
-      stop();
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "pause") {
-      pause();
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "resume") {
-      resume();
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "retry") {
-      const failed = [];
-      for (let i = 0; i < state.urls.length; i++) {
-        if (state.status[i] === FAIL) failed.push(state.urls[i]);
-      }
-      if (!isRunning() && failed.length) {
-        start({
-          urls: failed,
-          concurrency: state.concurrency,
-          delay: state.delay,
-          subfolder: !!state.folder,
-          folder: state.folder,
-        });
-      }
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "resumeBatch") {
-      const m = await pendingResumePromise;
-      if (m && !isRunning()) {
-        const seen = new Set();
-        const urls = [];
-        for (const idx of m.inflight) {
-          const u = m.urls[idx];
-          if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
+      await loadState();
+      if (msg.cmd === "start") {
+        const ok = start(msg);
+        if (ok && msg.draft) {
+          const submitted = draftLines(msg.draft);
+          await updateDraft((lines) => {
+            if (!submitted.every((line, index) => line === lines[index])) return;
+            const remaining = lines.slice(submitted.length);
+            return remaining.length
+              ? writeStorage(chrome.storage.local, { draft: remaining.join("\n") })
+              : removeStorage(chrome.storage.local, "draft");
+          }).catch(console.error);
         }
-        for (let i = m.cursor; i < m.urls.length; i++) {
-          const u = m.urls[i];
-          if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
+        sendResponse({ ok });
+      } else if (msg.cmd === "stop") {
+        stop();
+        sendResponse({ ok: true });
+      } else if (msg.cmd === "pause") {
+        pause();
+        sendResponse({ ok: true });
+      } else if (msg.cmd === "resume") {
+        resume();
+        sendResponse({ ok: true });
+      } else if (msg.cmd === "retry") {
+        const failed = [];
+        for (let i = 0; i < state.urls.length; i++) {
+          if (state.status[i] === FAIL) failed.push(state.urls[i]);
         }
+        const ok = !isRunning() && failed.length
+          ? start({
+              urls: failed,
+              concurrency: state.concurrency,
+              delay: state.delay,
+              subfolder: !!state.folder,
+              folder: state.folder,
+            })
+          : false;
+        sendResponse({ ok });
+      } else if (msg.cmd === "resumeBatch") {
+        const m = await loadPendingResume();
+        if (m && !isRunning()) {
+          const seen = new Set();
+          const urls = [];
+          for (const idx of m.inflight) {
+            const u = m.urls[idx];
+            if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
+          }
+          for (let i = m.cursor; i < m.urls.length; i++) {
+            const u = m.urls[i];
+            if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
+          }
+          clearMirror();
+          if (urls.length) {
+            start({
+              urls,
+              concurrency: m.concurrency,
+              delay: m.delay,
+              subfolder: !!m.folder,
+              folder: m.folder || null,
+            });
+          }
+        }
+        sendResponse({ ok: true });
+      } else if (msg.cmd === "dismissResume") {
         clearMirror();
-        if (urls.length) {
-          start({
-            urls,
-            concurrency: m.concurrency,
-            delay: m.delay,
-            subfolder: !!m.folder,
-            folder: m.folder || null,
-          });
+        broadcast(true);
+        sendResponse({ ok: true });
+      } else if (msg.cmd === "getState") {
+        sendResponse({ state: publicState() });
+        if (state.phase === "running" && state.active.size === 0 && launching.size === 0 && state.cursor < state.urls.length) {
+          pump();
         }
-      }
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "dismissResume") {
-      clearMirror();
-      broadcast(true);
-      sendResponse({ ok: true });
-    } else if (msg.cmd === "getState") {
-      sendResponse({ state: publicState() });
-      if (state.phase === "running" && state.active.size === 0 && launching.size === 0 && state.cursor < state.urls.length) {
-        pump();
-      }
-    } else if (msg.cmd === "getSnapshot") {
-      sendResponse({ snapshot: snapshotPayload() });
-    } else if (msg.cmd === "openFolder") {
-      const openDefault = () => {
-        if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
-          chrome.downloads.showDefaultFolder();
-        }
-      };
-      if (state.lastSavedId != null && chrome.downloads && typeof chrome.downloads.show === "function") {
-        await new Promise((resolve) => {
-          chrome.downloads.search({ id: state.lastSavedId }, (items) => {
-            if (!chrome.runtime.lastError && items && items[0] && items[0].exists !== false) {
-              chrome.downloads.show(state.lastSavedId);
-            } else {
-              openDefault();
-            }
-            resolve();
+      } else if (msg.cmd === "getSnapshot") {
+        sendResponse({ snapshot: snapshotPayload() });
+      } else if (msg.cmd === "openFolder") {
+        const openDefault = () => {
+          if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
+            chrome.downloads.showDefaultFolder();
+          }
+        };
+        if (state.lastSavedId != null && chrome.downloads && typeof chrome.downloads.show === "function") {
+          await new Promise((resolve) => {
+            chrome.downloads.search({ id: state.lastSavedId }, (items) => {
+              if (!chrome.runtime.lastError && items && items[0] && items[0].exists !== false) {
+                chrome.downloads.show(state.lastSavedId);
+              } else {
+                openDefault();
+              }
+              resolve();
+            });
           });
-        });
+        } else {
+          openDefault();
+        }
+        sendResponse({ ok: true });
       } else {
-        openDefault();
+        sendResponse({ ok: false });
       }
-      sendResponse({ ok: true });
+    } catch (err) {
+      console.error(err);
+      sendResponse({ ok: false });
     }
   })();
   return true;

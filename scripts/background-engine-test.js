@@ -164,6 +164,95 @@
   const directSaveIgnoresFolder = bg.getState().folder === null;
   await bg.send({ cmd: "stop" });
 
+  // 5. Pausing after all items are launched still transitions to "done" when in-flight downloads finish.
+  await bg.send({
+    cmd: "start",
+    urls: ["https://example.com/p1.bin", "https://example.com/p2.bin"],
+    concurrency: 2,
+    delay: 0,
+    subfolder: false,
+  });
+  await tick();
+  const pausedIds = [...bg.getState().active.keys()];
+  await bg.send({ cmd: "pause" });
+  for (const id of pausedIds) {
+    await bg.fireChanged({ id, state: { current: "complete" } });
+  }
+  await tick();
+  const pausedCompletesCleanly =
+    bg.getState().phase === "done" &&
+    bg.getState().counts[2] === 2 &&
+    !bg.local.dlResumeMeta;
+
+  // 6. Cold-reload startup race: getState awaits slow storage.local resume load,
+  //    and dismissResume cannot be clobbered by a slow in-flight read.
+  await bg.send({
+    cmd: "start",
+    urls: ["https://example.com/race1.bin", "https://example.com/race2.bin"],
+    concurrency: 1,
+    delay: 0,
+    subfolder: false,
+  });
+  await tick();
+  delete bg.session.dlBatch;
+  delete bg.session.dlMeta;
+  bg.dropMemoryForColdReload();
+  const origLocalGet = chrome.storage.local.get;
+  chrome.storage.local.get = (keys) => new Promise((resolve) => setTimeout(() => resolve(origLocalGet(keys)), 35));
+  const firstColdState = (await bg.send({ cmd: "getState" })).state;
+  const coldResumeVisibleFirstCall = firstColdState.pendingResume === 2 && !firstColdState.running;
+
+  bg.dropMemoryForColdReload();
+  const slowRead = bg.reloadResume();
+  await bg.send({ cmd: "dismissResume" });
+  await slowRead;
+  const dismissNotClobbered = (await bg.send({ cmd: "getState" })).state.pendingResume === 0;
+  chrome.storage.local.get = origLocalGet;
+
+  // 7. Corrupted statusB64 does not poison loadState, and canonical URL + uppercase MIME match during launch race.
+  const origDownload = chrome.downloads.download;
+  let heldCb = null;
+  let heldId = null;
+  chrome.downloads.download = (opts, cb) => {
+    heldId = 999999;
+    bg.activeDownloads.set(heldId, {
+      id: heldId,
+      url: "https://example.com/Upper.pdf",
+      filename: "Upper.pdf",
+      mime: "TEXT/HTML; charset=utf-8",
+      exists: true,
+    });
+    heldCb = () => cb(heldId);
+  };
+  await bg.send({
+    cmd: "start",
+    urls: ["https://EXAMPLE.COM/Upper.pdf#page=2"],
+    concurrency: 1,
+    delay: 0,
+    subfolder: true,
+    folder: "Canon",
+  });
+  // Before downloads.download callback resolves, fire onDeterminingFilename with Chrome-canonicalized URL + uppercase MIME
+  const raceSug = await bg.fireDetermining({
+    id: heldId,
+    url: "https://example.com/Upper.pdf",
+    filename: "Upper.pdf",
+    mime: "TEXT/HTML; charset=utf-8",
+  });
+  chrome.downloads.download = origDownload;
+  if (heldCb) heldCb();
+  await tick();
+  const canonicalLaunchRaceOk =
+    !!(raceSug && raceSug.filename === "Canon/Upper.pdf") &&
+    bg.getState().web.has(0);
+  await bg.send({ cmd: "stop" });
+
+  const corruptMeta = JSON.parse(bg.session.dlMeta);
+  corruptMeta.statusB64 = "!!!not-base64!!!";
+  bg.session.dlMeta = JSON.stringify(corruptMeta);
+  bg.dropMemoryForColdReload();
+  const corruptRecovered = (await bg.send({ cmd: "getState" })).state.stats.total === 1;
+
   return JSON.stringify({
     launchedTwo,
     subfolderSuggested,
@@ -183,6 +272,11 @@
     retryPreservedCustomFolder,
     invalidFolderFallback,
     directSaveIgnoresFolder,
+    pausedCompletesCleanly,
+    coldResumeVisibleFirstCall,
+    dismissNotClobbered,
+    canonicalLaunchRaceOk,
+    corruptRecovered,
     sessionBytes: bg.stats.sessionBytes,
     sessionWrites: bg.stats.sessionWrites,
   });

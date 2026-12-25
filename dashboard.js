@@ -1,8 +1,8 @@
 (() => {
   const {
-    $, M, COPY_SVG,
+    $, M, COPY_SVG, CHECK_SVG,
     initLocale, send, filenameFromUrl, decodeStatus,
-    copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
+    bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
   } = window.NBD;
 
   initLocale();
@@ -42,6 +42,8 @@
   let filter = location.hash === "#failed" ? "fail" : "all";
   let searchQuery = "";
   let copyVisibleTimer = null;
+  let copiedIdx = -1;
+  let copiedTimer = null;
   let model = null; // { batchId, seq, state, urls, labels, reasons, web, status, counts }
   let visibleIdx = new Int32Array(0);
   let visibleLen = 0;
@@ -78,7 +80,7 @@
     cp.title = M("copyTip");
     cp.setAttribute("aria-label", M("copyTip"));
     row.append(g, lb, rs, cp);
-    return { row, g, lb, rs, cp };
+    return { row, g, lb, rs, cp, copied: false };
   }
 
   // Single delegated click listener for all virtualized rows.
@@ -87,12 +89,32 @@
     if (!cp || !model) return;
     const idx = Number(cp.dataset.idx);
     if (!Number.isInteger(idx) || idx < 0 || idx >= model.urls.length) return;
-    copyWithFeedback(model.urls[idx], cp, cp.closest(".row"));
+    const url = model.urls[idx];
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(() => {
+      clearTimeout(copiedTimer);
+      copiedIdx = idx;
+      paintWindow();
+      copiedTimer = setTimeout(() => {
+        copiedTimer = null;
+        copiedIdx = -1;
+        if (model) paintWindow();
+      }, 900);
+    }).catch(() => {});
   });
 
   rowsEl.addEventListener("scroll", () => {
     if (model) paintWindow();
   }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (model) paintWindow();
+  }, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      if (model) paintWindow();
+    }).observe(rowsEl);
+  }
 
   for (const f of FILTERS) {
     const b = document.createElement("button");
@@ -172,7 +194,12 @@
       const reason = model.reasons.get(idx);
 
       node.row.style.transform = `translateY(${pos * ROW_H}px)`;
-      node.row.classList.remove("copied");
+      const isCopied = idx === copiedIdx;
+      if (node.copied !== isCopied) {
+        node.copied = isCopied;
+        node.row.classList.toggle("copied", isCopied);
+        node.cp.innerHTML = isCopied ? CHECK_SVG : COPY_SVG;
+      }
       node.g.className = `g ${STATUS_CLS[st]}`;
       node.g.textContent = GLYPH[st];
       node.lb.textContent = label;
@@ -267,8 +294,14 @@
     if (!Array.isArray(snap.counts)) {
       for (let i = 0; i < status.length; i++) counts[status[i]]++;
     }
+    const nextBatchId = snap.batchId || 0;
+    if (!model || model.batchId !== nextBatchId) {
+      clearTimeout(copiedTimer);
+      copiedTimer = null;
+      copiedIdx = -1;
+    }
     model = {
-      batchId: snap.batchId || 0,
+      batchId: nextBatchId,
       seq: snap.seq || 0,
       state: snap.state,
       urls,
