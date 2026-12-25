@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Les téléchargements continuent si vous fermez" },
   "savedCount": { "message": "Enregistrés : $1" },
   "viewAllFailed": { "message": "Voir tous les échecs : $1" },
-  "settingsTip": { "message": "Paramètres de téléchargement" }
+  "settingsTip": { "message": "Paramètres de téléchargement" },
+  "folderHint": { "message": "Sous-dossier dans Téléchargements (vide = par date)" },
+  "folderInvalid": { "message": "Saisissez un nom de sous-dossier relatif (sans lecteur, .. ni caractères invalides)" }
 }

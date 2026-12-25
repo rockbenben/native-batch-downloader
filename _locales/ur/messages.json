@@ -57,5 +57,7 @@
   "bgContinue": { "message": "پاپ اپ بند کرنے پر بھی ڈاؤن لوڈ جاری رہے گا" },
   "savedCount": { "message": "محفوظ شدہ: $1" },
   "viewAllFailed": { "message": "تمام ناکام دیکھیں: $1" },
-  "settingsTip": { "message": "ڈاؤن لوڈ ترتیبات" }
+  "settingsTip": { "message": "ڈاؤن لوڈ ترتیبات" },
+  "folderHint": { "message": "ڈاؤن لوڈز کے اندر ذیلی فولڈر (خالی = تاریخ کے مطابق)" },
+  "folderInvalid": { "message": "نسبتی فولڈر کا نام درج کریں (ڈرائیو، .. یا غلط حروف کے بغیر)" }
 }

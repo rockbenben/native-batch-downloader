@@ -57,5 +57,7 @@
   "bgContinue": { "message": "পপআপ বন্ধ করলেও ডাউনলোড ব্যাকগ্রাউন্ডে চলবে" },
   "savedCount": { "message": "সংরক্ষিত: $1" },
   "viewAllFailed": { "message": "সব ব্যর্থ আইটেম দেখুন: $1" },
-  "settingsTip": { "message": "ডাউনলোড সেটিংস" }
+  "settingsTip": { "message": "ডাউনলোড সেটিংস" },
+  "folderHint": { "message": "ডাউনলোডের ভেতরে সাবফোল্ডার (ফাঁকা = তারিখ অনুযায়ী)" },
+  "folderInvalid": { "message": "আপেক্ষিক ফোল্ডারের নাম লিখুন (ড্রাইভ, .. বা অবৈধ অক্ষর নয়)" }
 }

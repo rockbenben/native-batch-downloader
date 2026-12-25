@@ -57,5 +57,7 @@
   "bgContinue": { "message": "팝업을 닫아도 백그라운드에서 계속 다운로드됩니다" },
   "savedCount": { "message": "저장됨: $1" },
   "viewAllFailed": { "message": "실패 항목 모두 보기: $1" },
-  "settingsTip": { "message": "다운로드 설정" }
+  "settingsTip": { "message": "다운로드 설정" },
+  "folderHint": { "message": "다운로드 폴더 내 상대 경로(비우면 날짜별 저장)" },
+  "folderInvalid": { "message": "상대 폴더 이름을 입력하세요(드라이브, .., 잘못된 문자 불가)" }
 }

@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Las descargas siguen en segundo plano al cerrar" },
   "savedCount": { "message": "Guardados: $1" },
   "viewAllFailed": { "message": "Ver todos los fallos: $1" },
-  "settingsTip": { "message": "Ajustes de descarga" }
+  "settingsTip": { "message": "Ajustes de descarga" },
+  "folderHint": { "message": "Subcarpeta en Descargas (vacío = por fecha)" },
+  "folderInvalid": { "message": "Introduce un nombre de subcarpeta relativo (sin unidad, .. ni caracteres no válidos)" }
 }

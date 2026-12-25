@@ -404,6 +404,12 @@ textarea#urls:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.folder-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .switch-row {
   display: flex;
   align-items: center;
@@ -428,9 +434,52 @@ textarea#urls:disabled {
 .switch-sub {
   font-size: 11px;
   color: var(--ink-3);
+}
+
+.folder-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.folder-input {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-hover);
   font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
   direction: ltr;
   text-align: start;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.folder-input::placeholder {
+  color: var(--ink-3);
+}
+
+.folder-input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.folder-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.folder-input.is-invalid {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.folder-error {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--err);
+  padding: 0 2px;
 }
 
 .switch {

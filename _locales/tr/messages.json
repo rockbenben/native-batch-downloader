@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Pencereyi kapatsanız da indirmeler sürer" },
   "savedCount": { "message": "Kaydedildi: $1" },
   "viewAllFailed": { "message": "Tüm hatalıları gör: $1" },
-  "settingsTip": { "message": "İndirme ayarları" }
+  "settingsTip": { "message": "İndirme ayarları" },
+  "folderHint": { "message": "İndirilenler içinde alt klasör (boş = tarihe göre)" },
+  "folderInvalid": { "message": "Göreli bir klasör adı girin (sürücü, .. veya geçersiz karakter olmadan)" }
 }

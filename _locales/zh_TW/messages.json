@@ -57,5 +57,7 @@
   "bgContinue": { "message": "關閉彈窗仍會在背景繼續下載" },
   "savedCount": { "message": "已儲存：$1" },
   "viewAllFailed": { "message": "檢視全部失敗項目：$1" },
-  "settingsTip": { "message": "下載設定" }
+  "settingsTip": { "message": "下載設定" },
+  "folderHint": { "message": "下載資料夾下的子路徑（留空依日期歸檔）" },
+  "folderInvalid": { "message": "請輸入相對子資料夾名稱（不可含磁碟代號、.. 或無效字元）" }
 }

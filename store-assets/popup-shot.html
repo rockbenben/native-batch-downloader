@@ -47,16 +47,21 @@
         <button type="button" class="seg-btn" aria-pressed="false">Fast</button>
       </div>
 
-      <label class="switch-row" for="folder">
-        <span class="switch-meta">
-          <span class="switch-title">Save to subfolder</span>
-          <span class="switch-sub">BatchDL/YYYY-MM-DD</span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="folder" checked>
-          <span class="switch-track"></span>
-        </span>
-      </label>
+      <div class="folder-block">
+        <label class="switch-row" for="folder">
+          <span class="switch-meta">
+            <span class="switch-title">Save to subfolder</span>
+            <span class="switch-sub">Subfolder inside Downloads (blank = by date)</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="folder" checked>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <div class="folder-input-wrap" id="folderInputWrap">
+          <input type="text" id="folderName" class="folder-input" placeholder="BatchDL/YYYY-MM-DD" readonly>
+        </div>
+      </div>
 
       <details class="advanced-details">
         <summary>Custom concurrency &amp; delay</summary>
@@ -64,7 +69,7 @@
           <div class="field-box">
             <label for="concurrency">Concurrency</label>
             <div class="num-wrap">
-              <input type="number" id="concurrency" value="10" min="1" max="200" step="1">
+              <input type="number" id="concurrency" value="6" min="1" max="200" step="1">
             </div>
           </div>
           <div class="field-box">

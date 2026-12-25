@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Quá trình tải vẫn tiếp tục khi bạn đóng cửa sổ này" },
   "savedCount": { "message": "Đã lưu: $1" },
   "viewAllFailed": { "message": "Xem tất cả lỗi: $1" },
-  "settingsTip": { "message": "Cài đặt tải xuống" }
+  "settingsTip": { "message": "Cài đặt tải xuống" },
+  "folderHint": { "message": "Thư mục con trong Tải xuống (để trống = theo ngày)" },
+  "folderInvalid": { "message": "Nhập tên thư mục tương đối (không có ổ đĩa, .. hoặc ký tự không hợp lệ)" }
 }

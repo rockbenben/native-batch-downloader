@@ -57,5 +57,7 @@
   "bgContinue": { "message": "ポップアップを閉じてもバックグラウンドで続行します" },
   "savedCount": { "message": "保存完了：$1" },
   "viewAllFailed": { "message": "失敗をすべて表示：$1" },
-  "settingsTip": { "message": "ダウンロード設定" }
+  "settingsTip": { "message": "ダウンロード設定" },
+  "folderHint": { "message": "ダウンロードフォルダ内の相対パス（空欄は日付別）" },
+  "folderInvalid": { "message": "相対フォルダ名を入力してください（ドライブ名・..・使用不可文字は不可）" }
 }

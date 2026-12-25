@@ -48,6 +48,22 @@
     }
   }
 
+  function sanitizeFolderPath(raw) {
+    const trimmed = String(raw ?? "").trim();
+    if (!trimmed) return { ok: true, value: "" };
+    const norm = trimmed.replace(/\\/g, "/");
+    if (/^[a-zA-Z]:/.test(norm) || norm.startsWith("/")) return { ok: false, value: "" };
+    const clean = norm.replace(/\/+$/, "");
+    if (!clean || clean.length > 120) return { ok: false, value: "" };
+    const parts = clean.split("/");
+    for (const part of parts) {
+      if (!part || part === "." || part === ".." || /^\s/.test(part) || BAD_NAME.test(part)) {
+        return { ok: false, value: "" };
+      }
+    }
+    return { ok: true, value: parts.join("/") };
+  }
+
   function decodeStatus(b64, len) {
     const u8 = new Uint8Array(len);
     if (!b64) return u8;
@@ -137,7 +153,7 @@
 
   window.NBD = {
     $, M, COPY_SVG, CHECK_SVG,
-    initLocale, send, filenameFromUrl, decodeStatus,
+    initLocale, send, filenameFromUrl, sanitizeFolderPath, decodeStatus,
     copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
   };
 })();

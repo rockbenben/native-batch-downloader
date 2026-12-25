@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Downloads continue if you close this popup" },
   "savedCount": { "message": "Saved: $1" },
   "viewAllFailed": { "message": "View all failed: $1" },
-  "settingsTip": { "message": "Download settings" }
+  "settingsTip": { "message": "Download settings" },
+  "folderHint": { "message": "Subfolder inside Downloads (blank = by date)" },
+  "folderInvalid": { "message": "Enter a relative folder name (no drive, .., or invalid characters)" }
 }

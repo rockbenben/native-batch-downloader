@@ -57,5 +57,7 @@
   "bgContinue": { "message": "تستمر التنزيلات في الخلفية عند إغلاق النافذة" },
   "savedCount": { "message": "تم الحفظ: $1" },
   "viewAllFailed": { "message": "عرض كل الفاشلة: $1" },
-  "settingsTip": { "message": "إعدادات التنزيل" }
+  "settingsTip": { "message": "إعدادات التنزيل" },
+  "folderHint": { "message": "مجلد فرعي داخل التنزيلات (فارغ = حسب التاريخ)" },
+  "folderInvalid": { "message": "أدخل اسم مجلد نسبياً (بدون حرف قرص أو .. أو أحرف غير صالحة)" }
 }

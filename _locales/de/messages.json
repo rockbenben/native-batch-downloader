@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Downloads laufen nach dem Schließen weiter" },
   "savedCount": { "message": "Gespeichert: $1" },
   "viewAllFailed": { "message": "Alle Fehler ansehen: $1" },
-  "settingsTip": { "message": "Download-Einstellungen" }
+  "settingsTip": { "message": "Download-Einstellungen" },
+  "folderHint": { "message": "Unterordner in Downloads (leer = nach Datum)" },
+  "folderInvalid": { "message": "Relativen Ordnernamen eingeben (ohne Laufwerk, .. oder ungültige Zeichen)" }
 }

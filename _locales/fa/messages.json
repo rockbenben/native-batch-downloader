@@ -57,5 +57,7 @@
   "bgContinue": { "message": "با بستن این پنجره دانلود در پس‌زمینه ادامه می‌یابد" },
   "savedCount": { "message": "ذخیره‌شده: $1" },
   "viewAllFailed": { "message": "مشاهده همه ناموفق‌ها: $1" },
-  "settingsTip": { "message": "تنظیمات دانلود" }
+  "settingsTip": { "message": "تنظیمات دانلود" },
+  "folderHint": { "message": "زیرپوشه در بارگیری‌ها (خالی = بر اساس تاریخ)" },
+  "folderInvalid": { "message": "یک نام پوشه نسبی وارد کنید (بدون درایو، .. یا نویسه‌های نامعتبر)" }
 }

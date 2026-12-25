@@ -57,5 +57,7 @@
   "bgContinue": { "message": "I download continuano se chiudi questo popup" },
   "savedCount": { "message": "Salvati: $1" },
   "viewAllFailed": { "message": "Vedi tutti gli errori: $1" },
-  "settingsTip": { "message": "Impostazioni download" }
+  "settingsTip": { "message": "Impostazioni download" },
+  "folderHint": { "message": "Sottocartella in Download (vuoto = per data)" },
+  "folderInvalid": { "message": "Inserisci un nome di sottocartella relativo (senza unità, .. o caratteri non validi)" }
 }

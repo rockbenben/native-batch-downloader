@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Os downloads continuam se você fechar esta janela" },
   "savedCount": { "message": "Salvos: $1" },
   "viewAllFailed": { "message": "Ver todas as falhas: $1" },
-  "settingsTip": { "message": "Configurações de download" }
+  "settingsTip": { "message": "Configurações de download" },
+  "folderHint": { "message": "Subpasta em Downloads (vazio = por data)" },
+  "folderInvalid": { "message": "Digite um nome de subpasta relativo (sem unidade, .. ou caracteres inválidos)" }
 }

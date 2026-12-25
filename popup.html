@@ -54,20 +54,36 @@
     <div class="settings-sheet" id="settingsDrawer" hidden>
       <div class="preset-seg" role="group" id="presetGroup">
         <button type="button" class="seg-btn" data-preset="3,500" id="presetGentle"></button>
-        <button type="button" class="seg-btn" data-preset="10,0" id="presetStandard"></button>
+        <button type="button" class="seg-btn" data-preset="6,0" id="presetStandard"></button>
         <button type="button" class="seg-btn" data-preset="20,0" id="presetFast"></button>
       </div>
 
-      <label class="switch-row" id="folderDial" for="folder">
-        <span class="switch-meta">
-          <span class="switch-title" id="folderLabel"></span>
-          <span class="switch-sub" id="folderSub">BatchDL/YYYY-MM-DD</span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="folder" checked>
-          <span class="switch-track"></span>
-        </span>
-      </label>
+      <div class="folder-block">
+        <label class="switch-row" id="folderDial" for="folder">
+          <span class="switch-meta">
+            <span class="switch-title" id="folderLabel"></span>
+            <span class="switch-sub" id="folderSub"></span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="folder" checked>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <div class="folder-input-wrap" id="folderInputWrap">
+          <input
+            type="text"
+            id="folderName"
+            class="folder-input"
+            maxlength="120"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="BatchDL/YYYY-MM-DD"
+            aria-describedby="folderSub"
+            aria-invalid="false"
+          >
+          <p class="folder-error" id="folderError" role="alert" hidden></p>
+        </div>
+      </div>
 
       <details class="advanced-details" id="advancedDetails">
         <summary id="advancedLabel"></summary>
@@ -75,7 +91,7 @@
           <div class="field-box">
             <label id="concLabel" for="concurrency"></label>
             <div class="num-wrap">
-              <input type="number" id="concurrency" value="10" min="1" max="200" step="1">
+              <input type="number" id="concurrency" value="6" min="1" max="200" step="1">
             </div>
           </div>
           <div class="field-box">

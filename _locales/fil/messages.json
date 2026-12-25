@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Magpapatuloy ang pag-download kahit isara ito" },
   "savedCount": { "message": "Na-save: $1" },
   "viewAllFailed": { "message": "Tingnan lahat ng bigo: $1" },
-  "settingsTip": { "message": "Mga setting ng download" }
+  "settingsTip": { "message": "Mga setting ng download" },
+  "folderHint": { "message": "Subfolder sa Downloads (blangko = ayon sa petsa)" },
+  "folderInvalid": { "message": "Maglagay ng relatibong pangalan ng folder (walang drive, .., o maling karakter)" }
 }

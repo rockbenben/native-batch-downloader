@@ -1,8 +1,11 @@
 (() => {
   const {
     $, M, COPY_SVG,
-    initLocale, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
+    initLocale, sanitizeFolderPath, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
   } = window.NBD;
+
+  const DEFAULT_CONCURRENCY = 6;
+  const DEFAULT_DELAY = 0;
 
   initLocale();
   $("#cabinet").dataset.dropHint = M("dropHint");
@@ -18,6 +21,8 @@
     concLabel: "concurrency",
     delayLabel: "delay",
     folderLabel: "subfolder",
+    folderSub: "folderHint",
+    folderError: "folderInvalid",
     advancedLabel: "customSpeed",
     dashBtnLabel: "all",
     popupPause: "pause",
@@ -31,9 +36,10 @@
   };
   for (const [id, key] of Object.entries(textMap)) $(`#${id}`).textContent = M(key);
   $("#presetGentle").title = `${M("concurrency")} 3 · ${M("delay")} 500ms`;
-  $("#presetStandard").title = `${M("concurrency")} 10 · ${M("delay")} 0ms`;
+  $("#presetStandard").title = `${M("concurrency")} ${DEFAULT_CONCURRENCY} · ${M("delay")} ${DEFAULT_DELAY}ms`;
   $("#presetFast").title = `${M("concurrency")} 20 · ${M("delay")} 0ms`;
   $("#folderDial").title = M("subfolderTip");
+  $("#folderName").setAttribute("aria-label", M("subfolder"));
   $("#dashBtn").title = M("openDash");
   $("#dashBtn").setAttribute("aria-label", M("openDash"));
   $("#urls").setAttribute("aria-label", M("urlsAria"));
@@ -76,11 +82,16 @@
   const concurrencyEl = $("#concurrency");
   const delayEl = $("#delay");
   const folderEl = $("#folder");
+  const folderInputWrap = $("#folderInputWrap");
+  const folderNameEl = $("#folderName");
+  const folderErrorEl = $("#folderError");
   const beltEl = $("#belt");
   const barEl = $("#bar");
 
   // Settings lifecycle: loading | ready | edited
   let settingsPhase = "loading";
+  let lastValidFolderName = "";
+  let folderTouched = false;
   let pendingStart = false;
   let starting = false;
   let composingNew = false;
@@ -97,20 +108,42 @@
     },
   });
 
+  function syncFolderValidation(forceShow = false) {
+    const enabled = folderEl.checked;
+    folderInputWrap.hidden = !enabled;
+    const parsed = sanitizeFolderPath(folderNameEl.value);
+    const bad = enabled && !parsed.ok && (forceShow || folderTouched);
+    folderNameEl.classList.toggle("is-invalid", bad);
+    folderNameEl.setAttribute("aria-invalid", bad ? "true" : "false");
+    folderNameEl.setAttribute("aria-describedby", bad ? "folderSub folderError" : "folderSub");
+    folderErrorEl.hidden = !bad;
+    return parsed;
+  }
+
   function readSettings() {
     const parsedConc = parseInt(concurrencyEl.value, 10);
     const parsedDelay = parseInt(delayEl.value, 10);
+    const parsedFolder = sanitizeFolderPath(folderNameEl.value);
     return {
-      concurrency: Math.max(1, Math.min(200, isNaN(parsedConc) ? 10 : parsedConc)),
-      delay: Math.max(0, Math.min(10000, isNaN(parsedDelay) ? 0 : parsedDelay)),
+      concurrency: Math.max(1, Math.min(200, isNaN(parsedConc) ? DEFAULT_CONCURRENCY : parsedConc)),
+      delay: Math.max(0, Math.min(10000, isNaN(parsedDelay) ? DEFAULT_DELAY : parsedDelay)),
       subfolder: folderEl.checked,
+      folderName: parsedFolder.ok ? parsedFolder.value : lastValidFolderName,
     };
   }
 
   function updateSettingsUI() {
+    syncFolderValidation(false);
     const s = readSettings();
-    settingsBadge.hidden = !(s.concurrency !== 10 || s.delay !== 0 || !s.subfolder);
-    const summary = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${s.subfolder ? M("subfolderOn") : M("subfolderOff")}`;
+    const activeFolder = s.subfolder ? s.folderName : "";
+    settingsBadge.hidden = !(
+      s.concurrency !== DEFAULT_CONCURRENCY ||
+      s.delay !== DEFAULT_DELAY ||
+      !s.subfolder ||
+      !!activeFolder
+    );
+    const folderSummary = s.subfolder ? (s.folderName || M("subfolderOn")) : M("subfolderOff");
+    const summary = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${folderSummary}`;
     settingsToggle.title = `${M("settingsTip")} (${summary})`;
     settingsToggle.setAttribute("aria-label", M("settingsTip"));
     const key = `${s.concurrency},${s.delay}`;
@@ -126,21 +159,27 @@
     return settings;
   }
 
-  chrome.storage.sync.get({ concurrency: 10, delay: 0, subfolder: true }, (s) => {
-    if (settingsPhase === "loading") {
-      const parsedConc = parseInt(s.concurrency, 10);
-      const parsedDelay = parseInt(s.delay, 10);
-      concurrencyEl.value = Math.max(1, Math.min(200, isNaN(parsedConc) ? 10 : parsedConc));
-      delayEl.value = Math.max(0, Math.min(10000, isNaN(parsedDelay) ? 0 : parsedDelay));
-      folderEl.checked = !!s.subfolder;
-      settingsPhase = "ready";
+  chrome.storage.sync.get(
+    { concurrency: DEFAULT_CONCURRENCY, delay: DEFAULT_DELAY, subfolder: true, folderName: "" },
+    (s) => {
+      if (settingsPhase === "loading") {
+        const parsedConc = parseInt(s.concurrency, 10);
+        const parsedDelay = parseInt(s.delay, 10);
+        const parsedFolder = sanitizeFolderPath(s.folderName);
+        concurrencyEl.value = Math.max(1, Math.min(200, isNaN(parsedConc) ? DEFAULT_CONCURRENCY : parsedConc));
+        delayEl.value = Math.max(0, Math.min(10000, isNaN(parsedDelay) ? DEFAULT_DELAY : parsedDelay));
+        folderEl.checked = !!s.subfolder;
+        lastValidFolderName = parsedFolder.ok ? parsedFolder.value : "";
+        folderNameEl.value = lastValidFolderName;
+        settingsPhase = "ready";
+      }
+      updateSettingsUI();
+      if (pendingStart) {
+        pendingStart = false;
+        start();
+      }
     }
-    updateSettingsUI();
-    if (pendingStart) {
-      pendingStart = false;
-      start();
-    }
-  });
+  );
 
   function markSettingsEdited(save) {
     settingsPhase = "edited";
@@ -153,6 +192,33 @@
   concurrencyEl.addEventListener("change", () => markSettingsEdited(true));
   delayEl.addEventListener("change", () => markSettingsEdited(true));
   folderEl.addEventListener("change", () => markSettingsEdited(true));
+  folderNameEl.addEventListener("input", () => {
+    const parsed = sanitizeFolderPath(folderNameEl.value);
+    if (parsed.ok) lastValidFolderName = parsed.value;
+    markSettingsEdited(false);
+  });
+  folderNameEl.addEventListener("change", () => {
+    folderTouched = true;
+    const parsed = sanitizeFolderPath(folderNameEl.value);
+    if (parsed.ok) {
+      folderNameEl.value = parsed.value;
+      lastValidFolderName = parsed.value;
+      markSettingsEdited(true);
+    } else {
+      settingsPhase = "edited";
+      syncFolderValidation(true);
+    }
+  });
+  folderNameEl.addEventListener("blur", () => {
+    if (!folderNameEl.value && !folderTouched) return;
+    folderTouched = true;
+    const parsed = sanitizeFolderPath(folderNameEl.value);
+    if (parsed.ok) {
+      folderNameEl.value = parsed.value;
+      lastValidFolderName = parsed.value;
+    }
+    syncFolderValidation(true);
+  });
   updateSettingsUI();
 
   function setSettingsOpen(open) {
@@ -388,6 +454,7 @@
     concurrencyEl.disabled = st.running;
     delayEl.disabled = st.running;
     folderEl.disabled = st.running;
+    folderNameEl.disabled = st.running;
     maybeRestoreDraft();
 
     const hasBatch = st.running || st.paused || st.stats.total > 0;
@@ -478,6 +545,18 @@
     settingsPhase = "edited";
     const { urls } = parseInput();
     if (!urls.length) return;
+    if (folderEl.checked) {
+      const parsedFolder = sanitizeFolderPath(folderNameEl.value);
+      if (!parsedFolder.ok) {
+        folderTouched = true;
+        setSettingsOpen(true);
+        syncFolderValidation(true);
+        folderNameEl.focus();
+        return;
+      }
+      folderNameEl.value = parsedFolder.value;
+      lastValidFolderName = parsedFolder.value;
+    }
     const draft = urlsEl.value;
     starting = true;
     urlsEl.disabled = true;
@@ -494,7 +573,15 @@
     try {
       if (draftTimer !== null) await flushDraft().catch(console.error);
       composingNew = false;
-      const response = await chrome.runtime.sendMessage({ cmd: "start", urls, draft, ...settings });
+      const response = await chrome.runtime.sendMessage({
+        cmd: "start",
+        urls,
+        draft,
+        concurrency: settings.concurrency,
+        delay: settings.delay,
+        subfolder: settings.subfolder,
+        folder: settings.subfolder ? (settings.folderName || null) : null,
+      });
       accepted = response?.ok === true;
       if (accepted) {
         urlsEl.value = "";

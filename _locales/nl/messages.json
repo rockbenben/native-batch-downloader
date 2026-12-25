@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Downloads gaan door als je dit venster sluit" },
   "savedCount": { "message": "Opgeslagen: $1" },
   "viewAllFailed": { "message": "Alle mislukte bekijken: $1" },
-  "settingsTip": { "message": "Downloadinstellingen" }
+  "settingsTip": { "message": "Downloadinstellingen" },
+  "folderHint": { "message": "Submap in Downloads (leeg = op datum)" },
+  "folderInvalid": { "message": "Voer een relatieve mapnaam in (geen schijfletter, .. of ongeldige tekens)" }
 }

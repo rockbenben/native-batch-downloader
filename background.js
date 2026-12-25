@@ -4,11 +4,28 @@
 const M = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
 
 const STATE_V = 3;
+const DEFAULT_CONCURRENCY = 6;
 const WAIT = 0;
 const ACTIVE = 1;
 const OK = 2;
 const FAIL = 3;
 const BAD_NAME = /[\/\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
+
+function sanitizeFolderPath(raw) {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return { ok: true, value: "" };
+  const norm = trimmed.replace(/\\/g, "/");
+  if (/^[a-zA-Z]:/.test(norm) || norm.startsWith("/")) return { ok: false, value: "" };
+  const clean = norm.replace(/\/+$/, "");
+  if (!clean || clean.length > 120) return { ok: false, value: "" };
+  const parts = clean.split("/");
+  for (const part of parts) {
+    if (!part || part === "." || part === ".." || /^\s/.test(part) || BAD_NAME.test(part)) {
+      return { ok: false, value: "" };
+    }
+  }
+  return { ok: true, value: parts.join("/") };
+}
 
 chrome.action.setBadgeBackgroundColor({ color: "#f5b80c" });
 chrome.action.setBadgeTextColor({ color: "#20242e" });
@@ -106,7 +123,7 @@ function blankState() {
     active: new Map(), // downloadId -> idx
     counts: [0, 0, 0, 0],
     failedHead: [],
-    concurrency: 1,
+    concurrency: DEFAULT_CONCURRENCY,
     delay: 0,
     folder: null,
     seq: 0,
@@ -128,7 +145,7 @@ function parseResume(stored) {
     cursor,
     inflight,
     count,
-    concurrency: meta.concurrency || 1,
+    concurrency: meta.concurrency || DEFAULT_CONCURRENCY,
     delay: meta.delay || 0,
     folder: meta.folder || null,
   };
@@ -177,7 +194,7 @@ function loadState() {
         active,
         counts,
         failedHead,
-        concurrency: batch.concurrency || 1,
+        concurrency: batch.concurrency || DEFAULT_CONCURRENCY,
         delay: batch.delay || 0,
         folder: batch.folder || null,
         seq: meta.seq || 0,
@@ -450,9 +467,13 @@ function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
   const d = new Date();
   const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const nextBatchId = Math.max(Date.now(), (state.batchId || 0) + 1);
-  const conc = Math.max(1, Math.min(200, concurrency || 1));
+  const conc = Math.max(1, Math.min(200, concurrency || DEFAULT_CONCURRENCY));
   const del = Math.max(0, Math.min(10000, delay || 0));
-  const targetFolder = folder || (subfolder ? `BatchDL/${ymd}` : null);
+  const parsedFolder = folder ? sanitizeFolderPath(folder) : { ok: true, value: "" };
+  const customFolder = parsedFolder.ok && parsedFolder.value ? parsedFolder.value : null;
+  const targetFolder = (subfolder !== false && customFolder)
+    ? customFolder
+    : (subfolder ? `BatchDL/${ymd}` : null);
 
   state = {
     batchId: nextBatchId,

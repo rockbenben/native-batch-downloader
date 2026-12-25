@@ -57,5 +57,7 @@
   "bgContinue": { "message": "Unduhan tetap berjalan meski popup ditutup" },
   "savedCount": { "message": "Tersimpan: $1" },
   "viewAllFailed": { "message": "Lihat semua gagal: $1" },
-  "settingsTip": { "message": "Pengaturan unduhan" }
+  "settingsTip": { "message": "Pengaturan unduhan" },
+  "folderHint": { "message": "Subfolder di Unduhan (kosong = per tanggal)" },
+  "folderInvalid": { "message": "Masukkan nama folder relatif (tanpa drive, .., atau karakter tidak valid)" }
 }

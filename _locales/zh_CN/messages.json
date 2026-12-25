@@ -57,5 +57,7 @@
   "bgContinue": { "message": "关闭弹窗仍会在后台继续下载" },
   "savedCount": { "message": "已保存：$1" },
   "viewAllFailed": { "message": "查看全部失败项：$1" },
-  "settingsTip": { "message": "下载设置" }
+  "settingsTip": { "message": "下载设置" },
+  "folderHint": { "message": "下载目录下的子路径（留空按日期归档）" },
+  "folderInvalid": { "message": "请输入相对子文件夹名（不能含盘符、.. 或非法字符）" }
 }

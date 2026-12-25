@@ -57,5 +57,7 @@
   "bgContinue": { "message": "पॉपअप बंद करने पर भी डाउनलोड जारी रहेगा" },
   "savedCount": { "message": "सहेजे गए: $1" },
   "viewAllFailed": { "message": "सभी विफल देखें: $1" },
-  "settingsTip": { "message": "डाउनलोड सेटिंग्स" }
+  "settingsTip": { "message": "डाउनलोड सेटिंग्स" },
+  "folderHint": { "message": "डाउनलोड के भीतर सबफ़ोल्डर (खाली = तिथि अनुसार)" },
+  "folderInvalid": { "message": "सापेक्ष फ़ोल्डर नाम दर्ज करें (ड्राइव, .. या अमान्य वर्ण नहीं)" }
 }

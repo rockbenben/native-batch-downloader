@@ -92,6 +92,53 @@
   const resumedRunning = bg.getState().phase === "running" && bg.getState().urls.length === 2;
   await bg.send({ cmd: "stop" });
 
+  // 4. Custom subfolder normalization, retry preservation, invalid fallback, and subfolder=false override
+  await bg.send({
+    cmd: "start",
+    urls: ["https://example.com/inv.pdf"],
+    concurrency: 1,
+    delay: 0,
+    subfolder: true,
+    folder: "Invoices\\Q4\\",
+  });
+  await tick();
+  const customId = [...bg.activeDownloads.keys()].pop();
+  const customItem = bg.activeDownloads.get(customId);
+  const customSug = await bg.fireDetermining(customItem);
+  const customFolderRouted =
+    bg.getState().folder === "Invoices/Q4" &&
+    !!(customSug && customSug.filename === "Invoices/Q4/inv.pdf");
+  await bg.fireChanged({ id: customId, state: { current: "interrupted" } });
+  await tick();
+  await bg.send({ cmd: "retry" });
+  await tick();
+  const retryPreservedCustomFolder = bg.getState().folder === "Invoices/Q4";
+  await bg.send({ cmd: "stop" });
+
+  await bg.send({
+    cmd: "start",
+    urls: ["https://example.com/safe.pdf"],
+    concurrency: 1,
+    delay: 0,
+    subfolder: true,
+    folder: "../outside",
+  });
+  await tick();
+  const invalidFolderFallback = /^BatchDL\/\d{4}-\d{2}-\d{2}$/.test(bg.getState().folder || "");
+  await bg.send({ cmd: "stop" });
+
+  await bg.send({
+    cmd: "start",
+    urls: ["https://example.com/direct.pdf"],
+    concurrency: 1,
+    delay: 0,
+    subfolder: false,
+    folder: "Invoices",
+  });
+  await tick();
+  const directSaveIgnoresFolder = bg.getState().folder === null;
+  await bg.send({ cmd: "stop" });
+
   return JSON.stringify({
     launchedTwo,
     subfolderSuggested,
@@ -104,6 +151,10 @@
     boundedSessionWrites,
     resumeOffered,
     resumedRunning,
+    customFolderRouted,
+    retryPreservedCustomFolder,
+    invalidFolderFallback,
+    directSaveIgnoresFolder,
     sessionBytes: bg.stats.sessionBytes,
     sessionWrites: bg.stats.sessionWrites,
   });
