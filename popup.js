@@ -1,49 +1,44 @@
 (() => {
-  const $ = (s) => document.querySelector(s);
-  const M = (key, ...subs) =>
-    chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const {
+    $, M, COPY_SVG,
+    initLocale, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
+  } = window.NBD;
 
-  const COPY_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-  const CHECK_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
-
-  // -- i18n UI --
-  document.documentElement.dir = M("@@bidi_dir");
-  document.documentElement.lang = M("@@ui_locale").replace(/_/g, "-");
-
-  document.title = M("extName");
+  initLocale();
   $("#cabinet").dataset.dropHint = M("dropHint");
-  $("#emptyPrompt").textContent = M("emptyPrompt");
-  $("#emptySub").textContent = M("emptySub");
-  $("#importEmptyLabel").textContent = M("importFile");
-  $("#importBtnLabel").textContent = M("importFile");
-  $("#clearBtn").textContent = M("clearList");
-  $("#presetGentle").textContent = M("presetGentle");
+  const textMap = {
+    emptyPrompt: "emptyPrompt",
+    emptySub: "emptySub",
+    importEmptyLabel: "importFile",
+    importBtnLabel: "importFile",
+    clearBtn: "clearList",
+    presetGentle: "presetGentle",
+    presetStandard: "presetStandard",
+    presetFast: "presetFast",
+    concLabel: "concurrency",
+    delayLabel: "delay",
+    folderLabel: "subfolder",
+    advancedLabel: "customSpeed",
+    dashBtnLabel: "all",
+    popupPause: "pause",
+    popupResume: "resume",
+    stopBtn: "stop",
+    openFolderBtn: "openFolder",
+    openFolderSubBtn: "openFolder",
+    newBatchBtn: "newBatch",
+    resumeBtn: "resume",
+    resumeX: "resumeDismiss",
+  };
+  for (const [id, key] of Object.entries(textMap)) $(`#${id}`).textContent = M(key);
   $("#presetGentle").title = `${M("concurrency")} 3 · ${M("delay")} 500ms`;
-  $("#presetStandard").textContent = M("presetStandard");
   $("#presetStandard").title = `${M("concurrency")} 10 · ${M("delay")} 0ms`;
-  $("#presetFast").textContent = M("presetFast");
   $("#presetFast").title = `${M("concurrency")} 20 · ${M("delay")} 0ms`;
-  $("#concLabel").textContent = M("concurrency");
-  $("#delayLabel").textContent = M("delay");
-  $("#folderLabel").textContent = M("subfolder");
   $("#folderDial").title = M("subfolderTip");
-  $("#advancedLabel").textContent = M("customSpeed");
-  $("#dashBtnLabel").textContent = M("all");
   $("#dashBtn").title = M("openDash");
   $("#dashBtn").setAttribute("aria-label", M("openDash"));
   $("#urls").setAttribute("aria-label", M("urlsAria"));
   $("#belt").setAttribute("aria-label", M("progressAria"));
-  $("#popupPause").textContent = M("pause");
-  $("#popupResume").textContent = M("resume");
   $("#popupResume").title = M("paused");
-  $("#stopBtn").textContent = M("stop");
-  $("#openFolderBtn").textContent = M("openFolder");
-  $("#openFolderSubBtn").textContent = M("openFolder");
-  $("#newBatchBtn").textContent = M("newBatch");
-  $("#resumeBtn").textContent = M("resume");
-  $("#resumeX").textContent = M("resumeDismiss");
   $("#startBtn").title = "Ctrl+Enter";
 
   const urlsEl = $("#urls");
@@ -72,11 +67,6 @@
   const failMoreBtn = $("#failMoreBtn");
   const resumeBar = $("#resumeBar");
   const resumeText = $("#resumeText");
-  const resumeBtn = $("#resumeBtn");
-  const resumeX = $("#resumeX");
-  const importEmptyBtn = $("#importEmptyBtn");
-  const importBtn = $("#importBtn");
-  const clearBtn = $("#clearBtn");
   const fileInput = $("#fileInput");
   const preflightWarn = $("#preflightWarn");
   const settingsToggle = $("#settingsToggle");
@@ -89,22 +79,23 @@
   const beltEl = $("#belt");
   const barEl = $("#bar");
 
-  let settingsLoaded = false;
-  let settingsTouched = false;
+  // Settings lifecycle: loading | ready | edited
+  let settingsPhase = "loading";
   let pendingStart = false;
   let starting = false;
   let composingNew = false;
+  let currentRunning = null;
+  let initialFocused = false;
   let lastState = null;
-  let stopConfirmTimer = null;
-  let stopConfirming = false;
 
-  function resetStopConfirm() {
-    clearTimeout(stopConfirmTimer);
-    stopConfirmTimer = null;
-    stopConfirming = false;
-    stopBtn.textContent = M("stop");
-    stopBtn.className = "btn btn-danger-ghost btn-compact";
-  }
+  const stopCtrl = bindStopConfirm(stopBtn, {
+    idleClass: "btn btn-danger-ghost btn-compact",
+    armedClass: "btn btn-danger-solid btn-compact",
+    onConfirm: () => {
+      stopBtn.disabled = true;
+      chrome.runtime.sendMessage({ cmd: "stop" });
+    },
+  });
 
   function readSettings() {
     const parsedConc = parseInt(concurrencyEl.value, 10);
@@ -118,8 +109,7 @@
 
   function updateSettingsUI() {
     const s = readSettings();
-    const isCustom = s.concurrency !== 10 || s.delay !== 0 || !s.subfolder;
-    settingsBadge.hidden = !isCustom;
+    settingsBadge.hidden = !(s.concurrency !== 10 || s.delay !== 0 || !s.subfolder);
     const summary = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${s.subfolder ? M("subfolderOn") : M("subfolderOff")}`;
     settingsToggle.title = `${M("settingsTip")} (${summary})`;
     settingsToggle.setAttribute("aria-label", M("settingsTip"));
@@ -130,21 +120,21 @@
   }
 
   function saveSettings() {
-    if (!settingsLoaded && !settingsTouched) return null;
+    if (settingsPhase === "loading") return null;
     const settings = readSettings();
     chrome.storage.sync.set(settings);
     return settings;
   }
 
   chrome.storage.sync.get({ concurrency: 10, delay: 0, subfolder: true }, (s) => {
-    if (!settingsTouched) {
+    if (settingsPhase === "loading") {
       const parsedConc = parseInt(s.concurrency, 10);
       const parsedDelay = parseInt(s.delay, 10);
       concurrencyEl.value = Math.max(1, Math.min(200, isNaN(parsedConc) ? 10 : parsedConc));
       delayEl.value = Math.max(0, Math.min(10000, isNaN(parsedDelay) ? 0 : parsedDelay));
       folderEl.checked = !!s.subfolder;
+      settingsPhase = "ready";
     }
-    settingsLoaded = true;
     updateSettingsUI();
     if (pendingStart) {
       pendingStart = false;
@@ -152,17 +142,17 @@
     }
   });
 
-  function markSettingsTouched(save) {
-    settingsTouched = true;
+  function markSettingsEdited(save) {
+    settingsPhase = "edited";
     updateSettingsUI();
     if (save) saveSettings();
   }
 
-  concurrencyEl.addEventListener("input", () => markSettingsTouched(false));
-  delayEl.addEventListener("input", () => markSettingsTouched(false));
-  concurrencyEl.addEventListener("change", () => markSettingsTouched(true));
-  delayEl.addEventListener("change", () => markSettingsTouched(true));
-  folderEl.addEventListener("change", () => markSettingsTouched(true));
+  concurrencyEl.addEventListener("input", () => markSettingsEdited(false));
+  delayEl.addEventListener("input", () => markSettingsEdited(false));
+  concurrencyEl.addEventListener("change", () => markSettingsEdited(true));
+  delayEl.addEventListener("change", () => markSettingsEdited(true));
+  folderEl.addEventListener("change", () => markSettingsEdited(true));
   updateSettingsUI();
 
   function setSettingsOpen(open) {
@@ -170,18 +160,14 @@
     settingsToggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  settingsToggle.addEventListener("click", () => {
-    setSettingsOpen(settingsDrawer.hidden);
-  });
-
+  settingsToggle.addEventListener("click", () => setSettingsOpen(settingsDrawer.hidden));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (!settingsDrawer.hidden) {
-        setSettingsOpen(false);
-        settingsToggle.focus();
-      } else if (stopConfirming) {
-        resetStopConfirm();
-      }
+    if (e.key !== "Escape") return;
+    if (!settingsDrawer.hidden) {
+      setSettingsOpen(false);
+      settingsToggle.focus();
+    } else if (stopCtrl.isArmed()) {
+      stopCtrl.reset();
     }
   });
 
@@ -191,14 +177,12 @@
       const [c, d] = btn.dataset.preset.split(",");
       concurrencyEl.value = c;
       delayEl.value = d;
-      markSettingsTouched(true);
+      markSettingsEdited(true);
     });
   }
 
   let draftTimer = null;
   let draftCache = "";
-  let currentRunning = null;
-  let initialFocused = false;
 
   function flushDraft() {
     clearTimeout(draftTimer);
@@ -230,12 +214,14 @@
     draftCache = draft;
     maybeRestoreDraft();
   }
-
   loadDraft();
 
+  // Fast ASCII URL validator; falls back to new URL() for Unicode/IPv6/edge cases.
+  const FAST_URL = /^https?:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;
   function validUrl(line) {
     const value = line.replace(/^\uFEFF/, "").trim();
     if (!/^https?:\/\//i.test(value)) return null;
+    if (FAST_URL.test(value)) return value;
     try {
       const u = new URL(value);
       return (u.protocol === "http:" || u.protocol === "https:") && u.hostname ? value : null;
@@ -244,63 +230,83 @@
     }
   }
 
-  function csvCells(line) {
-    const cells = [];
-    let cur = "";
-    let quoted = false;
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i];
-      if (quoted) {
-        if (c === '"') {
-          if (line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else quoted = false;
-        } else cur += c;
-      } else if (c === '"') quoted = true;
-      else if (c === "," || c === ";" || c === "\t") {
-        cells.push(cur);
-        cur = "";
-      } else cur += c;
-    }
-    cells.push(cur);
-    return cells;
-  }
-
   function urlsFromCsv(text) {
     const urls = [];
     for (const line of text.split(/\r?\n/)) {
-      for (const cell of csvCells(line)) {
-        const url = validUrl(cell);
+      let cur = "";
+      let quoted = false;
+      const emit = () => {
+        const url = validUrl(cur);
         if (url) urls.push(url);
+        cur = "";
+      };
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (quoted) {
+          if (c === '"') {
+            if (line[i + 1] === '"') { cur += '"'; i++; }
+            else quoted = false;
+          } else cur += c;
+        } else if (c === '"') quoted = true;
+        else if (c === "," || c === ";" || c === "\t") emit();
+        else cur += c;
       }
+      emit();
     }
     return urls;
   }
 
+  let cachedRaw = null;
+  let cachedParse = { urls: [], invalid: 0, dups: 0, hasRaw: false };
+
   function parseInput() {
-    const lines = urlsEl.value
-      .split("\n")
-      .map((l) => l.replace(/^\uFEFF/, "").trim())
-      .filter(Boolean);
-    const valid = lines.map(validUrl).filter(Boolean);
+    const raw = urlsEl.value;
+    if (raw === cachedRaw) return cachedParse;
     const seen = new Set();
     const urls = [];
-    for (const u of valid) if (!seen.has(u)) { seen.add(u); urls.push(u); }
-    return { urls, invalid: lines.length - valid.length, dups: valid.length - urls.length };
+    let nonEmpty = 0;
+    let validCount = 0;
+    let startIdx = 0;
+    const len = raw.length;
+    while (startIdx <= len) {
+      let nl = raw.indexOf("\n", startIdx);
+      if (nl === -1) nl = len;
+      let a = startIdx;
+      let b = nl;
+      if (a < b && raw.charCodeAt(a) === 0xfeff) a++;
+      while (a < b && raw.charCodeAt(a) <= 32) a++;
+      while (b > a && raw.charCodeAt(b - 1) <= 32) b--;
+      if (b > a) {
+        nonEmpty++;
+        const line = raw.slice(a, b);
+        const ok = FAST_URL.test(line) ? line : validUrl(line);
+        if (ok) {
+          validCount++;
+          if (!seen.has(ok)) {
+            seen.add(ok);
+            urls.push(ok);
+          }
+        }
+      }
+      startIdx = nl + 1;
+    }
+    cachedRaw = raw;
+    cachedParse = {
+      urls,
+      invalid: nonEmpty - validCount,
+      dups: validCount - urls.length,
+      hasRaw: nonEmpty > 0,
+    };
+    return cachedParse;
   }
 
   function updateStartLabel() {
-    const hasRaw = urlsEl.value.trim().length > 0;
-    const { urls, invalid, dups } = parseInput();
+    const { urls, invalid, dups, hasRaw } = parseInput();
     const n = urls.length;
-
     canvasEmpty.hidden = hasRaw;
     canvasCorner.hidden = !hasRaw;
-
     startBtn.textContent = n ? `${M("start")} · ${n}` : M("startEmpty");
     startBtn.disabled = starting || !!currentRunning || n === 0;
-
     const warnParts = [];
     if (invalid) warnParts.push(M("ignoredInvalid", invalid));
     if (dups) warnParts.push(M("ignoredDuplicate", dups));
@@ -316,7 +322,7 @@
     saveDraftSoon();
   });
 
-  clearBtn.addEventListener("click", () => {
+  $("#clearBtn").addEventListener("click", () => {
     if (urlsEl.disabled) return;
     clearTimeout(draftTimer);
     draftTimer = null;
@@ -327,11 +333,9 @@
     urlsEl.focus();
   });
 
-  const triggerFilePick = () => {
-    if (!urlsEl.disabled) fileInput.click();
-  };
-  importEmptyBtn.addEventListener("click", triggerFilePick);
-  importBtn.addEventListener("click", triggerFilePick);
+  const triggerFilePick = () => { if (!urlsEl.disabled) fileInput.click(); };
+  $("#importEmptyBtn").addEventListener("click", triggerFilePick);
+  $("#importBtn").addEventListener("click", triggerFilePick);
 
   function renderFailRows(items, totalFailed) {
     failRows.innerHTML = "";
@@ -339,20 +343,16 @@
     for (const item of list) {
       const row = document.createElement("div");
       row.className = item.web ? "fail-row is-web" : "fail-row";
-
       const glyph = document.createElement("span");
       glyph.className = "fail-glyph";
       glyph.textContent = "✗";
-
       const meta = document.createElement("div");
       meta.className = "fail-meta";
-
       const name = document.createElement("span");
       name.className = "fail-name";
       name.textContent = item.label || item.url;
       name.title = item.url || "";
       meta.appendChild(name);
-
       if (item.reason) {
         const reason = document.createElement("span");
         reason.className = "fail-reason";
@@ -360,34 +360,19 @@
         reason.title = item.reason;
         meta.appendChild(reason);
       }
-
       const cp = document.createElement("button");
       cp.type = "button";
       cp.className = "fail-copy";
       cp.innerHTML = COPY_SVG;
       cp.title = M("copyTip");
       cp.setAttribute("aria-label", M("copyTip"));
-      cp.addEventListener("click", () => {
-        if (!item.url) return;
-        navigator.clipboard.writeText(item.url).then(() => {
-          row.classList.add("copied");
-          cp.innerHTML = CHECK_SVG;
-          setTimeout(() => {
-            row.classList.remove("copied");
-            cp.innerHTML = COPY_SVG;
-          }, 900);
-        }).catch(() => {});
-      });
-
+      cp.addEventListener("click", () => copyWithFeedback(item.url, cp, row));
       row.append(glyph, meta, cp);
       failRows.appendChild(row);
     }
-
     const showMore = totalFailed > list.length;
     failMoreBtn.hidden = !showMore;
-    if (showMore) {
-      failMoreBtn.textContent = `${M("viewAllFailed", totalFailed)} ↗`;
-    }
+    if (showMore) failMoreBtn.textContent = `${M("viewAllFailed", totalFailed)} ↗`;
     failList.hidden = totalFailed === 0;
   }
 
@@ -395,14 +380,8 @@
     lastState = st;
     if (st.running) composingNew = false;
 
-    const done = st.stats.ok + st.stats.fail;
-    const pct = st.stats.total ? Math.round((done / st.stats.total) * 100) : 0;
-    const failed = st.failed || 0;
-    const finished = !st.running && !st.paused && st.stats.total > 0;
-
-    barEl.style.width = `${pct}%`;
-    beltEl.setAttribute("aria-valuenow", pct);
-    barEl.className = finished ? (failed ? "fill done-warn" : "fill done-ok") : "fill";
+    const progress = renderProgress(barEl, beltEl, st);
+    const { failed, finished } = progress;
 
     currentRunning = st.running;
     urlsEl.disabled = starting || st.running;
@@ -410,103 +389,79 @@
     delayEl.disabled = st.running;
     folderEl.disabled = st.running;
     maybeRestoreDraft();
-    updateStartLabel();
 
     const hasBatch = st.running || st.paused || st.stats.total > 0;
     const showMonitor = hasBatch && !composingNew;
     preparePane.hidden = showMonitor;
     monitorPane.hidden = !showMonitor;
+    if (!showMonitor) updateStartLabel();
 
     if (!showMonitor && !initialFocused) {
       initialFocused = true;
       urlsEl.focus();
     }
 
-    const resumable = !st.running && (st.pendingResume || 0) > 0;
-    resumeBar.hidden = !resumable;
-    if (resumable) resumeText.textContent = M("resumeAsk", st.pendingResume);
-
-    document.body.classList.toggle("paused", !!st.paused);
-    if (!st.running && stopConfirming) resetStopConfirm();
+    renderResumeBar(resumeBar, resumeText, st);
+    if (!st.running && stopCtrl.isArmed()) stopCtrl.reset();
 
     stopBtn.disabled = !st.running;
     stopBtn.hidden = !st.running;
     dashBtn.hidden = !hasBatch;
 
+    const head = stageHeadline(st, progress);
     if (st.running) {
-      stageTitle.className = st.paused ? "stage-title is-paused" : "stage-title";
-      stageTitle.textContent = st.paused
-        ? `${M("statusPaused")} · ${done} / ${st.stats.total}`
-        : `${M("downloading")} ${done} / ${st.stats.total}`;
+      stageTitle.className = head.cls;
+      stageTitle.textContent = head.text;
       beltEl.hidden = false;
-
+      stageSub.hidden = false;
       if (failed > 0) {
-        stageSub.hidden = false;
         stageNote.hidden = true;
         failJumpBtn.hidden = false;
         failJumpBtn.textContent = `${M("failed")}: ${failed} · ${M("viewDetails")} ↗`;
       } else {
-        stageSub.hidden = false;
         stageNote.hidden = false;
         stageNote.className = "stage-note";
         stageNote.textContent = M("bgContinue");
         failJumpBtn.hidden = true;
       }
-
       failList.hidden = true;
       runningActions.hidden = false;
       doneActions.hidden = true;
       popupPause.hidden = !!st.paused;
       popupResume.hidden = !st.paused;
     } else if (finished) {
+      stageTitle.className = head.cls;
+      stageTitle.textContent = head.text;
       beltEl.hidden = true;
       runningActions.hidden = true;
       doneActions.hidden = false;
       failJumpBtn.hidden = true;
-
+      const showPath = !!st.folder && st.stats.ok > 0;
+      stageSub.hidden = !showPath;
+      stageNote.hidden = !showPath;
+      if (showPath) {
+        stageNote.className = "stage-note is-path";
+        stageNote.textContent = st.folder;
+      }
       if (failed > 0) {
-        stageTitle.className = "stage-title";
-        stageTitle.textContent = st.stats.ok > 0
-          ? `${M("savedCount", st.stats.ok)} · ${M("failed")}: ${failed}`
-          : `${M("failed")}: ${failed}`;
-        const showPath = !!st.folder && st.stats.ok > 0;
-        stageSub.hidden = !showPath;
-        stageNote.hidden = !showPath;
-        if (showPath) {
-          stageNote.className = "stage-note is-path";
-          stageNote.textContent = st.folder;
-        }
         renderFailRows(st.failedItems, failed);
-
         retryBtn.hidden = false;
         retryBtn.textContent = `${M("retryFailed")} · ${failed}`;
         openFolderBtn.hidden = true;
         openFolderSubBtn.hidden = st.stats.ok === 0;
-        newBatchBtn.hidden = false;
-        doneSecondary.hidden = false;
       } else {
-        stageTitle.className = "stage-title is-ok";
-        stageTitle.textContent = M("savedCount", st.stats.ok);
-        const showPath = !!st.folder && st.stats.ok > 0;
-        stageSub.hidden = !showPath;
-        stageNote.hidden = !showPath;
-        if (showPath) {
-          stageNote.className = "stage-note is-path";
-          stageNote.textContent = st.folder;
-        }
         failList.hidden = true;
-
         retryBtn.hidden = true;
         openFolderBtn.hidden = false;
         openFolderSubBtn.hidden = true;
-        newBatchBtn.hidden = false;
-        doneSecondary.hidden = false;
       }
+      newBatchBtn.hidden = false;
+      doneSecondary.hidden = false;
     }
   }
 
   chrome.runtime.onMessage.addListener((msg) => {
-    if (msg && msg.evt === "sync") renderState(msg.state);
+    if (msg && msg.evt === "sync" && msg.state) renderState(msg.state);
   });
 
   chrome.runtime.sendMessage({ cmd: "getState" }, (resp) => {
@@ -516,12 +471,12 @@
 
   async function start() {
     if (starting || currentRunning) return;
-    if (!settingsLoaded && !settingsTouched) {
+    if (settingsPhase === "loading") {
       pendingStart = true;
       return;
     }
-    settingsTouched = true;
-    const { urls, invalid, dups } = parseInput();
+    settingsPhase = "edited";
+    const { urls } = parseInput();
     if (!urls.length) return;
     const draft = urlsEl.value;
     starting = true;
@@ -539,14 +494,7 @@
     try {
       if (draftTimer !== null) await flushDraft().catch(console.error);
       composingNew = false;
-      const response = await chrome.runtime.sendMessage({
-        cmd: "start",
-        urls,
-        draft,
-        ...settings,
-        invalid,
-        dups,
-      });
+      const response = await chrome.runtime.sendMessage({ cmd: "start", urls, draft, ...settings });
       accepted = response?.ok === true;
       if (accepted) {
         urlsEl.value = "";
@@ -576,6 +524,7 @@
     else {
       preparePane.hidden = false;
       monitorPane.hidden = true;
+      updateStartLabel();
     }
     urlsEl.focus();
   }
@@ -589,46 +538,25 @@
   openFolderBtn.addEventListener("click", openFolder);
   openFolderSubBtn.addEventListener("click", openFolder);
 
-  const openFailedDash = () =>
-    chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html#failed") });
+  const openFailedDash = () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html#failed") });
   failJumpBtn.addEventListener("click", openFailedDash);
   failMoreBtn.addEventListener("click", openFailedDash);
-  dashBtn.addEventListener("click", () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
-  });
+  dashBtn.addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") }));
 
   popupPause.addEventListener("click", () => {
-    resetStopConfirm();
+    stopCtrl.reset();
     chrome.runtime.sendMessage({ cmd: "pause" });
   });
   popupResume.addEventListener("click", () => {
-    resetStopConfirm();
+    stopCtrl.reset();
     chrome.runtime.sendMessage({ cmd: "resume" });
   });
-  resumeBtn.addEventListener("click", () => {
+  $("#resumeBtn").addEventListener("click", () => {
     composingNew = false;
     chrome.runtime.sendMessage({ cmd: "resumeBatch" });
   });
-  resumeX.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ cmd: "dismissResume" });
-  });
+  $("#resumeX").addEventListener("click", () => chrome.runtime.sendMessage({ cmd: "dismissResume" }));
 
-  // Inline two-step stop confirmation (zero extra modals).
-  stopBtn.addEventListener("click", () => {
-    if (stopBtn.disabled) return;
-    if (!stopConfirming) {
-      stopConfirming = true;
-      stopBtn.textContent = M("confirmStop");
-      stopBtn.className = "btn btn-danger-solid btn-compact";
-      stopConfirmTimer = setTimeout(resetStopConfirm, 2500);
-      return;
-    }
-    resetStopConfirm();
-    stopBtn.disabled = true;
-    chrome.runtime.sendMessage({ cmd: "stop" });
-  });
-
-  // Zero-friction paste on the Done screen jumps straight into Prepare.
   document.addEventListener("paste", (e) => {
     if (!preparePane.hidden || currentRunning || urlsEl.disabled) return;
     const text = (e.clipboardData?.getData("text") || "").trim();
@@ -645,9 +573,7 @@
   async function ingestFiles(fileList) {
     if (urlsEl.disabled) return;
     const files = [...(fileList || [])].filter(
-      (f) =>
-        f.size <= MAX_DROP_BYTES &&
-        (f.type.startsWith("text/") || /\.(txt|csv)$/i.test(f.name))
+      (f) => f.size <= MAX_DROP_BYTES && (f.type.startsWith("text/") || /\.(txt|csv)$/i.test(f.name))
     );
     if (!files.length) return;
     const blocks = await Promise.all(

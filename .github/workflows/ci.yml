@@ -67,6 +67,7 @@ jobs:
       - name: JS syntax
         run: |
           node --check background.js
+          node --check ui-shared.js
           node --check popup.js
           node --check dashboard.js
 

@@ -1,0 +1,143 @@
+// ui-shared.js — shared DOM, i18n, clipboard, progress, and stop-confirm helpers
+// loaded before popup.js and dashboard.js (zero build step).
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const M = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+
+  const COPY_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  const CHECK_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+  const BAD_NAME = /[\/\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
+
+  function initLocale() {
+    document.documentElement.dir = M("@@bidi_dir");
+    document.documentElement.lang = M("@@ui_locale").replace(/_/g, "-");
+    document.title = M("extName");
+  }
+
+  function send(cmd, extra) {
+    const msg = extra ? { cmd, ...extra } : { cmd };
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage(msg, (resp) => {
+        if (chrome.runtime.lastError) resolve(null);
+        else resolve(resp);
+      });
+    });
+  }
+
+  function filenameFromUrl(url) {
+    const schemeEnd = url.indexOf("://");
+    if (schemeEnd === -1) return null;
+    const pathStart = url.indexOf("/", schemeEnd + 3);
+    if (pathStart === -1) return null;
+    let end = url.length;
+    const q = url.indexOf("?", pathStart);
+    if (q !== -1 && q < end) end = q;
+    const h = url.indexOf("#", pathStart);
+    if (h !== -1 && h < end) end = h;
+    const slash = url.lastIndexOf("/", end - 1);
+    if (slash < pathStart) return null;
+    const last = url.slice(slash + 1, end);
+    if (!last) return null;
+    try {
+      const decoded = last.includes("%") ? decodeURIComponent(last) : last;
+      return BAD_NAME.test(decoded) ? null : decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  function decodeStatus(b64, len) {
+    const u8 = new Uint8Array(len);
+    if (!b64) return u8;
+    const bin = atob(b64);
+    const n = Math.min(len, bin.length);
+    for (let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  function copyWithFeedback(text, btn, row) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      if (row) row.classList.add("copied");
+      btn.innerHTML = CHECK_SVG;
+      setTimeout(() => {
+        if (row) row.classList.remove("copied");
+        btn.innerHTML = COPY_SVG;
+      }, 900);
+    }).catch(() => {});
+  }
+
+  function bindStopConfirm(stopBtn, { idleClass, armedClass, onConfirm }) {
+    let timer = null;
+    let armed = false;
+
+    function reset() {
+      clearTimeout(timer);
+      timer = null;
+      armed = false;
+      stopBtn.textContent = M("stop");
+      stopBtn.className = idleClass;
+    }
+
+    stopBtn.addEventListener("click", () => {
+      if (stopBtn.disabled) return;
+      if (!armed) {
+        armed = true;
+        stopBtn.textContent = M("confirmStop");
+        stopBtn.className = armedClass;
+        timer = setTimeout(reset, 2500);
+        return;
+      }
+      reset();
+      onConfirm();
+    });
+
+    return { reset, isArmed: () => armed };
+  }
+
+  function renderProgress(barEl, beltEl, st) {
+    const done = st.stats.ok + st.stats.fail;
+    const pct = st.stats.total ? Math.round((done / st.stats.total) * 100) : 0;
+    const failed = st.failed || 0;
+    const finished = !st.running && !st.paused && st.stats.total > 0;
+    barEl.style.width = `${pct}%`;
+    beltEl.setAttribute("aria-valuenow", pct);
+    barEl.className = finished ? (failed ? "fill done-warn" : "fill done-ok") : "fill";
+    document.body.classList.toggle("paused", !!st.paused);
+    return { done, pct, failed, finished };
+  }
+
+  function renderResumeBar(barEl, textEl, st) {
+    const resumable = !st.running && (st.pendingResume || 0) > 0;
+    barEl.hidden = !resumable;
+    if (resumable) textEl.textContent = M("resumeAsk", st.pendingResume);
+    return resumable;
+  }
+
+  function stageHeadline(st, { done, failed, finished }, idleKey) {
+    if (st.running && st.paused) {
+      return { cls: "stage-title is-paused", text: `${M("statusPaused")} · ${done} / ${st.stats.total}` };
+    }
+    if (st.running) {
+      return { cls: "stage-title", text: `${M("downloading")} ${done} / ${st.stats.total}` };
+    }
+    if (finished) {
+      if (failed > 0) {
+        const text = st.stats.ok > 0
+          ? `${M("savedCount", st.stats.ok)} · ${M("failed")}: ${failed}`
+          : `${M("failed")}: ${failed}`;
+        return { cls: "stage-title", text };
+      }
+      return { cls: "stage-title is-ok", text: M("savedCount", st.stats.ok) };
+    }
+    return { cls: "stage-title", text: idleKey ? M(idleKey) : "" };
+  }
+
+  window.NBD = {
+    $, M, COPY_SVG, CHECK_SVG,
+    initLocale, send, filenameFromUrl, decodeStatus,
+    copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
+  };
+})();

@@ -54,7 +54,6 @@
 
     <div class="table-card">
       <div class="rows" id="rows"></div>
-      <button class="more" id="more" type="button" hidden></button>
       <p class="empty" id="empty" hidden></p>
     </div>
   </div>
@@ -63,16 +62,74 @@
 
 <script>
   window.sent = [];
+  const CODE = { wait: 0, active: 1, ok: 2, fail: 3 };
+  function encodeStatus(u8) {
+    let bin = "";
+    for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+  function toSnapshot(full, batchId = 1, seq = 1) {
+    const entries = Object.entries((full && full.entries) || {});
+    const urls = new Array(entries.length);
+    const status = new Uint8Array(entries.length);
+    const labels = {};
+    const reasons = {};
+    const web = [];
+    const counts = [0, 0, 0, 0];
+    for (let i = 0; i < entries.length; i++) {
+      const [u, e] = entries[i];
+      urls[i] = u;
+      const c = CODE[e.status] ?? 0;
+      status[i] = c;
+      counts[c]++;
+      if (e.label) labels[i] = e.label;
+      if (e.reason) reasons[i] = e.reason;
+      if (e.web) web.push(i);
+    }
+    const base = full || {
+      running: false, paused: false,
+      stats: { total: 0, ok: 0, fail: 0 }, failed: 0, pendingResume: 0, folder: null,
+    };
+    return {
+      batchId,
+      seq,
+      state: {
+        running: !!base.running,
+        paused: !!base.paused,
+        stats: base.stats,
+        failed: base.failed || 0,
+        pendingResume: base.pendingResume || 0,
+        folder: base.folder || null,
+      },
+      urls,
+      statusB64: encodeStatus(status),
+      labels,
+      reasons,
+      web,
+      counts,
+    };
+  }
+
+  let currentBatchId = 1;
+  let currentSeq = 1;
   const q = new URLSearchParams(location.search);
   if (q.get("full")) window.fakeFull = JSON.parse(q.get("full"));
   const big = Number(q.get("big") || 0);
   if (big > 0) {
-    const entries = {};
-    for (let i = 0; i < big; i++) entries[String(i)] = { status: "fail" };
-    window.fakeFull = {
-      running: false, paused: false,
-      stats: { total: big, ok: 0, fail: big }, failed: big,
-      log: [], dropped: 0, pendingResume: 0, entries,
+    const urls = new Array(big);
+    const status = new Uint8Array(big);
+    status.fill(3);
+    for (let i = 0; i < big; i++) urls[i] = `https://cdn.example.com/files/item-${String(i).padStart(5, "0")}.bin`;
+    window.fakeSnapshot = {
+      batchId: 1,
+      seq: 1,
+      state: { running: false, paused: false, stats: { total: big, ok: 0, fail: big }, failed: big, pendingResume: 0, folder: null },
+      urls,
+      statusB64: encodeStatus(status),
+      labels: {},
+      reasons: {},
+      web: [],
+      counts: [0, 0, 0, big],
     };
   }
   const MSGS = {
@@ -96,7 +153,6 @@
     resumeDismiss: "Discard",
     dashEmpty: "No batch yet — paste links in the popup and press Start",
     downloading: "Downloading",
-    showMore: "Show more · $1",
     savedFolder: "Saved in Downloads: $1",
     statusPaused: "Paused",
     openFolder: "Open default download folder",
@@ -123,17 +179,29 @@
       onMessage: { addListener: (fn) => { window.__onMessage = fn; } },
       sendMessage: (msg, cb) => {
         window.sent.push(msg);
-        if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, log: [], dropped: 0, pendingResume: 0, entries: {} } });
-        if (cb && msg.cmd !== "getFull") cb({ ok: true });
+        if (msg.cmd === "getSnapshot" && cb) {
+          const snap = window.fakeSnapshot || toSnapshot(window.fakeFull, currentBatchId, currentSeq);
+          cb({ snapshot: snap });
+        } else if (cb) {
+          cb({ ok: true });
+        }
       },
       getURL: (p) => p,
     },
   };
   window.pushState = (state) => {
     window.fakeFull = state;
-    if (window.__onMessage) window.__onMessage({ evt: "sync", state });
+    window.fakeSnapshot = null;
+    currentBatchId++;
+    currentSeq = 1;
+    if (window.__onMessage) window.__onMessage({ evt: "sync", batchId: currentBatchId, seq: currentSeq, state });
+  };
+  window.pushDelta = ({ batchId = currentBatchId, seq, state, changes = [] }) => {
+    currentSeq = seq;
+    if (window.__onMessage) window.__onMessage({ evt: "sync", batchId, seq, state, changes });
   };
 </script>
+<script src="../ui-shared.js"></script>
 <script src="../dashboard.js"></script>
 </body>
 </html>

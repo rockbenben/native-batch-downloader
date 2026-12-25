@@ -1,7 +1,7 @@
 // Real-install smoke test: loads this repo as an unpacked extension in a
 // throwaway Chrome profile, then verifies through CDP that the service worker
-// registers, the context menu exists, the dashboard's getFull round-trips
-// with v2 entries, and the popup renders idle state (door hidden).
+// registers, the context menu exists, the dashboard's getSnapshot round-trips
+// with v3 columnar data, and the popup renders idle state (door hidden).
 //
 //   node scripts/smoke.mjs        (CHROME=/path/to/browser to override)
 //
@@ -118,12 +118,12 @@ async function main() {
     }
 
     const dash = await evalIn(dashSession, `(async () => {
-      const full = await new Promise(res => chrome.runtime.sendMessage({ cmd: "getFull" }, res));
+      const resp = await new Promise(res => chrome.runtime.sendMessage({ cmd: "getSnapshot" }, res));
       return { title: document.title,
-        fullOk: !!(full && full.state && full.state.entries),
+        snapOk: !!(resp && resp.snapshot && Array.isArray(resp.snapshot.urls)),
         menuApi: typeof chrome.contextMenus?.update === "function" };
     })()`);
-    check("dashboard: getFull round-trips v2 entries via real SW", dash && dash.fullOk, JSON.stringify(dash));
+    check("dashboard: getSnapshot round-trips v3 snapshot via real SW", dash && dash.snapOk, JSON.stringify(dash));
     check("dashboard: localized title", dash && dash.title && dash.title.length > 3, dash && dash.title);
 
     // contextMenus entry: the popup's getState message has woken the worker.
@@ -150,13 +150,12 @@ async function main() {
           const st = await new Promise(res => chrome.runtime.sendMessage({ cmd: "getState" }, res));
           return { href: location.href,
             got: !!(st && st.state), idle: !!(st && st.state && !st.state.running && st.state.stats.total === 0),
-            logOk: Array.isArray(st && st.state && st.state.log),
             doorHidden: document.getElementById("dashBtn") ? document.getElementById("dashBtn").hidden : "no-el" };
         } catch (e) { return { err: e.message, href: location.href }; }
       })()`);
       if (v && v.href && v.href.includes("popup.html") && !v.err && v.got) break;
     }
-    check("popup: getState round-trip via real SW", v && v.got && v.idle && v.logOk, JSON.stringify(v));
+    check("popup: getState round-trip via real SW", v && v.got && v.idle, JSON.stringify(v));
     check("popup: dashboard door hidden while idle", v && v.doorHidden === true);
   } finally {
     ws.sock && ws.sock.close();

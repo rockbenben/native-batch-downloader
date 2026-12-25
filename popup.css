@@ -1040,16 +1040,6 @@ body.paused .belt .fill::after {
   color: var(--ink);
 }
 
-.btn-warn {
-  background: var(--warn-soft);
-  border: 1px solid var(--warn-border);
-  color: var(--warn);
-}
-
-.btn-warn:hover:not(:disabled) {
-  filter: brightness(0.97);
-}
-
 .btn-danger-ghost {
   background: var(--surface);
   border: 1px solid var(--border);

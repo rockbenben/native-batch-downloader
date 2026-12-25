@@ -6,15 +6,51 @@
 </head>
 <body>
 <script>
-  // Minimal chrome stub so the real background.js can load in a plain tab.
+  // Minimal chrome stub so the real background.js can run full lifecycle tests.
   const noop = () => {};
   const MSGS = {
     menuAddLink: "Add link to batch",
-    skippedInvalid: "Skipped $1 invalid URL(s)",
-    skippedDuplicate: "Skipped $1 duplicate URL(s)",
+    interrupted: "Download failed",
+    webPage: "This is a web page, not a file",
+    stopped: "Stopped",
+    paused: "Paused",
+    extName: "Native Batch Downloader",
   };
   const listeners = {};
   const local = {};
+  const session = {};
+  const storageStats = { sessionWrites: 0, sessionBytes: 0, localWrites: 0, broadcasts: [] };
+  const activeDownloads = new Map();
+  let nextDlId = 1;
+
+  function pick(store, keys) {
+    if (Array.isArray(keys)) {
+      const out = {};
+      for (const k of keys) if (k in store) out[k] = JSON.parse(store[k]);
+      return out;
+    }
+    return keys in store ? { [keys]: JSON.parse(store[keys]) } : {};
+  }
+
+  function put(store, items, statKey) {
+    let bytes = 0;
+    for (const [k, v] of Object.entries(items)) {
+      const s = JSON.stringify(v);
+      store[k] = s;
+      bytes += s.length;
+    }
+    if (statKey === "session") {
+      storageStats.sessionWrites++;
+      storageStats.sessionBytes += bytes;
+    } else {
+      storageStats.localWrites++;
+    }
+  }
+
+  function del(store, keys) {
+    for (const k of Array.isArray(keys) ? keys : [keys]) delete store[k];
+  }
+
   window.chrome = {
     i18n: {
       getMessage: (key, subs) => {
@@ -31,21 +67,39 @@
     },
     storage: {
       local: {
-        get: async (key) => ({ [key]: local[key] }),
-        set: async (items) => Object.assign(local, items),
-        remove: async (key) => { delete local[key]; },
+        get: async (keys) => pick(local, keys),
+        set: async (items) => put(local, items, "local"),
+        remove: async (keys) => del(local, keys),
       },
       session: {
-        get: () => Promise.resolve({}),
-        set: noop,
+        get: async (keys) => pick(session, keys),
+        set: async (items) => put(session, items, "session"),
+        remove: async (keys) => del(session, keys),
       },
     },
     downloads: {
-      onChanged: { addListener: noop },
-      onDeterminingFilename: { addListener: noop },
-      search: noop,
-      download: noop,
-      cancel: noop,
+      onChanged: { addListener: (fn) => { listeners.onChanged = fn; } },
+      onDeterminingFilename: { addListener: (fn) => { listeners.onDetermining = fn; } },
+      search: ({ id }, cb) => {
+        const item = activeDownloads.get(id);
+        cb(item ? [item] : []);
+      },
+      download: (opts, cb) => {
+        const id = nextDlId++;
+        const item = {
+          id,
+          url: opts.url,
+          filename: opts.filename || opts.url.split("/").pop() || `file-${id}`,
+          mime: "application/octet-stream",
+        };
+        activeDownloads.set(id, item);
+        queueMicrotask(() => cb(id));
+      },
+      cancel: (id, cb) => {
+        activeDownloads.delete(id);
+        if (cb) cb();
+      },
+      showDefaultFolder: noop,
     },
     contextMenus: {
       create: (props, cb) => { if (cb) cb(); },
@@ -54,20 +108,37 @@
     runtime: {
       lastError: null,
       onMessage: { addListener: (listener) => { listeners.message = listener; } },
-      sendMessage: () => Promise.resolve(),
+      sendMessage: (msg) => {
+        storageStats.broadcasts.push(msg);
+        return Promise.resolve();
+      },
     },
   };
 </script>
 <script src="../background.js"></script>
 <script>
   window.__bg = {
-    setState: (s) => { state = s; },
+    resetState: () => { state = blankState(); statePromise = null; },
+    dropMemoryForColdReload: () => { state = null; statePromise = null; },
     getState: () => state,
-    pushLog,
-    repushSkippedIfTrimmed,
     M,
+    local,
+    session,
+    stats: storageStats,
+    activeDownloads,
+    fireDetermining: (item) => new Promise((resolve) => {
+      listeners.onDetermining(item, (suggestion) => resolve(suggestion || null));
+    }),
+    fireChanged: (delta) => listeners.onChanged(delta),
     collect: (url) => listeners.contextMenu({ linkUrl: url }),
     send: (msg) => new Promise((resolve) => listeners.message(msg, null, resolve)),
+    reloadResume: () => {
+      pendingResumePromise = readStorage(chrome.storage.local, ["dlResumeUrls", "dlResumeMeta"]).then((s) => {
+        pendingResume = parseResume(s);
+        return pendingResume;
+      });
+      return pendingResumePromise;
+    },
   };
 </script>
 </body>

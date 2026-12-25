@@ -5,11 +5,11 @@ Conventions this repo relies on — read before changing anything below.
 ## Gates (all runnable locally; all but flatten/smoke are wired into .github/workflows/ci.yml)
 
 ```
-node --check background.js popup.js dashboard.js   # syntax
+node --check background.js ui-shared.js popup.js dashboard.js  # syntax
 python scripts/i18n-check.py                       # locale parity/dups/registry/untranslated, exit 1 on finding
 python scripts/package.py                          # zip whitelist + asset cross-reference validation
 node scripts/run-tests.mjs                         # popup/dashboard/background behavior tests via headless CDP
-node scripts/smoke.mjs                             # real-install: SW + contextMenus + getFull + popup
+node scripts/smoke.mjs                             # real-install: SW + contextMenus + getSnapshot + popup
                                                    # (local only — needs Chrome for Testing; branded
                                                    # stable ignores --load-extension)
 python store-assets/flatten.py --check             # store images: exact sizes, 24-bit RGB (local only —

@@ -217,10 +217,16 @@ body.dash {
 }
 
 .rows {
+  position: relative;
   max-height: 62vh;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+.v-spacer {
+  position: relative;
+  width: 100%;
 }
 
 @supports not (scrollbar-color: auto) {
@@ -237,10 +243,15 @@ body.dash {
 }
 
 .row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 37px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 13px;
+  padding: 0 13px;
   border-bottom: 1px solid var(--border);
   transition: background 0.12s ease;
 }
@@ -338,22 +349,6 @@ body.dash {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.more {
-  display: block;
-  width: 100%;
-  padding: 10px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-hover);
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--accent);
-  text-align: center;
-}
-
-.more:hover:not(:disabled) {
-  background: var(--surface-subtle);
 }
 
 .empty {

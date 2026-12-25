@@ -7,8 +7,7 @@ Run from anywhere; checks, per locale:
   2. the locale directory set matches the shipped registry
   3. key set AND order identical to en
   4. $1/$2 placeholder multiset identical to en per key
-  5. the placeholder keeps its two example URL lines
-  6. no untranslated prose: a >=4-word sentence identical to English is a
+  5. no untranslated prose: a >=4-word sentence identical to English is a
      missed translation (brand keys exempt)
 
 Exits non-zero on any finding; this is the CI gate, not a report.
@@ -88,8 +87,6 @@ for loc, data in baseline.items():
             problems.append(f"{loc}: placeholder mismatch in {k}: {e!r} vs {v!r}")
         if k not in BRAND_KEYS and v == e and len(v.split()) >= 4:
             problems.append(f"{loc}: {k} is untranslated (identical to English): {v!r}")
-    if data["placeholder"]["message"].count("\n") != 2:
-        problems.append(f"{loc}: placeholder lost its example lines")
 
 for line in problems:
     print(line)

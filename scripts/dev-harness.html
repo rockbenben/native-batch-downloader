@@ -250,10 +250,8 @@
       sendMessage: (msg, cb) => {
         window.sent.push(msg);
         if (msg.cmd === "start") return window.acceptStart?.(msg) ?? Promise.resolve({ ok: true });
-        if (msg.cmd === "getState" && cb) cb({ state: window.fakeState || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, failedItems: [], log: [], dropped: 0, pendingResume: 0 } });
-        if (msg.cmd === "getFull" && cb) cb({ state: window.fakeFull || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, failedItems: [], log: [], dropped: 0, pendingResume: 0, entries: {} } });
-        if (msg.cmd === "bytes" && cb) cb({ received: 0, total: 0 });
-        if (cb && msg.cmd !== "getState" && msg.cmd !== "getFull" && msg.cmd !== "bytes") cb({ ok: true });
+        if (msg.cmd === "getState" && cb) cb({ state: window.fakeState || { running: false, paused: false, stats: { total: 0, ok: 0, fail: 0 }, failed: 0, failedItems: [], pendingResume: 0 } });
+        if (cb && msg.cmd !== "getState") cb({ ok: true });
       },
       getURL: (p) => p,
     },
@@ -263,6 +261,7 @@
     if (window.__onMessage) window.__onMessage({ evt: "sync", state });
   };
 </script>
+<script src="../ui-shared.js"></script>
 <script src="../popup.js"></script>
 </body>
 </html>

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = [
     "manifest.json",
     "background.js",
+    "ui-shared.js",
     "popup.html",
     "popup.css",
     "popup.js",

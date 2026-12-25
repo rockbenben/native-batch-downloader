@@ -1,11 +1,11 @@
 (() => {
-  const $ = (s) => document.querySelector(s);
-  const M = (key, ...subs) =>
-    chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const {
+    $, M, COPY_SVG,
+    initLocale, send, filenameFromUrl, decodeStatus,
+    copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
+  } = window.NBD;
 
-  document.documentElement.dir = M("@@bidi_dir");
-  document.documentElement.lang = M("@@ui_locale").replace(/_/g, "-");
-  document.title = M("extName");
+  initLocale();
   $("#resumeBtn").textContent = M("resume");
   $("#resumeX").textContent = M("resumeDismiss");
   $("#stopBtn").textContent = M("stop");
@@ -22,38 +22,77 @@
   const retryBtn = $("#dashRetry");
   const folderBtn = $("#dashFolderBtn");
   const rowsEl = $("#rows");
-  const moreEl = $("#more");
   const emptyEl = $("#empty");
   const chipsEl = $("#chips");
   const searchEl = $("#dashSearch");
   const copyVisibleBtn = $("#copyVisibleBtn");
   const savedEl = $("#savedPath");
+  const resumeBar = $("#resumeBar");
+  const resumeText = $("#resumeText");
 
   const FILTERS = ["all", "active", "wait", "ok", "fail"];
+  const FILTER_CODE = { all: -1, wait: 0, active: 1, ok: 2, fail: 3 };
   const FILTER_KEY = { all: "all", active: "downloading", wait: "waiting", ok: "success", fail: "failed" };
   const COUNT_ID = { all: "total", active: "activeCount", wait: "wait", ok: "ok", fail: "fail" };
-  const GLYPH = { ok: "✓", fail: "✗", active: "▸", wait: "○" };
-  const COPY_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-  const CHECK_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
-  const ROW_STEP = 400;
-  let rowCap = ROW_STEP;
+  const STATUS_CLS = ["wait", "active", "ok", "fail"];
+  const GLYPH = ["○", "▸", "✓", "✗"];
+  const ROW_H = 37;
+  const OVERSCAN = 4;
+
   let filter = location.hash === "#failed" ? "fail" : "all";
   let searchQuery = "";
-  let S = null;
-  let lastVisibleUrls = [];
   let copyVisibleTimer = null;
-  let stopConfirmTimer = null;
-  let stopConfirming = false;
+  let model = null; // { batchId, seq, state, urls, labels, reasons, web, status, counts }
+  let visibleIdx = new Int32Array(0);
+  let visibleLen = 0;
+  let dirtyWhileHidden = false;
+  let snapshotSeq = 0;
+  let snapshotTimer = null;
 
-  function resetStopConfirm() {
-    clearTimeout(stopConfirmTimer);
-    stopConfirmTimer = null;
-    stopConfirming = false;
-    stopBtn.textContent = M("stop");
-    stopBtn.className = "dash-btn btn-danger-ghost";
+  const stopCtrl = bindStopConfirm(stopBtn, {
+    idleClass: "dash-btn btn-danger-ghost",
+    armedClass: "dash-btn btn-danger-solid",
+    onConfirm: () => send("stop").then(fetchSnapshot),
+  });
+
+  // Virtual scroll spacer + recycled DOM row pool
+  const spacerEl = document.createElement("div");
+  spacerEl.className = "v-spacer";
+  rowsEl.appendChild(spacerEl);
+
+  const pool = [];
+  let mountedCount = 0;
+
+  function makePoolNode() {
+    const row = document.createElement("div");
+    row.className = "row";
+    const g = document.createElement("span");
+    const lb = document.createElement("span");
+    lb.className = "lb";
+    const rs = document.createElement("span");
+    rs.className = "rs";
+    const cp = document.createElement("button");
+    cp.type = "button";
+    cp.className = "cp";
+    cp.innerHTML = COPY_SVG;
+    cp.title = M("copyTip");
+    cp.setAttribute("aria-label", M("copyTip"));
+    row.append(g, lb, rs, cp);
+    return { row, g, lb, rs, cp };
   }
+
+  // Single delegated click listener for all virtualized rows.
+  rowsEl.addEventListener("click", (e) => {
+    const cp = e.target.closest(".cp");
+    if (!cp || !model) return;
+    const idx = Number(cp.dataset.idx);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= model.urls.length) return;
+    copyWithFeedback(model.urls[idx], cp, cp.closest(".row"));
+  });
+
+  rowsEl.addEventListener("scroll", () => {
+    if (model) paintWindow();
+  }, { passive: true });
 
   for (const f of FILTERS) {
     const b = document.createElement("button");
@@ -70,51 +109,98 @@
     b.append(name, num);
     b.addEventListener("click", () => {
       filter = f;
-      rowCap = ROW_STEP;
-      render();
+      rowsEl.scrollTop = 0;
+      rebuildFilter();
+      renderMetaAndRows();
     });
     chipsEl.appendChild(b);
   }
 
-  const send = (cmd) => new Promise((r) => chrome.runtime.sendMessage({ cmd }, r));
+  function itemLabel(idx) {
+    return model.labels.get(idx) || filenameFromUrl(model.urls[idx]) || model.urls[idx];
+  }
 
   function copyButtonLabel(count) {
     return filter === "fail" ? M("copyFailed", count) : M("copyVisible", count);
   }
 
-  function render() {
-    if (!S) return;
-    const done = S.stats.ok + S.stats.fail;
-    const pct = S.stats.total ? Math.round((done / S.stats.total) * 100) : 0;
-    const failed = S.failed || 0;
-    const finished = !S.running && !S.paused && S.stats.total > 0;
+  function rebuildFilter() {
+    if (!model) {
+      visibleLen = 0;
+      return;
+    }
+    const n = model.urls.length;
+    if (visibleIdx.length < n) visibleIdx = new Int32Array(n);
+    const wantCode = FILTER_CODE[filter];
+    const q = searchQuery.trim().toLowerCase();
+    let len = 0;
+    for (let i = 0; i < n; i++) {
+      if (wantCode !== -1 && model.status[i] !== wantCode) continue;
+      if (q) {
+        const label = itemLabel(i).toLowerCase();
+        const reason = (model.reasons.get(i) || "").toLowerCase();
+        if (!label.includes(q) && !model.urls[i].toLowerCase().includes(q) && !reason.includes(q)) {
+          continue;
+        }
+      }
+      visibleIdx[len++] = i;
+    }
+    visibleLen = len;
+  }
 
-    barEl.style.width = `${pct}%`;
-    beltEl.setAttribute("aria-valuenow", pct);
-    barEl.className = finished ? (failed ? "fill done-warn" : "fill done-ok") : "fill";
+  function paintWindow() {
+    spacerEl.style.height = `${visibleLen * ROW_H}px`;
+    if (visibleLen === 0) {
+      while (mountedCount > 0) pool[--mountedCount].row.remove();
+      return;
+    }
+    const viewH = rowsEl.clientHeight || 520;
+    const start = Math.max(0, Math.floor(rowsEl.scrollTop / ROW_H) - OVERSCAN);
+    const count = Math.min(visibleLen - start, Math.ceil(viewH / ROW_H) + OVERSCAN * 2);
+
+    while (pool.length < count) pool.push(makePoolNode());
+    while (mountedCount < count) spacerEl.appendChild(pool[mountedCount++].row);
+    while (mountedCount > count) pool[--mountedCount].row.remove();
+
+    for (let k = 0; k < count; k++) {
+      const pos = start + k;
+      const idx = visibleIdx[pos];
+      const node = pool[k];
+      const st = model.status[idx];
+      const url = model.urls[idx];
+      const label = itemLabel(idx);
+      const reason = model.reasons.get(idx);
+
+      node.row.style.transform = `translateY(${pos * ROW_H}px)`;
+      node.row.classList.remove("copied");
+      node.g.className = `g ${STATUS_CLS[st]}`;
+      node.g.textContent = GLYPH[st];
+      node.lb.textContent = label;
+      node.lb.title = url;
+      if (reason) {
+        node.rs.hidden = false;
+        node.rs.className = model.web.has(idx) ? "rs note" : "rs";
+        node.rs.textContent = reason;
+        node.rs.title = reason;
+      } else {
+        node.rs.hidden = true;
+      }
+      node.cp.dataset.idx = String(idx);
+    }
+  }
+
+  function renderMetaAndRows() {
+    if (!model) return;
+    const S = model.state;
+    const progress = renderProgress(barEl, beltEl, S);
+    const { failed, finished } = progress;
     beltEl.hidden = !S.running;
 
-    if (S.running && S.paused) {
-      stageTitle.className = "stage-title is-paused";
-      stageTitle.textContent = `${M("statusPaused")} · ${done} / ${S.stats.total}`;
-    } else if (S.running) {
-      stageTitle.className = "stage-title";
-      stageTitle.textContent = `${M("downloading")} ${done} / ${S.stats.total}`;
-    } else if (finished) {
-      stageTitle.className = failed ? "stage-title" : "stage-title is-ok";
-      stageTitle.textContent = failed
-        ? (S.stats.ok > 0
-            ? `${M("savedCount", S.stats.ok)} · ${M("failed")}: ${failed}`
-            : `${M("failed")}: ${failed}`)
-        : M("savedCount", S.stats.ok);
-    } else {
-      stageTitle.className = "stage-title";
-      stageTitle.textContent = M("title");
-    }
+    const head = stageHeadline(S, progress, "title");
+    stageTitle.className = head.cls;
+    stageTitle.textContent = head.text;
 
-    document.body.classList.toggle("paused", !!S.paused);
-    if (!S.running && stopConfirming) resetStopConfirm();
-
+    if (!S.running && stopCtrl.isArmed()) stopCtrl.reset();
     stopBtn.disabled = !S.running;
     stopBtn.hidden = !S.running;
     pauseBtn.disabled = !S.running;
@@ -128,187 +214,170 @@
       ? "dash-btn btn-primary"
       : "dash-btn btn-secondary";
 
-    const resumable = !S.running && (S.pendingResume || 0) > 0;
-    $("#resumeBar").hidden = !resumable;
-    if (resumable) $("#resumeText").textContent = M("resumeAsk", S.pendingResume);
-
+    const resumable = renderResumeBar(resumeBar, resumeText, S);
     const showSaved = !!S.folder && !S.running && S.stats.ok > 0;
     savedEl.hidden = !showSaved;
     if (showSaved) savedEl.textContent = M("savedFolder", `\u200E${S.folder}\u200E`);
 
-    const entries = Object.entries(S.entries || {});
-    const counts = { all: entries.length, wait: 0, active: 0, ok: 0, fail: 0 };
-    for (const [, e] of entries) counts[e.status]++;
-
-    // Hide transient zero-count tabs (active / wait) once finished to cut visual noise.
-    if (finished && (filter === "active" || filter === "wait") && counts[filter] === 0) {
+    const countByFilter = {
+      all: model.urls.length,
+      wait: model.counts[0],
+      active: model.counts[1],
+      ok: model.counts[2],
+      fail: model.counts[3],
+    };
+    if (finished && (filter === "active" || filter === "wait") && countByFilter[filter] === 0) {
       filter = "all";
+      rebuildFilter();
     }
     for (const b of chipsEl.children) {
       const f = b.dataset.f;
-      const hideTransient = finished && (f === "active" || f === "wait") && counts[f] === 0;
-      b.hidden = hideTransient;
+      b.hidden = finished && (f === "active" || f === "wait") && countByFilter[f] === 0;
       b.setAttribute("aria-pressed", f === filter ? "true" : "false");
-      b.querySelector(".filter-num").textContent = String(counts[f]);
+      b.querySelector(".filter-num").textContent = String(countByFilter[f]);
     }
 
-    const q = searchQuery.trim().toLowerCase();
-    const list = entries.filter(([url, e]) => {
-      if (filter !== "all" && e.status !== filter) return false;
-      if (!q) return true;
-      const label = (e.label || "").toLowerCase();
-      const reason = (e.reason || "").toLowerCase();
-      return label.includes(q) || url.toLowerCase().includes(q) || reason.includes(q);
-    });
-    lastVisibleUrls = list.map(([url]) => url);
-
-    copyVisibleBtn.hidden = list.length === 0;
-    if (!copyVisibleTimer && list.length > 0) {
-      copyVisibleBtn.textContent = copyButtonLabel(list.length);
+    copyVisibleBtn.hidden = visibleLen === 0;
+    if (!copyVisibleTimer && visibleLen > 0) {
+      copyVisibleBtn.textContent = copyButtonLabel(visibleLen);
     }
 
     const noBatch = S.stats.total === 0 && !resumable;
     if (noBatch) {
       emptyEl.hidden = false;
       emptyEl.textContent = M("dashEmpty");
-    } else if (list.length === 0) {
+    } else if (visibleLen === 0) {
       emptyEl.hidden = false;
       emptyEl.textContent = M("noMatches");
     } else {
       emptyEl.hidden = true;
     }
 
-    rowsEl.innerHTML = "";
-    for (const [url, e] of list.slice(0, rowCap)) {
-      const row = document.createElement("div");
-      row.className = "row";
-      const g = document.createElement("span");
-      g.className = `g ${e.status}`;
-      g.textContent = GLYPH[e.status];
-      const lb = document.createElement("span");
-      lb.className = "lb";
-      lb.textContent = e.label || url;
-      lb.title = url;
-      row.append(g, lb);
-      if (e.reason) {
-        const rs = document.createElement("span");
-        rs.className = e.web ? "rs note" : "rs";
-        rs.textContent = e.reason;
-        rs.title = e.reason;
-        row.append(rs);
-      }
-      const cp = document.createElement("button");
-      cp.type = "button";
-      cp.className = "cp";
-      cp.innerHTML = COPY_SVG;
-      cp.title = M("copyTip");
-      cp.setAttribute("aria-label", M("copyTip"));
-      cp.addEventListener("click", () => {
-        navigator.clipboard.writeText(url).then(() => {
-          row.classList.add("copied");
-          cp.innerHTML = CHECK_SVG;
-          setTimeout(() => {
-            row.classList.remove("copied");
-            cp.innerHTML = COPY_SVG;
-          }, 900);
-        }).catch(() => {});
-      });
-      row.append(cp);
-      rowsEl.appendChild(row);
-    }
-    moreEl.hidden = list.length <= rowCap;
-    if (!moreEl.hidden) moreEl.textContent = M("showMore", list.length - rowCap);
+    paintWindow();
   }
 
-  let refreshTimer = null;
-  let refreshPending = false;
-  let refreshSeq = 0;
-  async function refresh() {
-    const seq = ++refreshSeq;
-    const resp = await send("getFull");
-    if (seq !== refreshSeq) return;
-    S = resp && resp.state;
-    render();
-  }
-  function scheduleRefresh() {
-    refreshPending = true;
-    if (document.hidden || refreshTimer) return;
-    refreshTimer = setTimeout(() => {
-      refreshTimer = null;
-      if (document.hidden || !refreshPending) return;
-      refreshPending = false;
-      refresh();
-    }, 500);
-  }
-  function syncRefresh(m) {
-    if (document.hidden) {
-      refreshPending = true;
-      return;
+  function applySnapshot(snap) {
+    const urls = snap.urls || [];
+    const status = decodeStatus(snap.statusB64, urls.length);
+    const labels = new Map();
+    for (const [k, v] of Object.entries(snap.labels || {})) labels.set(Number(k), v);
+    const reasons = new Map();
+    for (const [k, v] of Object.entries(snap.reasons || {})) reasons.set(Number(k), v);
+    const counts = Array.isArray(snap.counts) ? snap.counts.slice() : [0, 0, 0, 0];
+    if (!Array.isArray(snap.counts)) {
+      for (let i = 0; i < status.length; i++) counts[status[i]]++;
     }
-    if (m && m.state && !m.state.running) {
-      if (refreshTimer) {
-        clearTimeout(refreshTimer);
-        refreshTimer = null;
+    model = {
+      batchId: snap.batchId || 0,
+      seq: snap.seq || 0,
+      state: snap.state,
+      urls,
+      status,
+      labels,
+      reasons,
+      web: new Set((snap.web || []).map(Number)),
+      counts,
+    };
+    rebuildFilter();
+    renderMetaAndRows();
+  }
+
+  function applyDelta(msg) {
+    model.seq = msg.seq;
+    model.state = msg.state;
+    const changes = msg.changes || [];
+    let filterDirty = filter !== "all" || searchQuery.trim().length > 0;
+    for (const [idx, nextStatus, label, reason, isWeb] of changes) {
+      if (idx < 0 || idx >= model.urls.length) continue;
+      const prevStatus = model.status[idx];
+      if (prevStatus !== nextStatus) {
+        model.counts[prevStatus]--;
+        model.counts[nextStatus]++;
+        model.status[idx] = nextStatus;
       }
-      refreshPending = false;
-      refresh();
+      if (label) model.labels.set(idx, label);
+      if (reason) model.reasons.set(idx, reason);
+      if (isWeb) model.web.add(idx);
+    }
+    if (filterDirty && changes.length > 0) rebuildFilter();
+    renderMetaAndRows();
+  }
+
+  async function fetchSnapshot() {
+    const req = ++snapshotSeq;
+    const resp = await send("getSnapshot");
+    if (req !== snapshotSeq || !resp || !resp.snapshot) return;
+    applySnapshot(resp.snapshot);
+  }
+
+  function scheduleSnapshot() {
+    if (document.hidden || snapshotTimer) return;
+    snapshotTimer = setTimeout(() => {
+      snapshotTimer = null;
+      if (document.hidden) return;
+      dirtyWhileHidden = false;
+      fetchSnapshot();
+    }, 300);
+  }
+
+  chrome.runtime.onMessage.addListener((m) => {
+    if (!m || m.evt !== "sync") return;
+    if (document.hidden) {
+      dirtyWhileHidden = true;
       return;
     }
-    scheduleRefresh();
-  }
-  chrome.runtime.onMessage.addListener((m) => {
-    if (m && m.evt === "sync") syncRefresh(m);
+    if (model && m.batchId === model.batchId && m.seq === model.seq + 1 && Array.isArray(m.changes)) {
+      applyDelta(m);
+      return;
+    }
+    if (m.state && !m.state.running) {
+      clearTimeout(snapshotTimer);
+      snapshotTimer = null;
+      dirtyWhileHidden = false;
+      fetchSnapshot();
+      return;
+    }
+    scheduleSnapshot();
   });
+
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && refreshPending) scheduleRefresh();
+    if (!document.hidden && dirtyWhileHidden) {
+      dirtyWhileHidden = false;
+      fetchSnapshot();
+    }
   });
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && stopConfirming) resetStopConfirm();
+    if (e.key === "Escape" && stopCtrl.isArmed()) stopCtrl.reset();
   });
 
   pauseBtn.addEventListener("click", () => {
-    resetStopConfirm();
-    send(S && S.paused ? "resume" : "pause").then(refresh);
+    stopCtrl.reset();
+    send(model && model.state.paused ? "resume" : "pause").then(fetchSnapshot);
   });
-  stopBtn.addEventListener("click", () => {
-    if (stopBtn.disabled) return;
-    if (!stopConfirming) {
-      stopConfirming = true;
-      stopBtn.textContent = M("confirmStop");
-      stopBtn.className = "dash-btn btn-danger-solid";
-      stopConfirmTimer = setTimeout(resetStopConfirm, 2500);
-      return;
-    }
-    resetStopConfirm();
-    send("stop").then(refresh);
-  });
-  retryBtn.addEventListener("click", () => send("retry").then(refresh));
+  retryBtn.addEventListener("click", () => send("retry").then(fetchSnapshot));
   folderBtn.addEventListener("click", () => send("openFolder"));
   searchEl.addEventListener("input", () => {
     searchQuery = searchEl.value;
-    rowCap = ROW_STEP;
-    render();
+    rowsEl.scrollTop = 0;
+    rebuildFilter();
+    renderMetaAndRows();
   });
   copyVisibleBtn.addEventListener("click", () => {
-    const urls = lastVisibleUrls;
-    if (!urls.length) return;
+    if (!model || !visibleLen) return;
+    const urls = new Array(visibleLen);
+    for (let i = 0; i < visibleLen; i++) urls[i] = model.urls[visibleIdx[i]];
     navigator.clipboard.writeText(urls.join("\n")).then(() => {
       clearTimeout(copyVisibleTimer);
       copyVisibleBtn.textContent = M("copiedCount", urls.length);
       copyVisibleTimer = setTimeout(() => {
         copyVisibleTimer = null;
-        copyVisibleBtn.textContent = copyButtonLabel(lastVisibleUrls.length);
+        copyVisibleBtn.textContent = copyButtonLabel(visibleLen);
       }, 1200);
     }).catch(() => {});
   });
-  moreEl.addEventListener("click", () => {
-    const top = rowsEl.scrollTop;
-    rowCap += ROW_STEP;
-    render();
-    rowsEl.scrollTop = top;
-  });
-  $("#resumeBtn").addEventListener("click", () => send("resumeBatch").then(refresh));
-  $("#resumeX").addEventListener("click", () => send("dismissResume").then(refresh));
+  $("#resumeBtn").addEventListener("click", () => send("resumeBatch").then(fetchSnapshot));
+  $("#resumeX").addEventListener("click", () => send("dismissResume").then(fetchSnapshot));
 
-  refresh();
+  fetchSnapshot();
 })();
