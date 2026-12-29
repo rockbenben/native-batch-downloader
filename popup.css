@@ -875,11 +875,12 @@ textarea#urls:disabled {
   border-radius: 6px;
   font-size: 12px;
   font-weight: 550;
-  color: var(--accent-text);
+  color: var(--ink-2);
   transition: background 0.12s ease;
 }
 
 .subtle-link:hover {
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 
