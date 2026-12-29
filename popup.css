@@ -774,7 +774,8 @@ textarea#urls:disabled {
   color: var(--ok);
 }
 
-.popup .stage-title {
+.popup .stage-title,
+.stage-title.is-ok {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -782,7 +783,7 @@ textarea#urls:disabled {
   overflow-wrap: anywhere;
 }
 
-.popup .stage-title.is-ok::before {
+.stage-title.is-ok::before {
   content: "✓" / "";
   display: grid;
   place-items: center;
@@ -838,15 +839,11 @@ textarea#urls:disabled {
 /* ----- progress belt ----- */
 .belt {
   position: relative;
-  height: 6px;
+  height: 8px;
   margin-top: 13px;
   background: var(--surface-subtle);
   border-radius: var(--r-pill);
   overflow: hidden;
-}
-
-.popup .belt {
-  height: 8px;
 }
 
 .belt .fill {

@@ -380,6 +380,13 @@ const TESTS = [
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness-dash.html?ci=${Date.now()}&full=${DASH_TOOLS_FULL}`,
     file: "dashboard-tools-test.js",
     expect: {
+      percent: "50%",
+      pauseExplained: true,
+      pauseCleared: true,
+      failureLabel: "Failed: 2",
+      failedFiles: "d.bin,e.bin",
+      errorDetails: true,
+      errorClosed: true,
       chipTotal: "4",
       chipActive: "1",
       chipWait: "1",

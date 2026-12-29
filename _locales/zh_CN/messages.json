@@ -24,6 +24,7 @@
   "resume": { "message": "继续" },
   "paused": { "message": "已暂停 — 正在下载的文件会继续完成" },
   "all": { "message": "全部" },
+  "close": { "message": "关闭" },
   "viewDetails": { "message": "查看失败详情" },
   "openDash": { "message": "打开批次面板" },
   "copyTip": { "message": "复制链接" },

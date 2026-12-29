@@ -24,6 +24,7 @@
   "resume": { "message": "I-resume" },
   "paused": { "message": "Naka-pause — matatapos ang mga kasalukuyang download" },
   "all": { "message": "Lahat" },
+  "close": { "message": "Isara" },
   "viewDetails": { "message": "Tingnan ang detalye ng pagkabigo" },
   "openDash": { "message": "Buksan ang batch dashboard" },
   "copyTip": { "message": "Kopyahin ang link" },

@@ -24,6 +24,7 @@
   "resume": { "message": "Tiếp tục" },
   "paused": { "message": "Đã tạm dừng — các tệp đang tải sẽ hoàn tất" },
   "all": { "message": "Tất cả" },
+  "close": { "message": "Đóng" },
   "viewDetails": { "message": "Xem chi tiết lỗi" },
   "openDash": { "message": "Mở bảng điều khiển lô" },
   "copyTip": { "message": "Sao chép liên kết" },

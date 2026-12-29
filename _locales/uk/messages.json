@@ -24,6 +24,7 @@
   "resume": { "message": "Продовжити" },
   "paused": { "message": "Призупинено — поточні завантаження завершаться" },
   "all": { "message": "Усі" },
+  "close": { "message": "Закрити" },
   "viewDetails": { "message": "Показати деталі помилок" },
   "openDash": { "message": "Відкрити панель пакета" },
   "copyTip": { "message": "Копіювати посилання" },

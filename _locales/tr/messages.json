@@ -24,6 +24,7 @@
   "resume": { "message": "Devam et" },
   "paused": { "message": "Duraklatıldı — sürmekte olan indirmeler tamamlanacak" },
   "all": { "message": "Tümü" },
+  "close": { "message": "Kapat" },
   "viewDetails": { "message": "Hata ayrıntılarını göster" },
   "openDash": { "message": "Toplu indirme panelini aç" },
   "copyTip": { "message": "Bağlantıyı kopyala" },

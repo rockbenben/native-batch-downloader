@@ -24,6 +24,7 @@
   "resume": { "message": "Lanjutkan" },
   "paused": { "message": "Dijeda — unduhan yang sedang berjalan akan selesai" },
   "all": { "message": "Semua" },
+  "close": { "message": "Tutup" },
   "viewDetails": { "message": "Lihat detail kegagalan" },
   "openDash": { "message": "Buka dasbor unduhan massal" },
   "copyTip": { "message": "Salin tautan" },

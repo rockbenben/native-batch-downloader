@@ -24,6 +24,7 @@
   "resume": { "message": "ادامه" },
   "paused": { "message": "مکث شد — دانلودهای در حال اجرا کامل می‌شوند" },
   "all": { "message": "همه" },
+  "close": { "message": "بستن" },
   "viewDetails": { "message": "مشاهده جزئیات ناموفق‌ها" },
   "openDash": { "message": "بازکردن پنل دسته" },
   "copyTip": { "message": "کپی نشانی" },

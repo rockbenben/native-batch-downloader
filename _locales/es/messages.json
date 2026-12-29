@@ -24,6 +24,7 @@
   "resume": { "message": "Reanudar" },
   "paused": { "message": "En pausa: las descargas en curso terminarán" },
   "all": { "message": "Todos" },
+  "close": { "message": "Cerrar" },
   "viewDetails": { "message": "Ver detalles del fallo" },
   "openDash": { "message": "Abrir panel del lote" },
   "copyTip": { "message": "Copiar enlace" },

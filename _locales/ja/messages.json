@@ -24,6 +24,7 @@
   "resume": { "message": "再開" },
   "paused": { "message": "一時停止中 — ダウンロード中のファイルは完了まで続きます" },
   "all": { "message": "すべて" },
+  "close": { "message": "閉じる" },
   "viewDetails": { "message": "失敗の詳細を表示" },
   "openDash": { "message": "バッチパネルを開く" },
   "copyTip": { "message": "リンクをコピー" },

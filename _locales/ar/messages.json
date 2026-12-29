@@ -24,6 +24,7 @@
   "resume": { "message": "استئناف" },
   "paused": { "message": "تم الإيقاف المؤقت — ستكتمل التنزيلات الجارية" },
   "all": { "message": "الكل" },
+  "close": { "message": "إغلاق" },
   "viewDetails": { "message": "عرض تفاصيل الفشل" },
   "openDash": { "message": "فتح لوحة الدفعة" },
   "copyTip": { "message": "نسخ الرابط" },

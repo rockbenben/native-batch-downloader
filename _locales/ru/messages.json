@@ -24,6 +24,7 @@
   "resume": { "message": "Продолжить" },
   "paused": { "message": "Приостановлено — текущие загрузки завершатся" },
   "all": { "message": "Все" },
+  "close": { "message": "Закрыть" },
   "viewDetails": { "message": "Показать подробности ошибок" },
   "openDash": { "message": "Открыть панель пакета" },
   "copyTip": { "message": "Копировать ссылку" },

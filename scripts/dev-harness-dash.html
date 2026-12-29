@@ -13,10 +13,17 @@
 
   <header class="dash-sticky">
     <div class="dash-lead">
-      <h1 class="stage-title" id="stageTitle"></h1>
-      <div class="belt dash-belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-        <div class="fill" id="bar"></div>
+      <div class="dash-headline">
+        <h1 class="stage-title" id="stageTitle"></h1>
+        <button class="failure-count" id="failureCount" type="button" aria-controls="rows" hidden></button>
       </div>
+      <div class="dash-progress" hidden>
+        <div class="belt dash-belt" id="belt" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+          <div class="fill" id="bar"></div>
+        </div>
+        <span id="percent" aria-hidden="true"></span>
+      </div>
+      <span id="pausedNote" hidden></span>
       <span class="saved" id="savedPath" hidden></span>
     </div>
 
@@ -59,6 +66,14 @@
   </div>
 
 </main>
+
+<dialog id="reasonDetail" aria-labelledby="detailFile" aria-describedby="detailReason">
+  <strong id="detailFile" dir="auto"></strong>
+  <p id="detailReason" dir="auto"></p>
+  <form method="dialog">
+    <button type="submit" id="closeDetail" class="dash-btn btn-primary"></button>
+  </form>
+</dialog>
 
 <script>
   window.sent = [];
@@ -146,7 +161,9 @@
     progressAria: "Download progress",
     pause: "Pause",
     resume: "Resume",
-    paused: "Paused",
+    paused: "Paused — downloads already running will finish",
+    viewDetails: "View failure details",
+    close: "Close",
     all: "All",
     copyTip: "Copy link",
     resumeAsk: "Unfinished batch: $1 links left",

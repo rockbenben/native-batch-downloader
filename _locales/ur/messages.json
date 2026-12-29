@@ -24,6 +24,7 @@
   "resume": { "message": "دوبارہ شروع کریں" },
   "paused": { "message": "روکا گیا — جاری ڈاؤن لوڈز مکمل ہوں گے" },
   "all": { "message": "سب" },
+  "close": { "message": "بند کریں" },
   "viewDetails": { "message": "ناکامی کی تفصیلات دیکھیں" },
   "openDash": { "message": "بیچ ڈیش بورڈ کھولیں" },
   "copyTip": { "message": "لنک کاپی کریں" },

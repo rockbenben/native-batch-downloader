@@ -24,6 +24,7 @@
   "resume": { "message": "ทำต่อ" },
   "paused": { "message": "หยุดชั่วคราว — ดาวน์โหลดที่กำลังทำอยู่จะเสร็จสิ้น" },
   "all": { "message": "ทั้งหมด" },
+  "close": { "message": "ปิด" },
   "viewDetails": { "message": "ดูรายละเอียดความล้มเหลว" },
   "openDash": { "message": "เปิดแผงกลุ่มดาวน์โหลด" },
   "copyTip": { "message": "คัดลอกลิงก์" },

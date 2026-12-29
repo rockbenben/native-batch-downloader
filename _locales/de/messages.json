@@ -24,6 +24,7 @@
   "resume": { "message": "Fortsetzen" },
   "paused": { "message": "Pausiert – laufende Downloads werden noch abgeschlossen" },
   "all": { "message": "Alle" },
+  "close": { "message": "Schließen" },
   "viewDetails": { "message": "Fehlerdetails anzeigen" },
   "openDash": { "message": "Batch-Übersicht öffnen" },
   "copyTip": { "message": "Link kopieren" },

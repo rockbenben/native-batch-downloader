@@ -15,6 +15,14 @@
   $("#belt").setAttribute("aria-label", M("progressAria"));
 
   const stageTitle = $("#stageTitle");
+  const failureCount = $("#failureCount");
+  const progressEl = $(".dash-progress");
+  const percentEl = $("#percent");
+  const pausedNote = $("#pausedNote");
+  const reasonDetail = $("#reasonDetail");
+  $("#closeDetail").textContent = M("close");
+  pausedNote.textContent = M("paused");
+  failureCount.title = M("viewDetails");
   const beltEl = $("#belt");
   const barEl = $("#bar");
   const stopBtn = $("#stopBtn");
@@ -34,8 +42,16 @@
   const FILTER_CODE = { all: -1, wait: 0, active: 1, ok: 2, fail: 3 };
   const FILTER_KEY = { all: "all", active: "downloading", wait: "waiting", ok: "success", fail: "failed" };
   const COUNT_ID = { all: "total", active: "activeCount", wait: "wait", ok: "ok", fail: "fail" };
-  const STATUS_CLS = ["wait", "active", "ok", "fail"];
-  const GLYPH = ["○", "▸", "✓", "✗"];
+  const STATUS = [
+    ["wait", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    ["active", '<path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>'],
+    ["ok", '<path d="m5 12 4 4L19 6"/>'],
+    ["fail", '<path d="m6 6 12 12M6 18 18 6"/>'],
+  ].map(([key, path]) => ({
+    cls: `g ${key}`,
+    label: M(FILTER_KEY[key]),
+    svg: `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`,
+  }));
   const ROW_H = 37;
   const OVERSCAN = 4;
 
@@ -69,9 +85,13 @@
     const row = document.createElement("div");
     row.className = "row";
     const g = document.createElement("span");
+    g.setAttribute("role", "img");
     const lb = document.createElement("span");
     lb.className = "lb";
-    const rs = document.createElement("span");
+    const rs = document.createElement("button");
+    rs.type = "button";
+    rs.setAttribute("aria-haspopup", "dialog");
+    rs.setAttribute("aria-controls", "reasonDetail");
     rs.className = "rs";
     const cp = document.createElement("button");
     cp.type = "button";
@@ -85,10 +105,16 @@
 
   // Single delegated click listener for all virtualized rows.
   rowsEl.addEventListener("click", (e) => {
-    const cp = e.target.closest(".cp");
-    if (!cp || !model) return;
-    const idx = Number(cp.dataset.idx);
+    const button = e.target.closest("button");
+    if (!button || !model) return;
+    const idx = Number(button.closest(".row").dataset.idx);
     if (!Number.isInteger(idx) || idx < 0 || idx >= model.urls.length) return;
+    if (button.classList.contains("rs")) {
+      $("#detailFile").textContent = itemLabel(idx);
+      $("#detailReason").textContent = model.reasons.get(idx);
+      reasonDetail.showModal();
+      return;
+    }
     const url = model.urls[idx];
     if (!url) return;
     navigator.clipboard.writeText(url).then(() => {
@@ -101,6 +127,14 @@
         if (model) paintWindow();
       }, 900);
     }).catch(() => {});
+  });
+
+  reasonDetail.addEventListener("click", (e) => {
+    if (e.target !== reasonDetail) return;
+    const { left, top, right, bottom } = reasonDetail.getBoundingClientRect();
+    if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) {
+      reasonDetail.close();
+    }
   });
 
   rowsEl.addEventListener("scroll", () => {
@@ -116,6 +150,14 @@
     }).observe(rowsEl);
   }
 
+  function selectFilter(f) {
+    filter = f;
+    rowsEl.scrollTop = 0;
+    rebuildFilter();
+    renderMetaAndRows();
+  }
+
+  failureCount.addEventListener("click", () => selectFilter("fail"));
   for (const f of FILTERS) {
     const b = document.createElement("button");
     b.type = "button";
@@ -129,12 +171,7 @@
     num.id = COUNT_ID[f];
     num.textContent = "0";
     b.append(name, num);
-    b.addEventListener("click", () => {
-      filter = f;
-      rowsEl.scrollTop = 0;
-      rebuildFilter();
-      renderMetaAndRows();
-    });
+    b.addEventListener("click", () => selectFilter(f));
     chipsEl.appendChild(b);
   }
 
@@ -200,8 +237,13 @@
         node.row.classList.toggle("copied", isCopied);
         node.cp.innerHTML = isCopied ? CHECK_SVG : COPY_SVG;
       }
-      node.g.className = `g ${STATUS_CLS[st]}`;
-      node.g.textContent = GLYPH[st];
+      const status = STATUS[st];
+      if (node.g.className !== status.cls) {
+        node.g.className = status.cls;
+        node.g.innerHTML = status.svg;
+        node.g.title = status.label;
+        node.g.setAttribute("aria-label", status.label);
+      }
       node.lb.textContent = label;
       node.lb.title = url;
       if (reason) {
@@ -212,7 +254,7 @@
       } else {
         node.rs.hidden = true;
       }
-      node.cp.dataset.idx = String(idx);
+      node.row.dataset.idx = String(idx);
     }
   }
 
@@ -221,11 +263,17 @@
     const S = model.state;
     const progress = renderProgress(barEl, beltEl, S);
     const { failed, finished } = progress;
+    progressEl.hidden = !S.running;
     beltEl.hidden = !S.running;
+    percentEl.textContent = `${progress.pct}%`;
+    pausedNote.hidden = !S.paused;
 
     const head = stageHeadline(S, progress, "title");
     stageTitle.className = head.cls;
-    stageTitle.textContent = [head.text, head.failure].filter(Boolean).join(" · ");
+    stageTitle.textContent = head.text || M("savedCount", 0);
+    failureCount.hidden = !head.failure;
+    failureCount.textContent = head.failure || "";
+    failureCount.setAttribute("aria-pressed", filter === "fail" ? "true" : "false");
 
     if (!S.running && stopCtrl.isArmed()) stopCtrl.reset();
     stopBtn.disabled = !S.running;
@@ -259,6 +307,7 @@
     }
     for (const b of chipsEl.children) {
       const f = b.dataset.f;
+      b.classList.toggle("is-zero", countByFilter[f] === 0);
       b.hidden = finished && (f === "active" || f === "wait") && countByFilter[f] === 0;
       b.setAttribute("aria-pressed", f === filter ? "true" : "false");
       b.querySelector(".filter-num").textContent = String(countByFilter[f]);
@@ -296,6 +345,7 @@
     }
     const nextBatchId = snap.batchId || 0;
     if (!model || model.batchId !== nextBatchId) {
+      if (reasonDetail.open) reasonDetail.close();
       clearTimeout(copiedTimer);
       copiedTimer = null;
       copiedIdx = -1;

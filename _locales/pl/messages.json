@@ -24,6 +24,7 @@
   "resume": { "message": "Wznów" },
   "paused": { "message": "Wstrzymano — trwające pobierania dokończą się" },
   "all": { "message": "Wszystkie" },
+  "close": { "message": "Zamknij" },
   "viewDetails": { "message": "Pokaż szczegóły błędów" },
   "openDash": { "message": "Otwórz panel partii" },
   "copyTip": { "message": "Kopiuj link" },

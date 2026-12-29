@@ -24,6 +24,7 @@
   "resume": { "message": "Hervatten" },
   "paused": { "message": "Gepauzeerd — lopende downloads maken zich af" },
   "all": { "message": "Alles" },
+  "close": { "message": "Sluiten" },
   "viewDetails": { "message": "Foutdetails bekijken" },
   "openDash": { "message": "Batchoverzicht openen" },
   "copyTip": { "message": "Link kopiëren" },

@@ -24,6 +24,7 @@
   "resume": { "message": "চালিয়ে যান" },
   "paused": { "message": "বিরতি — চলমান ডাউনলোডগুলো শেষ হবে" },
   "all": { "message": "সব" },
+  "close": { "message": "বন্ধ করুন" },
   "viewDetails": { "message": "ব্যর্থতার বিস্তারিত দেখুন" },
   "openDash": { "message": "ব্যাচ ড্যাশবোর্ড খুলুন" },
   "copyTip": { "message": "লিংক কপি করুন" },

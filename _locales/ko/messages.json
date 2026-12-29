@@ -24,6 +24,7 @@
   "resume": { "message": "재개" },
   "paused": { "message": "일시중지됨 — 진행 중인 다운로드는 계속 완료됩니다" },
   "all": { "message": "전체" },
+  "close": { "message": "닫기" },
   "viewDetails": { "message": "실패 상세 보기" },
   "openDash": { "message": "배치 대시보드 열기" },
   "copyTip": { "message": "링크 복사" },

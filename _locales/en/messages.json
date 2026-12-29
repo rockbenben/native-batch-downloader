@@ -24,6 +24,7 @@
   "resume": { "message": "Resume" },
   "paused": { "message": "Paused — downloads already running will finish" },
   "all": { "message": "All" },
+  "close": { "message": "Close" },
   "viewDetails": { "message": "View failure details" },
   "openDash": { "message": "Open batch dashboard" },
   "copyTip": { "message": "Copy link" },

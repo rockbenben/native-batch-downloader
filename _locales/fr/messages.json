@@ -24,6 +24,7 @@
   "resume": { "message": "Reprendre" },
   "paused": { "message": "En pause — les téléchargements en cours se terminent" },
   "all": { "message": "Tout" },
+  "close": { "message": "Fermer" },
   "viewDetails": { "message": "Voir les détails de l'échec" },
   "openDash": { "message": "Ouvrir le tableau des lots" },
   "copyTip": { "message": "Copier le lien" },

@@ -9,6 +9,12 @@
     chipFail: document.getElementById("fail").textContent,
   };
 
+  out.percent = document.getElementById("percent").innerText;
+  window.pushDelta({ seq: 2, state: { ...window.fakeFull, paused: true } });
+  out.pauseExplained = document.querySelector(".dash-lead").innerText.includes("downloads already running will finish");
+  window.pushDelta({ seq: 3, state: window.fakeFull });
+  out.pauseCleared = document.getElementById("pausedNote").hidden;
+
   let finishWrite;
   let clipboardText;
   Object.defineProperty(navigator, "clipboard", {
@@ -53,7 +59,7 @@
 
   // Once finished with 0 active / 0 wait, those transient filter chips hide automatically.
   window.pushState({
-    ...window.fakeFull, running: false, failed: 2,
+    ...window.fakeFull, running: false, stats: { total: 3, ok: 1, fail: 2 }, failed: 2,
     entries: {
       "https://example.com/c.pdf": { label: "c.pdf", status: "ok" },
       "https://example.com/d.bin": { label: "d.bin", status: "fail", reason: "HTTP 403 Forbidden" },
@@ -66,6 +72,17 @@
     document.querySelector('[data-f="active"]').hidden &&
     document.querySelector('[data-f="wait"]').hidden;
   out.openDefaultFolder = document.getElementById("dashFolderBtn").textContent;
+
+  document.querySelector('[data-f="all"]').click();
+  const failures = document.getElementById("failureCount");
+  out.failureLabel = failures.innerText;
+  failures.click();
+  out.failedFiles = [...document.querySelectorAll(".row .lb")].map(el => el.innerText).join(",");
+  document.querySelector(".row .rs").click();
+  const dialog = document.querySelector("dialog");
+  out.errorDetails = dialog.open && dialog.innerText.includes("d.bin") && dialog.innerText.includes("HTTP 403 Forbidden");
+  dialog.querySelector("button").click();
+  out.errorClosed = !dialog.open;
 
   return JSON.stringify(out);
 })()

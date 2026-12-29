@@ -24,6 +24,7 @@
   "resume": { "message": "Riprendi" },
   "paused": { "message": "In pausa: i download in corso finiscono" },
   "all": { "message": "Tutti" },
+  "close": { "message": "Chiudi" },
   "viewDetails": { "message": "Vedi dettagli errore" },
   "openDash": { "message": "Apri il pannello del batch" },
   "copyTip": { "message": "Copia link" },

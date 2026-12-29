@@ -24,6 +24,7 @@
   "resume": { "message": "जारी रखें" },
   "paused": { "message": "रोका गया — चालू डाउनलोड पूरे होंगे" },
   "all": { "message": "सभी" },
+  "close": { "message": "बंद करें" },
   "viewDetails": { "message": "विफलता का विवरण देखें" },
   "openDash": { "message": "बैच डैशबोर्ड खोलें" },
   "copyTip": { "message": "लिंक कॉपी करें" },
