@@ -169,6 +169,7 @@ body.dash {
 }
 
 .chip[data-f="active"] .filter-num { color: var(--accent-text); }
+.chip[data-f="web"] .filter-num,
 .chip[data-f="wait"] .filter-num { color: var(--warn); }
 .chip[data-f="ok"] .filter-num { color: var(--ok); }
 .chip[data-f="fail"] .filter-num { color: var(--err); }
@@ -289,8 +290,7 @@ body.dash {
   place-items: center;
 }
 
-.row .g svg,
-.row .cp svg {
+.row svg {
   width: 16px;
   height: 16px;
   stroke: currentColor;
@@ -303,6 +303,7 @@ body.dash {
 .row .g.ok     { background: var(--ok-soft); color: var(--ok); }
 .row .g.fail   { background: var(--err-soft); color: var(--err); }
 .row .g.active { background: var(--accent-soft); color: var(--accent-text); }
+.row .g.web,
 .row .g.wait   { background: var(--warn-soft); color: var(--warn); }
 
 .row .lb {
@@ -337,6 +338,13 @@ body.dash {
   color: var(--warn);
 }
 
+.row .g.cancelled,
+.row .rs.cancelled {
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+}
+
+.row .file-action,
 .row .cp {
   flex: none;
   width: 30px;
@@ -348,6 +356,15 @@ body.dash {
   transition: background 0.12s ease, color 0.12s ease;
 }
 
+.row .file-action {
+  margin-inline-end: -6px;
+}
+
+.row .file-action[data-cmd="retryOne"] {
+  color: var(--accent-text);
+}
+
+.row .file-action:hover,
 .row .cp:hover {
   color: var(--ink);
   background: var(--surface-subtle);
@@ -416,6 +433,7 @@ body.dash {
 @media (prefers-reduced-motion: reduce) {
   .chip,
   .row,
+  .row .file-action,
   .row .cp {
     transition: none;
   }

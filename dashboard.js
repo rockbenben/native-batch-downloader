@@ -1,6 +1,6 @@
 (() => {
   const {
-    $, M, COPY_SVG, CHECK_SVG,
+    $, M, COPY_SVG, CHECK_SVG, ICONS, setAction,
     initLocale, send, filenameFromUrl, decodeStatus,
     bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
   } = window.NBD;
@@ -8,21 +8,25 @@
   initLocale();
   $("#resumeBtn").textContent = M("resume");
   $("#resumeX").textContent = M("resumeDismiss");
-  $("#stopBtn").textContent = M("stop");
-  $("#dashFolderBtn").textContent = M("openFolder");
+  setAction($("#stopBtn"), "stop", M("stop"));
+  setAction($("#dashFolderBtn"), "folder", M("openFolder"));
   $("#dashSearch").placeholder = M("searchPlaceholder");
   $("#dashSearch").setAttribute("aria-label", M("searchPlaceholder"));
   $("#belt").setAttribute("aria-label", M("progressAria"));
 
   const stageTitle = $("#stageTitle");
-  const failureCount = $("#failureCount");
+  const resultBadges = [
+    ["fail", "failure", $("#failureCount")],
+    ["cancelled", "cancelled", $("#cancelledCount")],
+    ["web", "web", $("#webCount")],
+  ];
   const progressEl = $(".dash-progress");
   const percentEl = $("#percent");
   const pausedNote = $("#pausedNote");
   const reasonDetail = $("#reasonDetail");
   $("#closeDetail").textContent = M("close");
   pausedNote.textContent = M("paused");
-  failureCount.title = M("viewDetails");
+  $("#failureCount").title = M("viewDetails");
   const beltEl = $("#belt");
   const barEl = $("#bar");
   const stopBtn = $("#stopBtn");
@@ -38,24 +42,27 @@
   const resumeBar = $("#resumeBar");
   const resumeText = $("#resumeText");
 
-  const FILTERS = ["all", "active", "wait", "ok", "fail"];
-  const FILTER_CODE = { all: -1, wait: 0, active: 1, ok: 2, fail: 3 };
-  const FILTER_KEY = { all: "all", active: "downloading", wait: "waiting", ok: "success", fail: "failed" };
-  const COUNT_ID = { all: "total", active: "activeCount", wait: "wait", ok: "ok", fail: "fail" };
+  const FILTERS = ["all", "active", "wait", "ok", "fail", "cancelled", "web"];
+  const FILTER_KEY = { all: "all", active: "downloading", wait: "waiting", ok: "success", fail: "failed", cancelled: "cancelled", web: "webWarning" };
+  const COUNT_ID = { all: "total", active: "activeCount", wait: "wait", ok: "ok", fail: "fail", cancelled: "cancelled", web: "web" };
   const STATUS = [
     ["wait", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
     ["active", '<path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>'],
-    ["ok", '<path d="m5 12 4 4L19 6"/>'],
-    ["fail", '<path d="m6 6 12 12M6 18 18 6"/>'],
-  ].map(([key, path]) => ({
+    ["ok", '<path d="m5 12 4 4L19 6"/>', "showFile"],
+    ["fail", '<path d="m6 6 12 12M6 18 18 6"/>', "retryOne"],
+    ["cancelled", '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>', "retryOne"],
+    ["web", '<path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.1"/>'],
+  ].map(([key, path, action]) => ({
+    key, action,
     cls: `g ${key}`,
     label: M(FILTER_KEY[key]),
     svg: `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`,
   }));
+  const FILTER_CODE = Object.fromEntries(STATUS.map(({ key }, i) => [key, i]));
   const ROW_H = 37;
   const OVERSCAN = 4;
 
-  let filter = location.hash === "#failed" ? "fail" : "all";
+  let filter = ({ "#failed": "fail", "#web": "web", "#cancelled": "cancelled" })[location.hash] || "all";
   let searchQuery = "";
   let copyVisibleTimer = null;
   let copiedIdx = -1;
@@ -99,8 +106,17 @@
     cp.innerHTML = COPY_SVG;
     cp.title = M("copyTip");
     cp.setAttribute("aria-label", M("copyTip"));
-    row.append(g, lb, rs, cp);
-    return { row, g, lb, rs, cp, copied: false };
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "file-action";
+    row.append(g, lb, rs, action, cp);
+    return { row, g, lb, rs, action, cp, copied: false };
+  }
+
+  function showDetails(file, message) {
+    $("#detailFile").textContent = file;
+    $("#detailReason").textContent = message;
+    reasonDetail.showModal();
   }
 
   // Single delegated click listener for all virtualized rows.
@@ -110,9 +126,22 @@
     const idx = Number(button.closest(".row").dataset.idx);
     if (!Number.isInteger(idx) || idx < 0 || idx >= model.urls.length) return;
     if (button.classList.contains("rs")) {
-      $("#detailFile").textContent = itemLabel(idx);
-      $("#detailReason").textContent = model.reasons.get(idx);
-      reasonDetail.showModal();
+      showDetails(itemLabel(idx), model.reasons.get(idx));
+      return;
+    }
+    if (button.classList.contains("file-action")) {
+      const cmd = STATUS[model.status[idx]].action;
+      if (!cmd || (cmd === "retryOne" && model.state.running)) return;
+      const batchId = model.batchId;
+      send(cmd, { batchId, idx }).then((response) => {
+        if (model.batchId !== batchId) return;
+        if (!response?.ok) {
+          showDetails(itemLabel(idx), M(cmd === "showFile" ? "fileMissing" : "retryUnavailable"));
+        } else if (cmd === "retryOne") {
+          resetView();
+          fetchSnapshot();
+        }
+      });
       return;
     }
     const url = model.urls[idx];
@@ -157,7 +186,18 @@
     renderMetaAndRows();
   }
 
-  failureCount.addEventListener("click", () => selectFilter("fail"));
+  function resetView() {
+    if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+    filter = "all";
+    searchEl.value = searchQuery = "";
+    rowsEl.scrollTop = 0;
+    clearTimeout(copyVisibleTimer);
+    copyVisibleTimer = null;
+  }
+
+  for (const [key, , button] of resultBadges) {
+    button.addEventListener("click", () => selectFilter(key));
+  }
   for (const f of FILTERS) {
     const b = document.createElement("button");
     b.type = "button";
@@ -190,7 +230,7 @@
     }
     const n = model.urls.length;
     if (visibleIdx.length < n) visibleIdx = new Int32Array(n);
-    const wantCode = FILTER_CODE[filter];
+    const wantCode = FILTER_CODE[filter] ?? -1;
     const q = searchQuery.trim().toLowerCase();
     let len = 0;
     for (let i = 0; i < n; i++) {
@@ -244,11 +284,21 @@
         node.g.title = status.label;
         node.g.setAttribute("aria-label", status.label);
       }
+      const cmd = status.action;
+      node.action.hidden = !cmd || (cmd === "retryOne" && model.state.running) ||
+        (cmd === "showFile" && model.missingIds.has(idx));
+      if (!node.action.hidden && node.action.dataset.cmd !== cmd) {
+        node.action.dataset.cmd = cmd;
+        node.action.innerHTML = cmd === "showFile" ? ICONS.folder : ICONS.retry;
+        node.action.title = M(cmd);
+        node.action.setAttribute("aria-label", node.action.title);
+      }
       node.lb.textContent = label;
       node.lb.title = url;
       if (reason) {
         node.rs.hidden = false;
-        node.rs.className = model.web.has(idx) ? "rs note" : "rs";
+        node.rs.classList.toggle("cancelled", status.key === "cancelled");
+        node.rs.classList.toggle("note", status.key === "web" || model.web.has(idx));
         node.rs.textContent = reason;
         node.rs.title = reason;
       } else {
@@ -271,9 +321,11 @@
     const head = stageHeadline(S, progress, "title");
     stageTitle.className = head.cls;
     stageTitle.textContent = head.text || M("savedCount", 0);
-    failureCount.hidden = !head.failure;
-    failureCount.textContent = head.failure || "";
-    failureCount.setAttribute("aria-pressed", filter === "fail" ? "true" : "false");
+    for (const [key, field, button] of resultBadges) {
+      button.hidden = !head[field];
+      button.textContent = head[field] || "";
+      button.setAttribute("aria-pressed", String(filter === key));
+    }
 
     if (!S.running && stopCtrl.isArmed()) stopCtrl.reset();
     stopBtn.disabled = !S.running;
@@ -281,11 +333,12 @@
     pauseBtn.disabled = !S.running;
     pauseBtn.hidden = !S.running;
     pauseBtn.className = S.paused ? "dash-btn btn-primary" : "dash-btn btn-secondary";
-    pauseBtn.textContent = S.paused ? M("resume") : M("pause");
+    const action = S.paused ? "resume" : "pause";
+    setAction(pauseBtn, action, M(action));
     pauseBtn.title = S.paused ? M("paused") : "";
     retryBtn.hidden = S.running || !failed;
-    retryBtn.textContent = `${M("retryFailed")} · ${failed}`;
-    folderBtn.className = finished && !failed && S.stats.ok > 0
+    setAction(retryBtn, "retry", `${M("retryFailed")} · ${failed}`);
+    folderBtn.className = finished && S.stats.ok === S.stats.total
       ? "dash-btn btn-primary"
       : "dash-btn btn-secondary";
 
@@ -294,23 +347,18 @@
     savedEl.hidden = !showSaved;
     if (showSaved) savedEl.textContent = M("savedFolder", `\u200E${S.folder}\u200E`);
 
-    const countByFilter = {
-      all: model.urls.length,
-      wait: model.counts[0],
-      active: model.counts[1],
-      ok: model.counts[2],
-      fail: model.counts[3],
-    };
-    if (finished && (filter === "active" || filter === "wait") && countByFilter[filter] === 0) {
+    const hideEmpty = (f) => f === "web" || f === "cancelled" || (finished && (f === "active" || f === "wait"));
+    if (hideEmpty(filter) && model.counts[FILTER_CODE[filter]] === 0) {
       filter = "all";
       rebuildFilter();
     }
     for (const b of chipsEl.children) {
       const f = b.dataset.f;
-      b.classList.toggle("is-zero", countByFilter[f] === 0);
-      b.hidden = finished && (f === "active" || f === "wait") && countByFilter[f] === 0;
-      b.setAttribute("aria-pressed", f === filter ? "true" : "false");
-      b.querySelector(".filter-num").textContent = String(countByFilter[f]);
+      const count = f === "all" ? model.urls.length : model.counts[FILTER_CODE[f]];
+      b.classList.toggle("is-zero", count === 0);
+      b.hidden = count === 0 && hideEmpty(f);
+      b.querySelector(".filter-num").textContent = String(count);
+      b.setAttribute("aria-pressed", String(b.dataset.f === filter));
     }
 
     copyVisibleBtn.hidden = visibleLen === 0;
@@ -339,11 +387,12 @@
     for (const [k, v] of Object.entries(snap.labels || {})) labels.set(Number(k), v);
     const reasons = new Map();
     for (const [k, v] of Object.entries(snap.reasons || {})) reasons.set(Number(k), v);
-    const counts = Array.isArray(snap.counts) ? snap.counts.slice() : [0, 0, 0, 0];
+    const counts = STATUS.map((_, i) => snap.counts?.[i] ?? 0);
     if (!Array.isArray(snap.counts)) {
       for (let i = 0; i < status.length; i++) counts[status[i]]++;
     }
     const nextBatchId = snap.batchId || 0;
+    if (model && (model.batchId !== nextBatchId || (!model.state.running && snap.state.running))) resetView();
     if (!model || model.batchId !== nextBatchId) {
       if (reasonDetail.open) reasonDetail.close();
       clearTimeout(copiedTimer);
@@ -359,6 +408,7 @@
       labels,
       reasons,
       web: new Set((snap.web || []).map(Number)),
+      missingIds: new Set(snap.missingIds),
       counts,
     };
     rebuildFilter();
@@ -366,10 +416,12 @@
   }
 
   function applyDelta(msg) {
+    const restarted = !model.state.running && msg.state.running;
+    if (restarted) resetView();
     model.seq = msg.seq;
     model.state = msg.state;
     const changes = msg.changes || [];
-    let filterDirty = filter !== "all" || searchQuery.trim().length > 0;
+    const filterDirty = changes.length && (filter !== "all" || searchQuery.trim());
     for (const [idx, nextStatus, label, reason, isWeb] of changes) {
       if (idx < 0 || idx >= model.urls.length) continue;
       const prevStatus = model.status[idx];
@@ -379,10 +431,13 @@
         model.status[idx] = nextStatus;
       }
       if (label) model.labels.set(idx, label);
+      else model.labels.delete(idx);
       if (reason) model.reasons.set(idx, reason);
+      else model.reasons.delete(idx);
       if (isWeb) model.web.add(idx);
+      else model.web.delete(idx);
     }
-    if (filterDirty && changes.length > 0) rebuildFilter();
+    if (restarted || filterDirty) rebuildFilter();
     renderMetaAndRows();
   }
 

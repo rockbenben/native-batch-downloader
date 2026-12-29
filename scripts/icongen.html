@@ -9,9 +9,8 @@
   p{max-width:560px;line-height:1.5}
 </style></head>
 <body>
-<p>Source of truth for icons/*.png. Tweak the TUNE table, reload, then right-click
-each canvas in the top row → "Save image as…" over the matching icons/icon&lt;size&gt;.png.
-Flat borderless tile; small sizes grow the glyph so the arrow stays legible at 16px.</p>
+<p>Export the top row at native resolution to icons/icon&lt;size&gt;.png.
+The 16px mark uses a single back sheet and a heavier arrow.</p>
 <div class="row">
   <canvas id="c128" width="128" height="128"></canvas>
   <canvas id="c48" width="48" height="48"></canvas>
@@ -33,33 +32,42 @@ function rr(x, X, Y, W, H, R) {
   x.arcTo(X, Y, X + W, Y, R);
   x.closePath();
 }
-// Per-size tuning: r = corner radius, area = glyph scale within the tile,
-// lw = white stroke width. No outer border — the flat cobalt tile reads
-// cleaner in the toolbar at every size.
-const TUNE = {
-  128: { r: 30,  area: 0.88, lw: 10.5 },
-  48:  { r: 11,  area: 0.95, lw: 4.6 },
-  32:  { r: 7.5, area: 1.0,  lw: 3.4 },
-  16:  { r: 4,   area: 1.0,  lw: 2.4 },
-};
 function draw(c, s) {
-  const t = TUNE[s];
   const x = c.getContext("2d");
-  rr(x, 0, 0, s, s, t.r);
-  x.fillStyle = "#2547e0";
+  x.scale(s / 128, s / 128);
+  rr(x, 0, 0, 128, 128, 30);
+  const tile = x.createLinearGradient(30, 0, 95, 128);
+  tile.addColorStop(0, "#3778F8");
+  tile.addColorStop(1, "#1C42D2");
+  x.fillStyle = tile;
   x.fill();
-  const g = (s * t.area) / 24;
-  const o = (s * (1 - t.area)) / 2;
-  const P = (px, py) => [o + px * g, o + py * g];
-  x.strokeStyle = "#ffffff";
-  x.lineWidth = t.lw;
-  x.lineCap = "round";
+
+  function sheet(angle, color) {
+    x.save();
+    x.translate(angle < 0 ? 52 : 76, 66);
+    x.rotate(angle * Math.PI / 180);
+    rr(x, -33, -35, 66, 73, 9);
+    x.fillStyle = color;
+    x.fill();
+    x.restore();
+  }
+  if (s > 16) sheet(-14, "#BAD6FF");
+  sheet(14, "#94BFFF");
+  const paper = new Path2D("M30 94V29Q30 18 41 18H77L98 39V94Q98 105 87 105H41Q30 105 30 94Z");
   x.lineJoin = "round";
-  x.beginPath();
-  x.moveTo(...P(12, 4.2));  x.lineTo(...P(12, 13.4));                            // stem
-  x.moveTo(...P(6.9, 8.8)); x.lineTo(...P(12, 14));   x.lineTo(...P(17.1, 8.8)); // chevron
-  x.moveTo(...P(5.6, 19.6)); x.lineTo(...P(18.4, 19.6));                         // tray
-  x.stroke();
+  x.fillStyle = "#2051D2";
+  x.fill(paper);
+  x.strokeStyle = "#FFFFFF";
+  x.lineWidth = s === 16 ? 8 : 5;
+  x.stroke(paper);
+  if (s > 16) {
+    x.fillStyle = "#BCD7FF";
+    x.fill(new Path2D("M77 18V32Q77 39 84 39H98Z"));
+  }
+  x.strokeStyle = "#FFFFFF";
+  x.lineCap = "round";
+  x.lineWidth = s === 16 ? 13 : s === 32 ? 10 : 9;
+  x.stroke(new Path2D(s === 16 ? "M64 40V84M45 66L64 85L83 66" : "M64 43V81M45 64L64 83L83 64"));
 }
 for (const s of [128, 48, 32, 16]) draw(document.getElementById("c" + s), s);
 draw(document.getElementById("z16"), 16);

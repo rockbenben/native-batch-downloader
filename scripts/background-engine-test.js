@@ -43,7 +43,7 @@
     afterReload.state.running === true &&
     afterReload.state.paused === true &&
     afterReload.state.stats.total === 4 &&
-    afterReload.state.stats.ok === 2;
+    afterReload.state.stats.ok === 1 && afterReload.state.stats.web === 1;
 
   await bg.send({ cmd: "resume" });
   await tick();
@@ -56,9 +56,9 @@
   await tick();
 
   const snap = (await bg.send({ cmd: "getSnapshot" })).snapshot;
-  const doneCountsOk = snap.state.running === false && snap.state.stats.ok === 3 && snap.state.stats.fail === 1;
+  const doneCountsOk = snap.state.running === false && snap.state.stats.ok === 2 && snap.state.stats.fail === 1 && snap.state.stats.web === 1;
   const uniquifiedLabelOk = snap.labels[0] === "report-real (1).pdf";
-  const webPageMarkedOk = snap.web.includes(1) && snap.reasons[1] === bg.M("webPage");
+  const webPageMarkedOk = snap.counts[5] === 1 && snap.web.includes(1) && snap.reasons[1] === bg.M("webPage");
   const failedPreviewOk =
     snap.state.failedItems.length === 1 &&
     snap.state.failedItems[0].url === urls[2] &&
@@ -82,8 +82,28 @@
   await bg.send({ cmd: "openFolder" });
   const openFolderFallsBackWhenMissing = shownIds.length === 1 && defaultFolderOpens === 1;
 
+  const file = (idx, batchId = snap.batchId) => bg.send({ cmd: "showFile", idx, batchId });
+  const missingRejected = !(await file(3)).ok && !(await file(1)).ok && !(await file(0, snap.batchId - 1)).ok;
+  const revealedExactFile = (await file(0)).ok && shownIds.length === 2 && shownIds[1] === firstTwoIds[0];
+
   chrome.downloads.show = origShow;
   chrome.downloads.showDefaultFolder = origShowDefault;
+
+  const retry = (idx, batchId = snap.batchId) => bg.send({ cmd: "retryOne", idx, batchId });
+  const rejectedWrongTarget = !(await retry(0)).ok && !(await retry(1)).ok &&
+    !(await retry(2, snap.batchId - 1)).ok && !(await retry(-1)).ok;
+  const singleRetry = (await retry(2)).ok && !(await retry(2)).ok;
+  await tick();
+  bg.dropMemoryForColdReload();
+  const mid = (await bg.send({ cmd: "getSnapshot" })).snapshot;
+  const singleId = [...bg.getState().active.keys()][0];
+  const singlePreserved = mid.batchId === snap.batchId && mid.counts.join() === "0,1,2,0,0,1" &&
+    !mid.reasons[2] && !mid.state.failedItems.length && mid.state.folder === snap.state.folder &&
+    bg.activeDownloads.get(singleId)?.url === urls[2];
+  await bg.fireChanged({ id: singleId, state: { current: "complete" } });
+  const recovered = (await bg.send({ cmd: "getState" })).state;
+  const singleCompleted = !recovered.running && recovered.stats.ok === 3 && recovered.stats.web === 1 &&
+    recovered.failed === 0 && !bg.local.dlResumeMeta;
 
   // 2. Bounded storage.session write volume on 200-item batch (O(N), never O(N^2))
   bg.stats.sessionWrites = 0;
@@ -253,7 +273,57 @@
   bg.dropMemoryForColdReload();
   const corruptRecovered = (await bg.send({ cmd: "getState" })).state.stats.total === 1;
 
+  const dup = "https://example.com/file.pdf";
+  await bg.send({
+    cmd: "start", concurrency: 2,
+    urls: [dup + "#one", "https://EXAMPLE.com/file.pdf#two", dup + "?v=2", dup + "?v=3"],
+  });
+  await tick();
+  const batch = (await bg.send({ cmd: "getSnapshot" })).snapshot;
+  const boundedCanonical = batch.urls.join() === [dup + "#one", dup + "?v=2", dup + "?v=3"].join() &&
+    batch.counts.join() === "1,2,0,0,0,0";
+  const id = [...bg.getState().active.keys()][0];
+  await bg.fireChanged({ id, state: { current: "interrupted" }, error: { current: "NETWORK_FAILED" } });
+  await bg.send({ cmd: "stop" });
+  const stopped = (await bg.send({ cmd: "getState" })).state;
+  const stopDistinct = stopped.stats.cancelled === 2 && stopped.failed === 1 && stopped.failedItems.length === 1;
+  await retry(1, batch.batchId);
+  await tick();
+  await bg.send({ cmd: "stop" });
+  const retryStopped = (await bg.send({ cmd: "getState" })).state;
+  const retryCanStop = retryStopped.stats.cancelled === 2 && !retryStopped.running && !bg.local.dlResumeMeta;
+  await bg.send({ cmd: "retry" });
+  const onlyFailed = (await bg.send({ cmd: "getSnapshot" })).snapshot;
+  const skippedCancelled = onlyFailed.urls.length === 1 && onlyFailed.urls[0] === dup + "#one";
+  const lastId = [...bg.getState().active.keys()][0];
+  await bg.fireChanged({ id: lastId, state: { current: "interrupted" }, error: { current: "USER_CANCELED" } });
+  const cancelled = (await bg.send({ cmd: "getState" })).state;
+  const userCancelled = cancelled.stats.cancelled === 1 && !cancelled.failed;
+  await retry(0, onlyFailed.batchId);
+  delete bg.session.dlBatch;
+  delete bg.session.dlMeta;
+  bg.dropMemoryForColdReload();
+  const pending = (await bg.send({ cmd: "getState" })).state;
+  const retryRestartOffered = pending.pendingResume === 1;
+  await bg.send({ cmd: "resumeBatch" });
+  const resumed = (await bg.send({ cmd: "getSnapshot" })).snapshot;
+  const retriedOnlyTarget = resumed.urls.length === 1 && resumed.urls[0] === dup + "#one";
+  await bg.send({ cmd: "stop" });
+
   return JSON.stringify({
+    missingRejected,
+    revealedExactFile,
+    rejectedWrongTarget,
+    singleRetry,
+    singlePreserved,
+    singleCompleted,
+    boundedCanonical,
+    stopDistinct,
+    retryCanStop,
+    skippedCancelled,
+    userCancelled,
+    retryRestartOffered,
+    retriedOnlyTarget,
     launchedTwo,
     subfolderSuggested,
     coldReloadPreserved,

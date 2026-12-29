@@ -2,7 +2,7 @@
 // (dlBatch) + compact columnar checkpoints (dlMeta) + incremental sync deltas.
 
 if (typeof importScripts === "function") importScripts("ui-shared.js");
-const { M, sanitizeFolderPath, filenameFromUrl, decodeStatus } = globalThis.NBD;
+const { M, sanitizeFolderPath, filenameFromUrl, canonicalUrl, decodeStatus } = globalThis.NBD;
 
 const STATE_V = 3;
 const DEFAULT_CONCURRENCY = 6;
@@ -10,16 +10,8 @@ const WAIT = 0;
 const ACTIVE = 1;
 const OK = 2;
 const FAIL = 3;
-
-function canonicalUrl(raw) {
-  try {
-    const u = new URL(raw);
-    u.hash = "";
-    return u.href;
-  } catch {
-    return raw;
-  }
-}
+const CANCELLED = 4;
+const WEB = 5;
 
 chrome.action.setBadgeBackgroundColor({ color: "#f5b80c" });
 chrome.action.setBadgeTextColor({ color: "#20242e" });
@@ -84,11 +76,12 @@ function blankState() {
     web: new Set(),
     cursor: 0,
     active: new Map(), // downloadId -> idx
-    counts: [0, 0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0],
     failedHead: [],
     concurrency: DEFAULT_CONCURRENCY,
     delay: 0,
     folder: null,
+    savedIds: [],
     lastSavedId: null,
     seq: 0,
   };
@@ -144,18 +137,26 @@ function loadState() {
       }
       const urls = batch.urls;
       const status = decodeStatus(meta.statusB64, urls.length);
-      const counts = [0, 0, 0, 0];
+      const counts = [0, 0, 0, 0, 0, 0];
       const failedHead = [];
+      const web = new Set((meta.web || []).map(Number));
+      const reasons = new Map();
+      for (const [k, v] of Object.entries(meta.reasons || {})) reasons.set(Number(k), v);
+      const stopped = M("stopped");
       for (let i = 0; i < status.length; i++) {
-        const s = status[i] <= FAIL ? status[i] : WAIT;
+        let s = status[i] <= WEB ? status[i] : WAIT;
+        if (s === OK && web.has(i)) s = WEB;
+        if (s === FAIL && (reasons.get(i) === stopped || reasons.get(i) === "USER_CANCELED")) {
+          s = CANCELLED;
+          reasons.delete(i);
+          web.delete(i);
+        }
         status[i] = s;
         counts[s]++;
         if (s === FAIL && failedHead.length < 3) failedHead.push(i);
       }
       const labels = new Map();
       for (const [k, v] of Object.entries(meta.labels || {})) labels.set(Number(k), v);
-      const reasons = new Map();
-      for (const [k, v] of Object.entries(meta.reasons || {})) reasons.set(Number(k), v);
       const active = new Map();
       for (const pair of meta.active || []) active.set(Number(pair[0]), Number(pair[1]));
       state = {
@@ -165,7 +166,7 @@ function loadState() {
         status,
         labels,
         reasons,
-        web: new Set((meta.web || []).map(Number)),
+        web,
         cursor: Math.max(0, Math.min(urls.length, meta.cursor || 0)),
         active,
         counts,
@@ -173,6 +174,7 @@ function loadState() {
         concurrency: batch.concurrency || DEFAULT_CONCURRENCY,
         delay: batch.delay || 0,
         folder: batch.folder || null,
+        savedIds: Array.isArray(meta.savedIds) ? meta.savedIds : [],
         lastSavedId: typeof meta.lastSavedId === "number" ? meta.lastSavedId : null,
         seq: meta.seq || 0,
       };
@@ -193,6 +195,7 @@ function serializeMeta() {
     reasons: Object.fromEntries(state.reasons),
     web: [...state.web],
     active: [...state.active.entries()],
+    savedIds: state.savedIds,
     lastSavedId: state.lastSavedId,
     seq: state.seq,
   };
@@ -218,6 +221,7 @@ function setStatus(idx, next) {
   state.counts[prev]--;
   state.counts[next]++;
   state.status[idx] = next;
+  if (next === CANCELLED || next === FAIL) state.web.delete(idx);
   if (next === FAIL && state.failedHead.length < 3 && !state.failedHead.includes(idx)) {
     state.failedHead.push(idx);
   }
@@ -229,7 +233,13 @@ function publicState() {
     running: isRunning(),
     paused: state.phase === "paused",
     concurrency: state.concurrency,
-    stats: { total: state.urls.length, ok: state.counts[OK], fail: state.counts[FAIL] },
+    stats: {
+      total: state.urls.length,
+      ok: state.counts[OK],
+      fail: state.counts[FAIL],
+      cancelled: state.counts[CANCELLED],
+      web: state.counts[WEB],
+    },
     failed: state.counts[FAIL],
     failedItems: state.failedHead.map((idx) => ({
       url: state.urls[idx],
@@ -243,7 +253,13 @@ function publicState() {
 }
 
 function snapshotPayload() {
+  // Older v3 batches recorded only the last download ID.
+  const missingIds = [];
+  for (let i = 0; i < state.status.length; i++) {
+    if (state.status[i] === OK && state.savedIds[i] == null) missingIds.push(i);
+  }
   return {
+    missingIds,
     batchId: state.batchId,
     seq: state.seq,
     state: publicState(),
@@ -352,7 +368,7 @@ function markFail(idx, reason) {
   setStatus(idx, FAIL);
 }
 
-function startDownload(idx) {
+function startDownload(idx, retrying = false) {
   const url = state.urls[idx];
   const filename = filenameFromUrl(url);
   const opts = { url, saveAs: false };
@@ -376,7 +392,7 @@ function startDownload(idx) {
     }
     state.active.set(downloadId, idx);
     setStatus(idx, ACTIVE);
-    persist(false);
+    persist(retrying);
     broadcast(false);
   });
 }
@@ -436,8 +452,15 @@ function onSettle() {
 }
 
 function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
-  if (isRunning()) return false;
-  const list = Array.isArray(urls) ? urls.slice() : [];
+  if (isRunning() || !Array.isArray(urls)) return false;
+  const seen = new Set();
+  const list = [];
+  for (const url of urls) {
+    const key = canonicalUrl(url);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    list.push(url);
+  }
   if (!list.length) return false;
   epoch++;
   clearNextLaunch();
@@ -466,11 +489,12 @@ function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
     web: new Set(),
     cursor: 0,
     active: new Map(),
-    counts: [list.length, 0, 0, 0],
+    counts: [list.length, 0, 0, 0, 0, 0],
     failedHead: [],
     concurrency: conc,
     delay: del,
     folder: targetFolder,
+    savedIds: [],
     lastSavedId: null,
     seq: 0,
   };
@@ -491,18 +515,53 @@ function start({ urls, concurrency, delay, subfolder = false, folder = null }) {
   return true;
 }
 
+function retryOne(idx) {
+  if (state.phase !== "done" || (state.status[idx] !== FAIL && state.status[idx] !== CANCELLED)) return false;
+  state.phase = "running";
+  state.reasons.delete(idx);
+  state.web.delete(idx);
+  state.labels.delete(idx);
+  setStatus(idx, WAIT);
+  state.failedHead = [];
+  for (let i = 0; i < state.status.length && state.failedHead.length < 3; i++) {
+    if (state.status[i] === FAIL) state.failedHead.push(i);
+  }
+  startDownload(idx, true);
+  writeStorage(chrome.storage.local, {
+    dlResumeUrls: { v: STATE_V, batchId: state.batchId, urls: state.urls },
+    dlResumeMeta: resumeMetaPayload(),
+  });
+  broadcast(true);
+  return true;
+}
+
+function revealDownload(id) {
+  if (!Number.isInteger(id) || !chrome.downloads?.show) return false;
+  const batchId = state.batchId;
+  return new Promise((resolve) => {
+    chrome.downloads.search({ id }, (items) => {
+      const file = items?.[0];
+      if (chrome.runtime.lastError || batchId !== state.batchId || !file || file.exists === false) {
+        resolve(false);
+        return;
+      }
+      chrome.downloads.show(id);
+      resolve(true);
+    });
+  });
+}
+
 function stop() {
   if (!isRunning()) return;
   epoch++;
   clearNextLaunch();
-  const abandoned = M("stopped");
-  for (let i = state.cursor; i < state.urls.length; i++) markFail(i, abandoned);
+  for (let i = state.cursor; i < state.urls.length; i++) setStatus(i, CANCELLED);
   state.cursor = state.urls.length;
   for (const [id, idx] of state.active) {
     chrome.downloads.cancel(id, () => void chrome.runtime.lastError);
-    markFail(idx, abandoned);
+    setStatus(idx, CANCELLED);
   }
-  for (const idx of launching.values()) markFail(idx, abandoned);
+  for (const idx of launching.values()) setStatus(idx, CANCELLED);
   launching.clear();
   state.active.clear();
   state.phase = "done";
@@ -541,16 +600,22 @@ chrome.downloads.onChanged.addListener(async (delta) => {
       const finalLabel = saved ? saved.split(/[\\/]/).pop() : null;
       if (finalLabel && finalLabel !== defaultLabel(idx)) state.labels.set(idx, finalLabel);
       if (item && (item.mime || "").toLowerCase().startsWith("text/html")) state.web.add(idx);
-      if (state.web.has(idx)) state.reasons.set(idx, M("webPage"));
-      state.lastSavedId = delta.id;
       state.active.delete(delta.id);
-      setStatus(idx, OK);
+      if (state.web.has(idx)) {
+        state.reasons.set(idx, M("webPage"));
+        setStatus(idx, WEB);
+      } else {
+        state.savedIds[idx] = delta.id;
+        state.lastSavedId = delta.id;
+        setStatus(idx, OK);
+      }
       onSettle();
     });
   } else if (delta.state.current === "interrupted") {
     state.active.delete(delta.id);
     const reason = (delta.error && delta.error.current) || M("interrupted");
-    markFail(idx, reason);
+    if (reason === "USER_CANCELED") setStatus(idx, CANCELLED);
+    else markFail(idx, reason);
     onSettle();
   }
 });
@@ -617,10 +682,11 @@ if (chrome.runtime.onInstalled && chrome.runtime.onStartup) {
 
 chrome.contextMenus.onClicked.addListener(async (info) => {
   const url = info.linkUrl;
-  if (!/^https?:\/\//i.test(url)) return;
+  const key = canonicalUrl(url);
+  if (!key) return;
   await loadState();
   const added = await updateDraft(async (lines) => {
-    if (lines.includes(url)) return false;
+    if (lines.some((line) => canonicalUrl(line) === key)) return false;
     lines.push(url);
     await writeStorage(chrome.storage.local, { draft: lines.join("\n") });
     return true;
@@ -663,6 +729,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       } else if (msg.cmd === "resume") {
         resume();
         sendResponse({ ok: true });
+      } else if (msg.cmd === "retryOne" || msg.cmd === "showFile") {
+        const { batchId, idx } = msg;
+        const valid = batchId === state.batchId && Number.isInteger(idx) && idx >= 0 && idx < state.urls.length;
+        if (!valid) sendResponse({ ok: false });
+        else if (msg.cmd === "retryOne") sendResponse({ ok: retryOne(idx) });
+        else sendResponse({ ok: state.status[idx] === OK && await revealDownload(state.savedIds[idx]) });
       } else if (msg.cmd === "retry") {
         const failed = [];
         for (let i = 0; i < state.urls.length; i++) {
@@ -681,16 +753,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       } else if (msg.cmd === "resumeBatch") {
         const m = await loadPendingResume();
         if (m && !isRunning()) {
-          const seen = new Set();
-          const urls = [];
-          for (const idx of m.inflight) {
-            const u = m.urls[idx];
-            if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
-          }
-          for (let i = m.cursor; i < m.urls.length; i++) {
-            const u = m.urls[i];
-            if (u && !seen.has(u)) { seen.add(u); urls.push(u); }
-          }
+          const urls = m.inflight.map((idx) => m.urls[idx]).concat(m.urls.slice(m.cursor));
           clearMirror();
           if (urls.length) {
             start({
@@ -715,25 +778,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       } else if (msg.cmd === "getSnapshot") {
         sendResponse({ snapshot: snapshotPayload() });
       } else if (msg.cmd === "openFolder") {
-        const openDefault = () => {
-          if (chrome.downloads && typeof chrome.downloads.showDefaultFolder === "function") {
-            chrome.downloads.showDefaultFolder();
-          }
-        };
-        if (state.lastSavedId != null && chrome.downloads && typeof chrome.downloads.show === "function") {
-          await new Promise((resolve) => {
-            chrome.downloads.search({ id: state.lastSavedId }, (items) => {
-              if (!chrome.runtime.lastError && items && items[0] && items[0].exists !== false) {
-                chrome.downloads.show(state.lastSavedId);
-              } else {
-                openDefault();
-              }
-              resolve();
-            });
-          });
-        } else {
-          openDefault();
-        }
+        if (!await revealDownload(state.lastSavedId)) chrome.downloads?.showDefaultFolder?.();
         sendResponse({ ok: true });
       } else {
         sendResponse({ ok: false });

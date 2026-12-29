@@ -100,6 +100,15 @@
     document.getElementById("openFolderBtn").classList.contains("btn-primary") &&
     document.getElementById("retryBtn").hidden;
 
+  window.pushState({
+    ...finishedClean, stats: { total: 2, ok: 0, fail: 0, web: 1, cancelled: 1 },
+  });
+  const separatedResults = title.innerText.includes("Cancelled: 1") && title.innerText.includes("Web pages: 1") &&
+    !title.innerText.includes("Saved") && document.getElementById("retryBtn").hidden &&
+    document.getElementById("openFolderBtn").hidden;
+  title.querySelector(".web-count").click();
+  const opensWebFilter = window.sent.some(msg => msg.cmd === "openTab" && msg.url === "dashboard.html#web");
+
   delete window.fakeLocal.draft;
   newBatchBtn.click();
   const backToPrepare = !preparePane.hidden && monitorPane.hidden;
@@ -182,6 +191,8 @@
     mixedCounts,
     allFailedTitle,
     successTitle,
+    separatedResults,
+    opensWebFilter,
     failMoreVisible,
     newBatchVisible,
     openFolderIsPrimaryOnCleanDone,

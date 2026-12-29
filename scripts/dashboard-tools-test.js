@@ -72,6 +72,8 @@
     document.querySelector('[data-f="active"]').hidden &&
     document.querySelector('[data-f="wait"]').hidden;
   out.openDefaultFolder = document.getElementById("dashFolderBtn").textContent;
+  out.newBatchResetsView = document.querySelector('[data-f="all"]').getAttribute("aria-pressed") === "true" &&
+    document.querySelectorAll(".row").length === 3;
 
   document.querySelector('[data-f="all"]').click();
   const failures = document.getElementById("failureCount");
@@ -83,6 +85,45 @@
   out.errorDetails = dialog.open && dialog.innerText.includes("d.bin") && dialog.innerText.includes("HTTP 403 Forbidden");
   dialog.querySelector("button").click();
   out.errorClosed = !dialog.open;
+
+  search.value = "403";
+  search.dispatchEvent(new Event("input"));
+  document.querySelector(".row .file-action").click();
+  out.retryTarget = window.sent.some(m => m.cmd === "retryOne" && m.batchId === 2 && m.idx === 1);
+  await Promise.resolve();
+  await Promise.resolve();
+  out.retryResetsView = search.value === "" && document.querySelectorAll(".row").length === 3;
+
+  window.rejectedCommands = ["showFile"];
+  document.querySelector(".row .file-action").click();
+  await Promise.resolve();
+  out.revealTarget = window.sent.some(m => m.cmd === "showFile" && m.batchId === 2 && m.idx === 0);
+  out.revealMissing = dialog.open && dialog.innerText.includes("c.pdf") && dialog.innerText.includes("File not found");
+  dialog.close();
+
+  const mixed = {
+    running: false, stats: { total: 3, ok: 1, fail: 0, cancelled: 1, web: 1 }, failed: 0,
+    entries: {
+      "https://example.com/a.pdf": { label: "a.pdf", status: "ok" },
+      "https://example.com/b.bin": { label: "b.bin", status: "cancelled", reason: "Stopped" },
+      "https://example.com/c.html": { label: "c.html", status: "web", web: true, reason: "Web page" },
+    },
+  };
+  window.pushState(mixed);
+  await Promise.resolve();
+  await Promise.resolve();
+  document.getElementById("webCount").click();
+  out.webFilter = document.getElementById("dashRetry").hidden &&
+    document.querySelector(".row .lb").innerText === "c.html" && document.querySelector(".row .file-action").hidden;
+  document.getElementById("cancelledCount").click();
+  out.cancelledFilter = document.querySelector(".row .lb").innerText === "b.bin" &&
+    document.querySelector(".row .file-action").title === "Retry file";
+  window.pushDelta({
+    seq: 2, state: { ...mixed, running: true, stats: { total: 3, ok: 1, fail: 0, web: 1 } },
+    changes: [[1, 1, "b.bin", null, 0]],
+  });
+  out.clearedReason = document.querySelectorAll(".row").length === 3 &&
+    document.querySelectorAll(".row .rs")[1].hidden && document.querySelectorAll(".row .file-action")[1].hidden;
 
   return JSON.stringify(out);
 })()

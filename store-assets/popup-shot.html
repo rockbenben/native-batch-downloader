@@ -140,9 +140,9 @@
 
     <div class="action-stack" id="doneActions" hidden>
       <button id="retryBtn" class="btn btn-primary btn-full" type="button" hidden></button>
-      <button id="openFolderBtn" class="btn btn-primary btn-full" type="button" hidden>Open default download folder</button>
+      <button id="openFolderBtn" class="btn btn-primary btn-full" type="button" hidden>Open download location</button>
       <div class="secondary-row" id="doneSecondary">
-        <button id="openFolderSubBtn" class="btn btn-secondary" type="button" hidden>Open default download folder</button>
+        <button id="openFolderSubBtn" class="btn btn-secondary" type="button" hidden>Open download location</button>
         <button id="newBatchBtn" class="btn btn-ghost" type="button" hidden>New batch</button>
       </div>
     </div>
@@ -150,6 +150,7 @@
 
 </main>
 
+<script src="../ui-shared.js"></script>
 <script>
   const state = new URLSearchParams(location.search).get("state") || "idle";
   const $id = (i) => document.getElementById(i);
@@ -207,24 +208,28 @@
     $id("openFolderBtn").hidden = false;
     $id("newBatchBtn").hidden = false;
   } else if (state === "done") {
-    $id("stageTitle").innerHTML = 'Saved: 143 <span class="failure-count">Failed: 5</span>';
+    $id("stageTitle").innerHTML = 'Saved: 143 <span class="failure-count">Failed: 4</span><span class="failure-count web-count">Web pages: 1</span>';
     $id("stageSub").hidden = false;
     $id("stageNote").className = "stage-note is-path";
     $id("stageNote").textContent = "BatchDL/2026-12-25";
     $id("failList").hidden = false;
     $id("failRows").innerHTML = [
       '<div class="fail-row"><span class="fail-glyph">✗</span><div class="fail-meta"><span class="fail-name">orders-may.csv</span><span class="fail-reason">HTTP 403 Forbidden</span></div></div>',
-      '<div class="fail-row is-web"><span class="fail-glyph">✗</span><div class="fail-meta"><span class="fail-name">report.html</span><span class="fail-reason">This is a web page, not a file</span></div></div>',
+      '<div class="fail-row"><span class="fail-glyph">✗</span><div class="fail-meta"><span class="fail-name">report.pdf</span><span class="fail-reason">SERVER_FAILED</span></div></div>',
       '<div class="fail-row"><span class="fail-glyph">✗</span><div class="fail-meta"><span class="fail-name">archive-09.zip</span><span class="fail-reason">ERR_CONNECTION_RESET</span></div></div>',
     ].join("");
     $id("failMoreBtn").hidden = false;
-    $id("failMoreBtn").textContent = "View all failed: 5 ↗";
+    $id("failMoreBtn").textContent = "View all failed: 4 ↗";
     $id("doneActions").hidden = false;
     $id("retryBtn").hidden = false;
-    $id("retryBtn").textContent = "Retry Failed · 5";
+    $id("retryBtn").textContent = "Retry Failed · 4";
     $id("openFolderSubBtn").hidden = false;
     $id("newBatchBtn").hidden = false;
   }
+  for (const [id, icon] of Object.entries({
+    popupPause: "pause", popupResume: "resume", stopBtn: "stop", retryBtn: "retry",
+    openFolderBtn: "folder", openFolderSubBtn: "folder", newBatchBtn: "add",
+  })) NBD.setAction($id(id), icon, $id(id).textContent);
 </script>
 </body>
 </html>

@@ -67,7 +67,7 @@ spacing:
 
 ## Overview
 
-A focused tactile utility: warm parchment-stone canvas (`#F5F4EF` light / `#17181B` dark), crisp single-stage white/graphite cards, 1px hairline borders, and a cobalt or bright blue primary action (`#2451D8` / `#629FFF`). The `420px` popup removes persistent header chrome, status lamps, stat tile grids, and raw console logs in favor of a single focal stage per lifecycle phase: an auto-focused link canvas with on-demand settings disclosure during preparation, a single progress headline with asymmetric Pause and inline two-click Stop confirmation while running, and an exception-first completion state that elevates Open Folder on full success and surfaces up to three inline failure rows when errors occur. All 24 locales—including RTL (`ar`/`fa`/`ur`)—declare `color-scheme: light dark`, use native system UI typography for readability, and reserve monospace strictly for URLs, filenames, numeric progress, and error codes.
+A focused tactile utility: warm parchment-stone canvas (`#F5F4EF` light / `#17181B` dark), crisp single-stage white/graphite cards, 1px hairline borders, and a cobalt or bright blue primary action (`#2451D8` / `#629FFF`). The `420px` popup removes persistent header chrome, status lamps, stat tile grids, and raw console logs in favor of a single focal stage per lifecycle phase: an auto-focused link canvas with on-demand settings disclosure during preparation, a single progress headline with asymmetric Pause and inline two-click Stop confirmation while running, and an exception-first completion state that elevates Open download location on full success and surfaces up to three inline failure rows when errors occur. All 24 locales—including RTL (`ar`/`fa`/`ur`)—declare `color-scheme: light dark`, use native system UI typography for readability, and reserve monospace strictly for URLs, filenames, numeric progress, and error codes.
 
 ## Colors
 
@@ -88,7 +88,7 @@ Sentence case throughout; no tracked ALL-CAPS labels; no bundled display-font `.
 ## Layout
 
 Two surfaces share `popup.css`:
-- **Popup (420px)**. The link editor accepts pasted URLs and file imports. A labeled settings row shows the current speed and destination above the full-width Start button. During a batch, the monitor shows progress, Pause, Stop and a link to the dashboard. On completion, the popup shows up to three failures and offers Retry Failed or Open Folder.
+- **Popup (420px)**. The link editor accepts pasted URLs and file imports. A labeled settings row shows the current speed and destination above the full-width Start button. During a batch, the monitor shows progress, Pause, Stop and a link to the dashboard. On completion, the popup shows up to three failures and offers Retry Failed or Open download location.
 - **Dashboard (960px maximum)**. The header groups the batch headline and progress or saved path alongside batch actions. Status filters sit above a separate search and copy row. The virtual list shares the white or graphite panel. On narrow screens, the panel fills the window and the header scrolls with the page.
 
 ## Elevation & Depth
@@ -104,11 +104,11 @@ Clean squircle and pill hierarchy: `16px` dashboard shell, `13px` (`--r-lg`) pri
 - `.canvas` uses a left-to-right link editor with a centered file illustration, paste instructions and an import button. Once the editor contains text, Import and Clear occupy a separate row below it. Dragging a text or CSV file shows the drop target.
 - `.settings-toggle` shows the preset or custom concurrency and delay, plus the destination. The summary wraps to two lines. Opening `.settings-sheet` reveals the speed presets, subfolder switch, relative path field and advanced numeric inputs. Escape closes the sheet and returns focus to the toggle.
 - Both views use an 8px progress bar. The dashboard also shows the percentage of files processed. Its stripes move during downloads and stop on pause. The bar turns amber on pause and a message explains that active files can finish.
-- Both views show a green check for a successful batch. On the dashboard, clicking the red failure count filters the list while keeping the current search.
+- Both views show a green check for a successful batch. Red marks failures, gray marks cancellations and amber marks HTML responses. Each count opens its dashboard filter. Retrying resets the filters and search.
 - `.fail-list` / `.fail-row` (Popup): exception-first inline preview showing up to 3 failed files with error reason and a visible copy button, plus a `View all failed` jump button when more exist.
 - `#stopBtn`: compact danger-ghost control that transitions in place to solid danger `Confirm stop` for 2.5 seconds before cancelling the batch—zero extra confirmation dialogs.
 - `.chips` groups the status filters with tabular counts. A blue background marks the selected filter. Zero counts use neutral gray. Downloading and Waiting disappear when the batch finishes with zero items in those states.
-- `.row` (Dashboard): Each 37px row has a status icon, a filename and a 30px copy button. Selecting an error opens a dialog with the full filename and reason.
+- `.row` (Dashboard): Each 37px row has a status icon, a filename and a 30px copy button. Selecting an error opens a dialog with the full filename and reason. A folder button reveals the saved file. A retry button appears for failed and cancelled items once the batch ends.
 
 ## Do's and Don'ts
 

@@ -12,9 +12,12 @@
     "https://999.999.999.999/ip-bad.zip",
   ].join("\n");
   ta.dispatchEvent(new Event("input"));
-  return JSON.stringify({
+  const original = {
     label: document.getElementById("startBtn").textContent,
     bomAccepted: document.getElementById("startBtn").textContent.endsWith("· 4"),
     warn: document.getElementById("preflightWarn").textContent,
-  });
+  };
+  ta.value = "https://EXAMPLE.com:443/a#abc\nhttps://example.com/a#xyz\nhttps://example.com/a?v=2";
+  ta.dispatchEvent(new Event("input"));
+  return JSON.stringify({ ...original, canonicalCount: document.getElementById("startBtn").textContent });
 })()

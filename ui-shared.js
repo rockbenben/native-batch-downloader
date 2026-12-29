@@ -8,6 +8,36 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
   const CHECK_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+  const ICONS = {
+    retry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 5 18"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v1M3 19l3-8h16l-3 9H4Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>',
+    resume: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+    add: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',
+  };
+
+  function setAction(button, icon, label) {
+    if (button.dataset.icon !== icon) {
+      button.innerHTML = ICONS[icon];
+      button.append(document.createTextNode(label));
+      button.dataset.icon = icon;
+    } else if (button.lastChild.data !== label) {
+      button.lastChild.data = label;
+    }
+  }
+
+  function canonicalUrl(raw) {
+    if (typeof raw !== "string" || !/^https?:\/\//i.test(raw)) return null;
+    try {
+      const url = new URL(raw);
+      url.hash = "";
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
   const BAD_NAME = /[\/\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
   function initLocale() {
@@ -99,7 +129,7 @@
       clearTimeout(timer);
       timer = null;
       armed = false;
-      stopBtn.textContent = M("stop");
+      setAction(stopBtn, "stop", M("stop"));
       stopBtn.className = idleClass;
     }
 
@@ -107,7 +137,7 @@
       if (stopBtn.disabled) return;
       if (!armed) {
         armed = true;
-        stopBtn.textContent = M("confirmStop");
+        setAction(stopBtn, "stop", M("confirmStop"));
         stopBtn.className = armedClass;
         timer = setTimeout(reset, 2500);
         return;
@@ -120,7 +150,7 @@
   }
 
   function renderProgress(barEl, beltEl, st) {
-    const done = st.stats.ok + st.stats.fail;
+    const done = st.stats.ok + st.stats.fail + (st.stats.cancelled || 0) + (st.stats.web || 0);
     const pct = st.stats.total ? Math.round((done / st.stats.total) * 100) : 0;
     const failed = st.failed || 0;
     const finished = !st.running && !st.paused && st.stats.total > 0;
@@ -146,11 +176,14 @@
       return { cls: "stage-title", text: `${M("downloading")} ${done} / ${st.stats.total}` };
     }
     if (finished) {
-      if (failed > 0) {
+      const { cancelled, web } = st.stats;
+      if (failed || cancelled || web) {
         return {
           cls: "stage-title",
-          text: st.stats.ok > 0 ? M("savedCount", st.stats.ok) : "",
-          failure: `${M("failed")}: ${failed}`,
+          text: st.stats.ok ? M("savedCount", st.stats.ok) : "",
+          failure: failed ? `${M("failed")}: ${failed}` : "",
+          cancelled: cancelled ? `${M("cancelled")}: ${cancelled}` : "",
+          web: web ? `${M("webWarning")}: ${web}` : "",
         };
       }
       return { cls: "stage-title is-ok", text: M("savedCount", st.stats.ok) };
@@ -159,7 +192,7 @@
   }
 
   globalThis.NBD = {
-    $, M, COPY_SVG, CHECK_SVG, BAD_NAME,
+    $, M, COPY_SVG, CHECK_SVG, BAD_NAME, ICONS, setAction, canonicalUrl,
     initLocale, send, filenameFromUrl, sanitizeFolderPath, decodeStatus,
     copyWithFeedback, bindStopConfirm, renderProgress, renderResumeBar, stageHeadline,
   };

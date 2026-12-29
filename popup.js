@@ -1,6 +1,6 @@
 (() => {
   const {
-    $, M, COPY_SVG,
+    $, M, COPY_SVG, setAction, canonicalUrl,
     initLocale, send, sanitizeFolderPath, bindStopConfirm, copyWithFeedback, renderProgress, renderResumeBar, stageHeadline,
   } = window.NBD;
 
@@ -26,16 +26,16 @@
     folderError: "folderInvalid",
     advancedLabel: "customSpeed",
     dashBtnLabel: "all",
-    popupPause: "pause",
-    popupResume: "resume",
-    stopBtn: "stop",
-    openFolderBtn: "openFolder",
-    openFolderSubBtn: "openFolder",
-    newBatchBtn: "newBatch",
     resumeBtn: "resume",
     resumeX: "resumeDismiss",
   };
   for (const [id, key] of Object.entries(textMap)) $(`#${id}`).textContent = M(key);
+  setAction($("#popupPause"), "pause", M("pause"));
+  setAction($("#popupResume"), "resume", M("resume"));
+  setAction($("#stopBtn"), "stop", M("stop"));
+  setAction($("#openFolderBtn"), "folder", M("openFolder"));
+  setAction($("#openFolderSubBtn"), "folder", M("openFolder"));
+  setAction($("#newBatchBtn"), "add", M("newBatch"));
   $("#presetGentle").title = `${M("concurrency")} 3 · ${M("delay")} 500ms`;
   $("#presetStandard").title = `${M("concurrency")} ${DEFAULT_CONCURRENCY} · ${M("delay")} ${DEFAULT_DELAY}ms`;
   $("#presetFast").title = `${M("concurrency")} 20 · ${M("delay")} 0ms`;
@@ -277,28 +277,14 @@
   }
   loadDraft();
 
-  // Fast ASCII URL validator; falls back to new URL() for ports/IPv4/IPv6/Unicode/edge cases.
-  const FAST_URL = /^https?:\/\/(?:[a-z0-9-]+\.)*[a-z][a-z0-9-]*(?:[/?#][^\s]*)?$/i;
-  function validUrl(line) {
-    const value = line.replace(/^\uFEFF/, "").trim();
-    if (!/^https?:\/\//i.test(value)) return null;
-    if (FAST_URL.test(value)) return value;
-    try {
-      const u = new URL(value);
-      return (u.protocol === "http:" || u.protocol === "https:") && u.hostname ? value : null;
-    } catch {
-      return null;
-    }
-  }
-
   function urlsFromCsv(text) {
     const urls = [];
     for (const line of text.split(/\r?\n/)) {
       let cur = "";
       let quoted = false;
       const emit = () => {
-        const url = validUrl(cur);
-        if (url) urls.push(url);
+        const url = cur.trim();
+        if (canonicalUrl(url)) urls.push(url);
         cur = "";
       };
       for (let i = 0; i < line.length; i++) {
@@ -340,12 +326,12 @@
       if (b > a) {
         nonEmpty++;
         const line = raw.slice(a, b);
-        const ok = FAST_URL.test(line) ? line : validUrl(line);
-        if (ok) {
+        const key = canonicalUrl(line);
+        if (key) {
           validCount++;
-          if (!seen.has(ok)) {
-            seen.add(ok);
-            urls.push(ok);
+          if (!seen.has(key)) {
+            seen.add(key);
+            urls.push(line);
           }
         }
       }
@@ -500,21 +486,26 @@
         stageNote.className = "stage-note is-path";
         stageNote.textContent = st.folder;
       }
+      for (const [filter, label] of [["failed", head.failure], ["cancelled", head.cancelled], ["web", head.web]]) {
+        if (!label) continue;
+        const badge = document.createElement("button");
+        badge.type = "button";
+        badge.className = `failure-count ${filter}-count`;
+        badge.textContent = label;
+        badge.title = M("openDash");
+        badge.addEventListener("click", () => openDashboard(filter));
+        stageTitle.append(badge);
+      }
       if (failed > 0) {
-        const failure = document.createElement("span");
-        failure.className = "failure-count";
-        failure.textContent = head.failure;
-        if (head.text) stageTitle.append(" ");
-        stageTitle.append(failure);
         renderFailRows(st.failedItems, failed);
         retryBtn.hidden = false;
-        retryBtn.textContent = `${M("retryFailed")} · ${failed}`;
+        setAction(retryBtn, "retry", `${M("retryFailed")} · ${failed}`);
         openFolderBtn.hidden = true;
         openFolderSubBtn.hidden = st.stats.ok === 0;
       } else {
         failList.hidden = true;
         retryBtn.hidden = true;
-        openFolderBtn.hidden = false;
+        openFolderBtn.hidden = !st.stats.ok;
         openFolderSubBtn.hidden = true;
       }
       newBatchBtn.hidden = false;
@@ -621,10 +612,15 @@
   openFolderBtn.addEventListener("click", openFolder);
   openFolderSubBtn.addEventListener("click", openFolder);
 
-  const openFailedDash = () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html#failed") });
+  function openDashboard(filter) {
+    const hash = filter ? `#${filter}` : "";
+    chrome.tabs.create({ url: chrome.runtime.getURL(`dashboard.html${hash}`) });
+  }
+
+  const openFailedDash = () => openDashboard("failed");
   failJumpBtn.addEventListener("click", openFailedDash);
   failMoreBtn.addEventListener("click", openFailedDash);
-  dashBtn.addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") }));
+  dashBtn.addEventListener("click", () => openDashboard());
 
   popupPause.addEventListener("click", () => {
     stopCtrl.reset();

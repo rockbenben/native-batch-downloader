@@ -804,6 +804,32 @@ textarea#urls:disabled {
   font-size: 14px;
 }
 
+.failure-count.cancelled-count {
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+}
+
+.failure-count.web-count {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.popup .stage-title:has(.cancelled-count, .web-count) {
+  column-gap: 5px;
+}
+
+.popup .failure-count {
+  min-height: 26px;
+  padding-inline: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.popup .failure-count:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .stage-title.is-paused {
   color: var(--warn);
 }
@@ -1083,6 +1109,17 @@ body.paused .stage-note {
   font-size: 13px;
   font-weight: 600;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+button[data-icon] > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .btn:disabled {
