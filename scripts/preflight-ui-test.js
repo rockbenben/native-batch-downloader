@@ -76,11 +76,16 @@
     log: [], dropped: 0, pendingResume: 0, folder: "BatchDL/2026-12-01",
   };
   window.pushState(finishedWithErrors);
+  const title = document.getElementById("stageTitle");
+  const mixedCounts = title.innerText.includes("Saved: 1") && title.innerText.includes("Failed: 4");
   const inlineFailRows = document.querySelectorAll(".fail-row").length;
   const failMoreVisible = !document.getElementById("failMoreBtn").hidden;
   const newBatchVisible = !newBatchBtn.hidden;
   document.getElementById("openFolderSubBtn").click();
   const opensDefaultFolder = window.sent.some((msg) => msg.cmd === "openFolder");
+
+  window.pushState({ ...finishedWithErrors, stats: { total: 5, ok: 0, fail: 5 }, failed: 5 });
+  const allFailedTitle = title.innerText.trim();
 
   // All-OK happy path promotes Open Folder to primary CTA
   const finishedClean = {
@@ -89,6 +94,7 @@
     log: [], dropped: 0, pendingResume: 0, folder: "BatchDL/2026-12-01",
   };
   window.pushState(finishedClean);
+  const successTitle = title.innerText.trim();
   const openFolderIsPrimaryOnCleanDone =
     !document.getElementById("openFolderBtn").hidden &&
     document.getElementById("openFolderBtn").classList.contains("btn-primary") &&
@@ -173,6 +179,9 @@
     stopNotSentOnFirstClick,
     stopSentOnSecondClick,
     inlineFailRows,
+    mixedCounts,
+    allFailedTitle,
+    successTitle,
     failMoreVisible,
     newBatchVisible,
     openFolderIsPrimaryOnCleanDone,

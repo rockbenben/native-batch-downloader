@@ -190,7 +190,8 @@
     $id("stageTitle").className = paused ? "stage-title is-paused" : "stage-title";
     $id("stageTitle").textContent = paused ? "Paused · 89 / 148" : "Downloading 89 / 148";
     $id("stageSub").hidden = false;
-    $id("stageNote").hidden = true;
+    $id("stageNote").hidden = !paused;
+    $id("stageNote").textContent = "Paused — downloads already running will finish";
     $id("failJumpBtn").hidden = false;
     $id("failJumpBtn").textContent = "Failed: 2 · View failure details ↗";
     $id("runningActions").hidden = false;
@@ -206,7 +207,7 @@
     $id("openFolderBtn").hidden = false;
     $id("newBatchBtn").hidden = false;
   } else if (state === "done") {
-    $id("stageTitle").textContent = "Saved: 143 · Failed: 5";
+    $id("stageTitle").innerHTML = 'Saved: 143 <span class="failure-count">Failed: 5</span>';
     $id("stageSub").hidden = false;
     $id("stageNote").className = "stage-note is-path";
     $id("stageNote").textContent = "BatchDL/2026-12-25";

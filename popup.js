@@ -471,20 +471,17 @@
     dashBtn.hidden = !hasBatch;
 
     const head = stageHeadline(st, progress);
+    stageTitle.className = head.cls;
+    stageTitle.textContent = head.text;
     if (st.running) {
-      stageTitle.className = head.cls;
-      stageTitle.textContent = head.text;
       beltEl.hidden = false;
       stageSub.hidden = false;
+      stageNote.hidden = failed > 0 && !st.paused;
+      stageNote.className = "stage-note";
+      stageNote.textContent = M(st.paused ? "paused" : "bgContinue");
+      failJumpBtn.hidden = failed === 0;
       if (failed > 0) {
-        stageNote.hidden = true;
-        failJumpBtn.hidden = false;
         failJumpBtn.textContent = `${M("failed")}: ${failed} · ${M("viewDetails")} ↗`;
-      } else {
-        stageNote.hidden = false;
-        stageNote.className = "stage-note";
-        stageNote.textContent = M("bgContinue");
-        failJumpBtn.hidden = true;
       }
       failList.hidden = true;
       runningActions.hidden = false;
@@ -492,8 +489,6 @@
       popupPause.hidden = !!st.paused;
       popupResume.hidden = !st.paused;
     } else if (finished) {
-      stageTitle.className = head.cls;
-      stageTitle.textContent = head.text;
       beltEl.hidden = true;
       runningActions.hidden = true;
       doneActions.hidden = false;
@@ -506,6 +501,11 @@
         stageNote.textContent = st.folder;
       }
       if (failed > 0) {
+        const failure = document.createElement("span");
+        failure.className = "failure-count";
+        failure.textContent = head.failure;
+        if (head.text) stageTitle.append(" ");
+        stageTitle.append(failure);
         renderFailRows(st.failedItems, failed);
         retryBtn.hidden = false;
         retryBtn.textContent = `${M("retryFailed")} · ${failed}`;

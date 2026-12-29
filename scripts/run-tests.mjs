@@ -167,6 +167,7 @@ const TESTS = [
     expect: {
       runningBelt: "convey",
       pausedBelt: "none",
+      pausedNote: "Paused — downloads already running will finish",
       bodyPaused: true,
     },
   },
@@ -343,6 +344,9 @@ const TESTS = [
       stopNotSentOnFirstClick: true,
       stopSentOnSecondClick: true,
       inlineFailRows: 3,
+      mixedCounts: true,
+      allFailedTitle: "Failed: 5",
+      successTitle: "Saved: 2",
       failMoreVisible: true,
       newBatchVisible: true,
       openFolderIsPrimaryOnCleanDone: true,

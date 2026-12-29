@@ -225,7 +225,7 @@
 
     const head = stageHeadline(S, progress, "title");
     stageTitle.className = head.cls;
-    stageTitle.textContent = head.text;
+    stageTitle.textContent = [head.text, head.failure].filter(Boolean).join(" · ");
 
     if (!S.running && stopCtrl.isArmed()) stopCtrl.reset();
     stopBtn.disabled = !S.running;

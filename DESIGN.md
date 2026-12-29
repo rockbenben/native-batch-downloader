@@ -103,8 +103,9 @@ Clean squircle and pill hierarchy: `16px` dashboard shell, `13px` (`--r-lg`) pri
 
 - `.canvas` uses a left-to-right link editor with a centered file illustration, paste instructions and an import button. Once the editor contains text, Import and Clear occupy a separate row below it. Dragging a text or CSV file shows the drop target.
 - `.settings-toggle` shows the preset or custom concurrency and delay, plus the destination. The summary wraps to two lines. Opening `.settings-sheet` reveals the speed presets, subfolder switch, relative path field and advanced numeric inputs. Escape closes the sheet and returns focus to the toggle.
-- `.belt`: `6px` pill progress bar (`role="progressbar"`); animates subtle diagonal sheen (`convey`) while running, freezes (`animation: none`) in amber on pause, and hides on completion.
-- `.fail-list` / `.fail-row` (Popup): exception-first inline preview showing up to 3 failed files with error reason and low-noise copy icon, plus a `View all failed` jump button when more exist.
+- The progress bar is 8px high in the popup and 6px on the dashboard. Its stripes move during downloads and stop on pause. The amber pause message explains that active files can finish.
+- The popup shows a green check for a successful batch. A red badge highlights the failure count when files fail.
+- `.fail-list` / `.fail-row` (Popup): exception-first inline preview showing up to 3 failed files with error reason and a visible copy button, plus a `View all failed` jump button when more exist.
 - `#stopBtn`: compact danger-ghost control that transitions in place to solid danger `Confirm stop` for 2.5 seconds before cancelling the batch—zero extra confirmation dialogs.
 - `.chips` groups the status filters with tabular counts. A tinted background marks the selected filter. Downloading and Waiting disappear when the batch finishes with zero items in those states.
 - `.row` (Dashboard): status glyph badge (`.g`), LTR mono filename (`.lb`), optional error/advisory pill (`.rs` / `.rs.note`), and borderless `28×28` `.cp` copy icon brightening on hover/focus and flashing green check on `.copied`.

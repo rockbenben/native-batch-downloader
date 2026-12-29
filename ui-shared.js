@@ -147,10 +147,11 @@
     }
     if (finished) {
       if (failed > 0) {
-        const text = st.stats.ok > 0
-          ? `${M("savedCount", st.stats.ok)} · ${M("failed")}: ${failed}`
-          : `${M("failed")}: ${failed}`;
-        return { cls: "stage-title", text };
+        return {
+          cls: "stage-title",
+          text: st.stats.ok > 0 ? M("savedCount", st.stats.ok) : "",
+          failure: `${M("failed")}: ${failed}`,
+        };
       }
       return { cls: "stage-title is-ok", text: M("savedCount", st.stats.ok) };
     }

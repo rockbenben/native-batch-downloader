@@ -20,6 +20,7 @@
       resolve(
         JSON.stringify({
           runningBelt,
+          pausedNote: document.querySelector("#stageSub").innerText.trim(),
           pausedBelt: readBelt(),
           bodyPaused: document.body.classList.contains("paused"),
         })

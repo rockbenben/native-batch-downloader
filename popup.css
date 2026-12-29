@@ -774,6 +774,35 @@ textarea#urls:disabled {
   color: var(--ok);
 }
 
+.popup .stage-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  overflow-wrap: anywhere;
+}
+
+.popup .stage-title.is-ok::before {
+  content: "✓" / "";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.failure-count {
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  color: var(--err);
+  background: var(--err-soft);
+  font-size: 14px;
+}
+
 .stage-title.is-paused {
   color: var(--warn);
 }
@@ -814,6 +843,10 @@ textarea#urls:disabled {
   background: var(--surface-subtle);
   border-radius: var(--r-pill);
   overflow: hidden;
+}
+
+.popup .belt {
+  height: 8px;
 }
 
 .belt .fill {
@@ -873,6 +906,16 @@ body.paused .belt .fill::after {
   justify-content: space-between;
   gap: 8px;
   min-height: 18px;
+}
+
+body.paused .stage-sub {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+body.paused .stage-note {
+  white-space: normal;
 }
 
 .stage-note {
@@ -970,20 +1013,13 @@ body.paused .belt .fill::after {
 
 .fail-copy {
   flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  color: var(--ink-3);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
   display: grid;
   place-items: center;
-  opacity: 0.45;
-  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
-}
-
-.fail-row:hover .fail-copy,
-.fail-row:focus-within .fail-copy,
-.fail-row.copied .fail-copy {
-  opacity: 1;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
 .fail-copy:hover {
@@ -997,8 +1033,8 @@ body.paused .belt .fill::after {
 }
 
 .fail-copy svg {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
   stroke-width: 2;
   fill: none;
@@ -1013,7 +1049,7 @@ body.paused .belt .fill::after {
   text-align: start;
   font-size: 12px;
   font-weight: 550;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .fail-more:hover {
