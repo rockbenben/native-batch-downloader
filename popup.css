@@ -221,7 +221,9 @@ body.dragging .cabinet::after {
 }
 
 .canvas:focus-within {
-  border-color: var(--focus-border);
+  /* The link editor receives focus automatically every time the popup opens. */
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+  box-shadow: none;
 }
 
 textarea#urls {
