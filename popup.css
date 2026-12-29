@@ -48,34 +48,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141518;
-    --surface: #1C1E23;
-    --surface-subtle: #252830;
-    --surface-hover: #22252C;
-    --border: #2E323B;
-    --border-strong: #424754;
+    --bg: #17181B;
+    --surface: #222429;
+    --surface-subtle: #303238;
+    --surface-hover: #2A2D33;
+    --border: #393C43;
+    --border-strong: #555A64;
     --ink: #F2F3F5;
-    --ink-2: #A6ACB8;
-    --ink-3: #6E7482;
-    --accent: #4C7BF4;
-    --accent-hover: #628DF6;
-    --accent-text: #91B0FF;
-    --accent-soft: rgba(76, 123, 244, 0.16);
+    --ink-2: #BCC2CD;
+    --ink-3: #969EAC;
+    --accent: #629FFF;
+    --accent-hover: #82B4FF;
+    --accent-text: #99C4FF;
+    --accent-soft: rgba(98, 159, 255, 0.16);
     --on-accent: #FFFFFF;
-    --on-primary: #141518;
+    --on-primary: var(--bg);
     --ok: #34D399;
     --ok-soft: rgba(52, 211, 153, 0.14);
     --warn: #FBBF24;
     --warn-soft: rgba(251, 191, 36, 0.14);
     --warn-border: rgba(251, 191, 36, 0.28);
-    --on-warn: #141518;
+    --on-warn: var(--bg);
     --err: #F87171;
     --err-soft: rgba(248, 113, 113, 0.14);
     --err-border: rgba(248, 113, 113, 0.28);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
     --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.28);
     --shadow-cta: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --focus-ring: 0 0 0 3px rgba(76, 123, 244, 0.34);
+    --focus-ring: 0 0 0 3px rgba(98, 159, 255, 0.34);
     --knob-shadow: rgba(0, 0, 0, 0.4);
     --belt-sheen: rgba(255, 255, 255, 0.22);
   }

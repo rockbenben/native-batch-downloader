@@ -67,15 +67,15 @@ spacing:
 
 ## Overview
 
-A focused tactile utility: warm parchment-stone canvas (`#F5F4EF` light / `#141518` dark), crisp single-stage white/graphite cards, 1px hairline borders, and a restrained deep cobalt primary action (`#2451D8` / `#4C7BF4`). The `420px` popup removes persistent header chrome, status lamps, stat tile grids, and raw console logs in favor of a single focal stage per lifecycle phase: an auto-focused link canvas with on-demand settings disclosure during preparation, a single progress headline with asymmetric Pause and inline two-click Stop confirmation while running, and an exception-first completion state that elevates Open Folder on full success and surfaces up to three inline failure rows when errors occur. All 24 locales—including RTL (`ar`/`fa`/`ur`)—declare `color-scheme: light dark`, use native system UI typography for readability, and reserve monospace strictly for URLs, filenames, numeric progress, and error codes.
+A focused tactile utility: warm parchment-stone canvas (`#F5F4EF` light / `#17181B` dark), crisp single-stage white/graphite cards, 1px hairline borders, and a cobalt or bright blue primary action (`#2451D8` / `#629FFF`). The `420px` popup removes persistent header chrome, status lamps, stat tile grids, and raw console logs in favor of a single focal stage per lifecycle phase: an auto-focused link canvas with on-demand settings disclosure during preparation, a single progress headline with asymmetric Pause and inline two-click Stop confirmation while running, and an exception-first completion state that elevates Open Folder on full success and surfaces up to three inline failure rows when errors occur. All 24 locales—including RTL (`ar`/`fa`/`ur`)—declare `color-scheme: light dark`, use native system UI typography for readability, and reserve monospace strictly for URLs, filenames, numeric progress, and error codes.
 
 ## Colors
 
 All colors come from `:root` tokens (and `@media (prefers-color-scheme: dark)` overrides); no raw hex or `rgba()` values appear at feature CSS call sites.
-- `--bg`: warm paper-stone canvas (light) / deep slate (dark), with zero background pattern noise.
+- `--bg`: warm paper-stone canvas (light) / deep graphite (dark), with zero background pattern noise.
 - `--surface`, `--surface-subtle`, `--surface-hover`: primary stage card, recessed segmented track, and hover elevation.
 - `--border` / `--border-strong`: crisp 1px structural framing.
-- `--accent` / `--accent-hover` / `--accent-soft`: primary cobalt CTA and progress fill. `--on-primary` sets a readable text color for solid primary buttons in each theme.
+- `--accent` / `--accent-hover` / `--accent-soft`: cobalt buttons and progress bars in light mode, bright blue in dark mode. `--on-primary` sets a readable text color for solid primary buttons in each theme.
 - Semantic pairs (`--ok`/`--ok-soft`, `--warn`/`--warn-soft`, `--err`/`--err-soft`) carry status meaning alongside explicit glyphs (`✓`, `▸`, `○`, `✗`) and text labels so color is never the sole indicator.
 
 ## Typography
