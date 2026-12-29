@@ -154,8 +154,8 @@ body.dash {
 }
 
 .search-box:focus-within {
-  border-color: var(--accent-text);
-  box-shadow: var(--focus-ring);
+  border-color: var(--focus-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .search-box svg {

@@ -93,7 +93,7 @@ Two surfaces share `popup.css`:
 
 ## Elevation & Depth
 
-Soft realistic surface elevation (`--shadow-sm`, `--shadow-md`) combined with 1px `--border` hairlines—no nested double card borders and no hard offset shadows. Interactive focus uses a uniform 3px `--focus-ring` (`:focus-visible` and `:focus-within` on `.canvas` and `.search-box`).
+Use soft shadows (`--shadow-sm`, `--shadow-md`) and 1px borders. On focus, the link editor and dashboard search box use a 1px blue border (`--focus-border`) without an outer ring. Buttons and switches retain the 3px keyboard focus ring.
 
 ## Shapes
 
