@@ -88,8 +88,8 @@ Sentence case throughout; no tracked ALL-CAPS labels; no bundled display-font `.
 ## Layout
 
 Two surfaces share `popup.css`:
-- **Popup (`body.popup`, `420px`)**: Optional single-line Restart-Resume banner → **Prepare stage** (auto-focused single `.canvas` with centered empty-state prompt and inline `Import file` button that yield to quiet bottom-corner `Import` / `Clear` controls once text exists → conditional invalid/duplicate warning note → on-demand `.settings-sheet` disclosed from the dock gear icon with 3-way segmented speed presets, subfolder switch with optional relative subfolder input, and native `<details>` custom concurrency/delay inputs → `.launch-dock` combining full-flex Start CTA and `42×42` gear button) OR **Monitor/Result stage** (single `.stage-card` holding the primary status/count headline, quiet `All ↗` inspector link, slim `6px` progress bar while running, single contextual subline, and up to 3 inline `.fail-row` failure previews on completion → asymmetric `Pause` / inline two-click `Stop` row while running, or primary `Open folder` / `Retry Failed` stack when finished).
-- **Dashboard (`body.dash`, max `880px`)**: Single-row sticky top bar (stage title, inline progress bar while running or saved folder chip when done, right-aligned contextual actions) → optional Restart-Resume banner → unified single-row `.inspector-bar` (compact segmented status tabs that hide zero-count transient tabs once finished, inline search box, single context-aware Copy button) → `.table-card` (virtual-scrolled `.row` list with quiet borderless copy icons and empty states).
+- **Popup (420px)**. The link editor accepts pasted URLs and file imports. A labeled settings row shows the current speed and destination above the full-width Start button. During a batch, the monitor shows progress, Pause, Stop and a link to the dashboard. On completion, the popup shows up to three failures and offers Retry Failed or Open Folder.
+- **Dashboard (960px maximum)**. The header groups the batch headline and progress or saved path alongside batch actions. Status filters sit above a separate search and copy row. The virtual list shares the white or graphite panel. On narrow screens, the panel fills the window and the header scrolls with the page.
 
 ## Elevation & Depth
 
@@ -97,16 +97,16 @@ Soft realistic surface elevation (`--shadow-sm`, `--shadow-md`) combined with 1p
 
 ## Shapes
 
-Clean squircle and pill hierarchy: `16px` dashboard shell, `13px` (`--r-lg`) primary stage cards, `11px` primary action buttons, `10px` (`--r-md`) segmented tracks, `7px` (`--r-sm`) compact controls, and `99px` (`--r-pill`) empty-state pill and progress tracks.
+Clean squircle and pill hierarchy: `16px` dashboard shell, `13px` (`--r-lg`) primary stage cards, `11px` primary action buttons, `10px` (`--r-md`) segmented tracks, `7px` (`--r-sm`) compact controls, and `99px` (`--r-pill`) progress tracks.
 
 ## Components
 
-- `.canvas`: single-border `212px` LTR mono `<textarea id="urls">` with centered `.canvas-empty` prompt (`pointer-events: none` except its `Import file` pill) and bottom-corner `.canvas-corner` utilities when non-empty. Dragging a `.txt`/`.csv` over the popup renders a dashed `--accent` drop overlay.
-- `.launch-dock` & `.settings-sheet`: pairs `#startBtn` with the `42×42` `.gear-btn`. The sheet exposes 3 segmented presets (`Gentle`, `Standard`, `Fast`), `Save to subfolder` with an optional LTR mono relative-folder input (inline validation error when invalid), and a collapsed native `<details>` block for raw `Concurrency` and `Delay` fields.
+- `.canvas` uses a left-to-right link editor with a centered file illustration, paste instructions and an import button. Once the editor contains text, Import and Clear occupy a separate row below it. Dragging a text or CSV file shows the drop target.
+- `.settings-toggle` shows the preset or custom concurrency and delay, plus the destination. The summary wraps to two lines. Opening `.settings-sheet` reveals the speed presets, subfolder switch, relative path field and advanced numeric inputs. Escape closes the sheet and returns focus to the toggle.
 - `.belt`: `6px` pill progress bar (`role="progressbar"`); animates subtle diagonal sheen (`convey`) while running, freezes (`animation: none`) in amber on pause, and hides on completion.
 - `.fail-list` / `.fail-row` (Popup): exception-first inline preview showing up to 3 failed files with error reason and low-noise copy icon, plus a `View all failed` jump button when more exist.
 - `#stopBtn`: compact danger-ghost control that transitions in place to solid danger `Confirm stop` for 2.5 seconds before cancelling the batch—zero extra confirmation dialogs.
-- `.chips` / `.chip` (Dashboard): compact segmented filter strip with inline tabular counts; hides `Downloading` and `Waiting` tabs when finished with zero count.
+- `.chips` groups the status filters with tabular counts. A tinted background marks the selected filter. Downloading and Waiting disappear when the batch finishes with zero items in those states.
 - `.row` (Dashboard): status glyph badge (`.g`), LTR mono filename (`.lb`), optional error/advisory pill (`.rs` / `.rs.note`), and borderless `28×28` `.cp` copy icon brightening on hover/focus and flashing green check on `.copied`.
 
 ## Do's and Don'ts

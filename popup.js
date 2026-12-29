@@ -15,6 +15,7 @@
     importEmptyLabel: "importFile",
     importBtnLabel: "importFile",
     clearBtn: "clearList",
+    settingsLabel: "settingsTip",
     presetGentle: "presetGentle",
     presetStandard: "presetStandard",
     presetFast: "presetFast",
@@ -134,13 +135,15 @@
   function updateSettingsUI() {
     syncFolderValidation(false);
     const s = readSettings();
-    const folderSummary = s.subfolder ? (s.folderName || M("subfolderOn")) : M("subfolderOff");
+    const folderSummary = s.subfolder ? (s.folderName || folderNameEl.placeholder) : M("subfolderOff");
     const summary = `${M("concurrency")} ${s.concurrency} · ${M("delay")} ${s.delay}ms · ${folderSummary}`;
     settingsToggle.title = `${M("settingsTip")} (${summary})`;
-    settingsToggle.setAttribute("aria-label", M("settingsTip"));
     const key = `${s.concurrency},${s.delay}`;
+    const preset = presetBtns.find(btn => btn.dataset.preset === key);
+    const speed = preset ? preset.textContent : `${s.concurrency}× · ${s.delay}ms`;
+    $("#settingsSummary").textContent = `${speed} · ${folderSummary}`;
     for (const btn of presetBtns) {
-      btn.setAttribute("aria-pressed", btn.dataset.preset === key ? "true" : "false");
+      btn.setAttribute("aria-pressed", String(btn === preset));
     }
   }
 

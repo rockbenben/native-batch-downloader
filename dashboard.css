@@ -1,22 +1,17 @@
-/* ===== Native Batch Downloader — Batch Inspector =====
-   Reuses tokens and base components from popup.css (linked first),
-   arranged as a compact single-bar full-batch inspector. */
-
 body.dash {
-  max-width: 880px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: clamp(12px, 5vh, 56px) 16px 32px;
 }
 
 .dash-shell {
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow-md);
   overflow: clip;
 }
 
-/* ----- single-row sticky top bar ----- */
 .dash-sticky {
   position: sticky;
   top: 0;
@@ -28,40 +23,36 @@ body.dash {
   gap: 12px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 13px 18px;
+  padding: 20px 24px;
 }
 
 .dash-lead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 220px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .dash-lead .stage-title {
   flex: none;
-  font-size: 15px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
 }
 
 .dash-belt {
-  flex: 1;
-  min-width: 110px;
-  max-width: 240px;
+  width: 100%;
+  max-width: 420px;
   margin-top: 0;
 }
 
 .saved {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 7px;
-  background: var(--surface-subtle);
+  display: block;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--ink-2);
-  max-width: 300px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -75,12 +66,13 @@ body.dash {
 }
 
 .dash-btn {
-  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 36px;
   padding: 6px 12px;
   border-radius: 9px;
   font-size: 12.5px;
@@ -94,64 +86,48 @@ body.dash {
 }
 
 .dash-body {
-  padding: 14px 18px 18px;
+  padding: 0 24px 12px;
 }
 
-/* ----- unified single-row filter + search bar ----- */
-.inspector-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.dash-body .resume-bar {
+  margin-top: 12px;
 }
 
 .chips {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
+  gap: 4px;
+  padding: 12px 0;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 500;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ink-2);
-  transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
 .chip:hover {
+  background: var(--surface-subtle);
   color: var(--ink);
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .filter-num {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 650;
+  font: 600 12px var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
 }
 
-.chip[aria-pressed="true"] .filter-num {
-  color: var(--ink);
-}
-
-.chip[data-f="active"] .filter-num { color: var(--accent); }
+.chip[data-f="active"] .filter-num { color: var(--accent-text); }
 .chip[data-f="wait"] .filter-num { color: var(--warn); }
 .chip[data-f="ok"] .filter-num { color: var(--ok); }
 .chip[data-f="fail"] .filter-num { color: var(--err); }
@@ -164,12 +140,13 @@ body.dash {
 }
 
 .search-box {
-  width: 240px;
+  flex: 1 1 240px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 7px;
   padding: 0 10px;
-  height: 32px;
+  height: 36px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -177,13 +154,13 @@ body.dash {
 }
 
 .search-box:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: var(--focus-ring);
 }
 
 .search-box svg {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   stroke: var(--ink-3);
   stroke-width: 2;
   fill: none;
@@ -191,10 +168,11 @@ body.dash {
 }
 
 .search-box input {
+  min-width: 0;
   width: 100%;
   border: none;
   background: none;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink);
 }
 
@@ -203,17 +181,13 @@ body.dash {
 }
 
 .search-box input::placeholder {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* ----- batch table ----- */
 .table-card {
   margin-top: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  border-top: 1px solid var(--border);
 }
 
 .rows {
@@ -251,7 +225,7 @@ body.dash {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 13px;
+  padding: 0 6px;
   border-bottom: 1px solid var(--border);
   transition: background 0.12s ease;
 }
@@ -277,7 +251,7 @@ body.dash {
 
 .row .g.ok     { background: var(--ok-soft); color: var(--ok); }
 .row .g.fail   { background: var(--err-soft); color: var(--err); }
-.row .g.active { background: var(--accent-soft); color: var(--accent); }
+.row .g.active { background: var(--accent-soft); color: var(--accent-text); }
 .row .g.wait   { background: var(--warn-soft); color: var(--warn); }
 
 .row .lb {
@@ -317,10 +291,10 @@ body.dash {
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  color: var(--ink-3);
+  color: var(--ink-2);
   display: grid;
   place-items: center;
-  opacity: 0.42;
+  opacity: 0.85;
   transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
@@ -354,16 +328,20 @@ body.dash {
 .empty {
   padding: 36px 16px;
   text-align: center;
-  color: var(--ink-3);
-  font-size: 12.5px;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
 @media (max-width: 640px) {
-  .search-box {
-    width: 100%;
-    flex: 1;
-    min-width: 180px;
-  }
+  body.dash { padding: 0; }
+  .dash-shell { border: none; border-radius: 0; }
+  .dash-sticky { position: static; padding: 14px; }
+  .dash-body { padding: 0 14px 10px; }
+  .dash-actions { width: 100%; }
+  .dash-actions .dash-btn { flex-grow: 1; }
+  .chip { padding: 6px; gap: 5px; }
+  .search-box { flex-basis: 160px; }
+  .row { padding: 0; gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

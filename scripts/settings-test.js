@@ -30,6 +30,13 @@
   out.normalizedFolder = folderName.value;
   out.savedFolderName = window.savedSettings.folderName;
   out.titleHasFolder = toggle.title.includes("Work/Q4");
+  out.presetSummary = toggle.innerText.includes("Gentle") && toggle.innerText.includes("Work/Q4");
+  toggle.click();
+  c.value = "7";
+  c.dispatchEvent(new Event("change", { bubbles: true }));
+  toggle.click();
+  out.customSummary = toggle.innerText.includes("7×") && toggle.innerText.includes("500ms") &&
+    toggle.innerText.includes("Work/Q4") && !toggle.innerText.includes("Gentle");
 
   // Invalid folder (drive letter / traversal) shows accessible error, preserves last valid setting, and blocks Start.
   folderName.value = "D:\\escape";
@@ -72,6 +79,7 @@
   vis = "visible";
   f.checked = false;
   f.dispatchEvent(new Event("change", { bubbles: true }));
+  out.directSummary = toggle.innerText.includes("Direct save") && !toggle.innerText.includes("Invoices");
   out.folderOff = window.savedSettings.subfolder;
   out.folderWrapHiddenOff = folderWrap.hidden;
   ta.value = "https://example.com/two.pdf";
