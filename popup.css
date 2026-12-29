@@ -107,6 +107,10 @@ body.popup {
   overflow-x: hidden;
 }
 
+html:has(> body.popup) {
+  scroll-padding-bottom: 72px;
+}
+
 button,
 input,
 textarea {
@@ -483,8 +487,10 @@ textarea#urls:disabled {
   color: var(--ink-3);
 }
 
-.folder-input:focus {
-  border-color: var(--accent);
+.folder-input:focus,
+.dial-grid input[type="number"]:focus {
+  border-color: var(--focus-border);
+  box-shadow: none;
   background: var(--surface);
 }
 
@@ -658,9 +664,17 @@ textarea#urls:disabled {
   color: var(--ink-3);
 }
 
+.launch-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 10px 0 14px;
+  margin-bottom: -14px;
+  background: var(--bg);
+}
+
 .primary-btn {
   width: 100%;
-  margin-top: 10px;
   min-height: 42px;
   padding: 10px 14px;
   border-radius: 11px;

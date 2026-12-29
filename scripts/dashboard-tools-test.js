@@ -125,5 +125,38 @@
   out.clearedReason = document.querySelectorAll(".row").length === 3 &&
     document.querySelectorAll(".row .rs")[1].hidden && document.querySelectorAll(".row .file-action")[1].hidden;
 
+  // Neither a pending confirmation nor clipboard writes belong to the next batch.
+  document.querySelector(".row .cp").click();
+  const finishRow = finishWrite;
+  copyVisible.click();
+  stopBtn.click();
+  const next = { ...mixed, running: true };
+  window.pushState(next);
+  await new Promise(resolve => setTimeout(resolve, 350));
+  finishRow();
+  finishWrite();
+  await Promise.resolve();
+  out.newBatchStopSafe = stopBtn.textContent === "Stop";
+  out.newBatchCopyClean = !document.querySelector(".row.copied") && copyVisible.textContent === "Copy visible · 3";
+
+  // A snapshot taken on pause arrives after a live update from the same batch.
+  const send = chrome.runtime.sendMessage;
+  let release;
+  chrome.runtime.sendMessage = (msg, cb) => send(msg, response => {
+    if (msg.cmd === "getSnapshot") release = () => cb(response);
+    else cb(response);
+  });
+  document.getElementById("pauseBtn").click();
+  await Promise.resolve();
+  chrome.runtime.sendMessage = send;
+  out.commandScoped = window.sent.some(m => m.cmd === "pause" && m.batchId === 4);
+  window.pushDelta({
+    seq: 2, state: { ...next, stats: { total: 3, ok: 2, fail: 0, web: 1 } },
+    changes: [[1, 2, "b.bin", null, 0]],
+  });
+  release();
+  await Promise.resolve();
+  out.latestProgress = document.getElementById("ok").textContent;
+
   return JSON.stringify(out);
 })()

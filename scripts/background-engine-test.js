@@ -310,7 +310,50 @@
   const retriedOnlyTarget = resumed.urls.length === 1 && resumed.urls[0] === dup + "#one";
   await bg.send({ cmd: "stop" });
 
+  const nextUrls = ["https://example.com/a.bin", "https://example.com/b.bin"];
+  await bg.send({ cmd: "start", urls: nextUrls, concurrency: 1, delay: 0 });
+  await tick();
+  const liveState = (await bg.send({ cmd: "getState" })).state;
+  const staleResults = [];
+  for (const cmd of ["pause", "resume", "stop", "retry", "openFolder"]) {
+    staleResults.push(await bg.send({ cmd, batchId: resumed.batchId }));
+  }
+  // A second window may still show the discarded resume prompt.
+  staleResults.push(await bg.send({ cmd: "dismissResume" }));
+  const staleRejected = liveState.batchId === bg.getState().batchId &&
+    (await chrome.storage.local.get("dlResumeUrls")).dlResumeUrls?.batchId === liveState.batchId &&
+    staleResults.every(r => r.ok === false) && bg.getState().phase === "running";
+  await bg.send({ cmd: "pause", batchId: bg.getState().batchId });
+  const firstPausedId = [...bg.getState().active.keys()][0];
+  await bg.fireChanged({ id: firstPausedId, state: { current: "complete" } });
+  await tick();
+  delete bg.session.dlBatch;
+  delete bg.session.dlMeta;
+  bg.dropMemoryForColdReload();
+  await bg.send({ cmd: "resumeBatch" });
+  const afterRestart = (await bg.send({ cmd: "getSnapshot" })).snapshot;
+  const noReplay = afterRestart.urls.length === 1 && afterRestart.urls[0] === nextUrls[1];
+  await bg.send({ cmd: "stop" });
+
+  let releaseCallback, earlyId;
+  chrome.downloads.download = (opts, cb) => origDownload(opts, id => {
+    earlyId = id;
+    releaseCallback = () => cb(id);
+  });
+  await bg.send({ cmd: "start", urls: nextUrls.slice(0, 1), concurrency: 1, delay: 0 });
+  await tick();
+  await bg.fireChanged({ id: earlyId, state: { current: "interrupted" }, error: { current: "SERVER_FORBIDDEN" } });
+  chrome.downloads.download = origDownload;
+  releaseCallback();
+  await tick();
+  const earlyState = (await bg.send({ cmd: "getState" })).state;
+  const earlySettled = !earlyState.running && earlyState.failed === 1;
+  await bg.send({ cmd: "stop" });
+
   return JSON.stringify({
+    staleRejected,
+    noReplay,
+    earlySettled,
     missingRejected,
     revealedExactFile,
     rejectedWrongTarget,

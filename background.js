@@ -25,11 +25,12 @@ let lastLaunch = -Infinity;
 // Map<url, idx> reserves concurrency slots and lets onDeterminingFilename claim
 // downloads that race ahead of the callback.
 const launching = new Map();
+// Keep terminal events only until the outstanding launch callbacks return IDs.
+const earlyTerminal = new Map();
 const pendingDelta = new Set();
 
 let persistTimer = null;
 let broadcastTimer = null;
-let mirrorTimer = null;
 let pendingResume = null;
 
 function readStorage(area, keys) {
@@ -230,6 +231,7 @@ function setStatus(idx, next) {
 
 function publicState() {
   return {
+    batchId: state.batchId,
     running: isRunning(),
     paused: state.phase === "paused",
     concurrency: state.concurrency,
@@ -338,25 +340,7 @@ function resumeMetaPayload() {
   };
 }
 
-function scheduleMirror() {
-  if (!isRunning() || unfinishedCount() === 0) {
-    clearMirror();
-    return;
-  }
-  if (mirrorTimer) return;
-  mirrorTimer = setTimeout(() => {
-    mirrorTimer = null;
-    if (!isRunning() || unfinishedCount() === 0) {
-      clearMirror();
-      return;
-    }
-    writeStorage(chrome.storage.local, { dlResumeMeta: resumeMetaPayload() });
-  }, 1000);
-}
-
 function clearMirror() {
-  clearTimeout(mirrorTimer);
-  mirrorTimer = null;
   resumeGen++;
   pendingResume = null;
   pendingResumePromise = Promise.resolve(null);
@@ -385,6 +369,9 @@ function startDownload(idx, retrying = false) {
       return;
     }
     launching.delete(launchKey);
+    const terminal = earlyTerminal.get(downloadId);
+    earlyTerminal.delete(downloadId);
+    if (!launching.size) earlyTerminal.clear();
     if (chrome.runtime.lastError) {
       markFail(idx, chrome.runtime.lastError.message);
       onSettle();
@@ -392,6 +379,10 @@ function startDownload(idx, retrying = false) {
     }
     state.active.set(downloadId, idx);
     setStatus(idx, ACTIVE);
+    if (terminal) {
+      settleDownload(terminal);
+      return;
+    }
     persist(retrying);
     broadcast(false);
   });
@@ -429,7 +420,6 @@ function pump() {
     startDownload(state.cursor++);
   }
   persist(false);
-  scheduleMirror();
   broadcast(false);
 }
 
@@ -445,7 +435,9 @@ function checkDone() {
 
 function onSettle() {
   persist(false);
-  scheduleMirror();
+  // Launching only moves unfinished items from the queue into flight. Checkpoint
+  // the small cursor/inflight record as soon as an item leaves that set.
+  if (unfinishedCount()) writeStorage(chrome.storage.local, { dlResumeMeta: resumeMetaPayload() });
   broadcast(false);
   pump();
   checkDone();
@@ -563,6 +555,7 @@ function stop() {
   }
   for (const idx of launching.values()) setStatus(idx, CANCELLED);
   launching.clear();
+  earlyTerminal.clear();
   state.active.clear();
   state.phase = "done";
   clearMirror();
@@ -589,7 +582,12 @@ function resume() {
 
 chrome.downloads.onChanged.addListener(async (delta) => {
   await loadState();
-  if (!delta.state || !state.active.has(delta.id)) return;
+  if (delta.state?.current !== "complete" && delta.state?.current !== "interrupted") return;
+  if (state.active.has(delta.id)) settleDownload(delta);
+  else if (launching.size) earlyTerminal.set(delta.id, delta);
+});
+
+function settleDownload(delta) {
   const idx = state.active.get(delta.id);
   if (delta.state.current === "complete") {
     const myEpoch = epoch;
@@ -618,7 +616,7 @@ chrome.downloads.onChanged.addListener(async (delta) => {
     else markFail(idx, reason);
     onSettle();
   }
-});
+}
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
   loadState()
@@ -707,6 +705,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return;
       }
       await loadState();
+      if (msg.batchId != null && msg.batchId !== state.batchId &&
+          ["stop", "pause", "resume", "retry", "openFolder"].includes(msg.cmd)) {
+        sendResponse({ ok: false });
+        return;
+      }
       if (msg.cmd === "start") {
         const ok = start(msg);
         if (ok && msg.draft) {
@@ -767,6 +770,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         }
         sendResponse({ ok: true });
       } else if (msg.cmd === "dismissResume") {
+        // A stale prompt must never delete a running batch's recovery record.
+        if (isRunning()) {
+          sendResponse({ ok: false });
+          return;
+        }
         clearMirror();
         broadcast(true);
         sendResponse({ ok: true });

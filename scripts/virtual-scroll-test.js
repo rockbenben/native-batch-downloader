@@ -35,6 +35,15 @@
 
   const chipsRoleGroup = document.getElementById("chips").getAttribute("role") === "group";
 
+  rowsEl.scrollTop = rowsEl.scrollHeight;
+  rowsEl.dispatchEvent(new Event("scroll"));
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const last = [...rowsEl.querySelectorAll(".row")].find(row => row.querySelector(".lb").textContent === "item-04999.bin");
+  const action = last?.querySelector(".cp");
+  const rect = action?.getBoundingClientRect();
+  const lastActionReachable = !!action && action.contains(document.elementFromPoint(
+    rect.left + rect.width / 2, rect.top + rect.height / 2));
+
   return JSON.stringify({
     totalChip,
     initialWindowBounded: initialRendered > 0 && initialRendered <= 28,
@@ -46,5 +55,6 @@
     noCopiedLeakOnScroll,
     row0CopiedRestored,
     chipsRoleGroup,
+    lastActionReachable,
   });
 })()

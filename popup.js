@@ -88,8 +88,8 @@
   const beltEl = $("#belt");
   const barEl = $("#bar");
 
-  // Settings lifecycle: loading | ready | edited
-  let settingsPhase = "loading";
+  let settingsLoaded = false;
+  const editedSettings = new Set();
   let lastValidFolderName = "";
   let folderTouched = false;
   let pendingStart = false;
@@ -104,7 +104,7 @@
     armedClass: "btn btn-danger-solid btn-compact",
     onConfirm: () => {
       stopBtn.disabled = true;
-      send("stop");
+      send("stop", { batchId: lastState?.batchId });
     },
   });
 
@@ -148,26 +148,36 @@
   }
 
   function saveSettings() {
-    if (settingsPhase === "loading") return null;
     const settings = readSettings();
+    // During sync, defaults in untouched controls do not represent saved preferences.
+    if (!settingsLoaded) {
+      for (const key of Object.keys(settings)) {
+        if (!editedSettings.has(key)) delete settings[key];
+      }
+    }
+    if (!sanitizeFolderPath(folderNameEl.value).ok) delete settings.folderName;
+    if (!Object.keys(settings).length) return;
     chrome.storage.sync.set(settings);
-    return settings;
   }
 
   chrome.storage.sync.get(
     { concurrency: DEFAULT_CONCURRENCY, delay: DEFAULT_DELAY, subfolder: true, folderName: "" },
     (s) => {
-      if (settingsPhase === "loading") {
+      if (!editedSettings.has("concurrency")) {
         const parsedConc = parseInt(s.concurrency, 10);
-        const parsedDelay = parseInt(s.delay, 10);
-        const parsedFolder = sanitizeFolderPath(s.folderName);
         concurrencyEl.value = Math.max(1, Math.min(200, isNaN(parsedConc) ? DEFAULT_CONCURRENCY : parsedConc));
+      }
+      if (!editedSettings.has("delay")) {
+        const parsedDelay = parseInt(s.delay, 10);
         delayEl.value = Math.max(0, Math.min(10000, isNaN(parsedDelay) ? DEFAULT_DELAY : parsedDelay));
-        folderEl.checked = !!s.subfolder;
+      }
+      if (!editedSettings.has("subfolder")) folderEl.checked = !!s.subfolder;
+      if (!editedSettings.has("folderName")) {
+        const parsedFolder = sanitizeFolderPath(s.folderName);
         lastValidFolderName = parsedFolder.ok ? parsedFolder.value : "";
         folderNameEl.value = lastValidFolderName;
-        settingsPhase = "ready";
       }
+      settingsLoaded = true;
       updateSettingsUI();
       if (pendingStart) {
         pendingStart = false;
@@ -176,21 +186,21 @@
     }
   );
 
-  function markSettingsEdited(save) {
-    settingsPhase = "edited";
+  function markSettingsEdited(save, ...keys) {
+    for (const key of keys) editedSettings.add(key);
     updateSettingsUI();
     if (save) saveSettings();
   }
 
-  concurrencyEl.addEventListener("input", () => markSettingsEdited(false));
-  delayEl.addEventListener("input", () => markSettingsEdited(false));
-  concurrencyEl.addEventListener("change", () => markSettingsEdited(true));
-  delayEl.addEventListener("change", () => markSettingsEdited(true));
-  folderEl.addEventListener("change", () => markSettingsEdited(true));
+  concurrencyEl.addEventListener("input", () => markSettingsEdited(false, "concurrency"));
+  delayEl.addEventListener("input", () => markSettingsEdited(false, "delay"));
+  concurrencyEl.addEventListener("change", () => markSettingsEdited(true, "concurrency"));
+  delayEl.addEventListener("change", () => markSettingsEdited(true, "delay"));
+  folderEl.addEventListener("change", () => markSettingsEdited(true, "subfolder"));
   folderNameEl.addEventListener("input", () => {
     const parsed = sanitizeFolderPath(folderNameEl.value);
     if (parsed.ok) lastValidFolderName = parsed.value;
-    markSettingsEdited(false);
+    markSettingsEdited(false, "folderName");
   });
   folderNameEl.addEventListener("change", () => {
     folderTouched = true;
@@ -198,9 +208,9 @@
     if (parsed.ok) {
       folderNameEl.value = parsed.value;
       lastValidFolderName = parsed.value;
-      markSettingsEdited(true);
+      markSettingsEdited(true, "folderName");
     } else {
-      settingsPhase = "edited";
+      editedSettings.add("folderName");
       syncFolderValidation(true);
     }
   });
@@ -238,7 +248,7 @@
       const [c, d] = btn.dataset.preset.split(",");
       concurrencyEl.value = c;
       delayEl.value = d;
-      markSettingsEdited(true);
+      markSettingsEdited(true, "concurrency", "delay");
     });
   }
 
@@ -259,7 +269,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "hidden") return;
     if (draftTimer !== null) flushDraft();
-    if (settingsPhase === "edited") saveSettings();
+    if (editedSettings.size) saveSettings();
   });
 
   function maybeRestoreDraft() {
@@ -424,6 +434,7 @@
   }
 
   function renderState(st) {
+    if (stopCtrl.isArmed() && (!st.running || st.batchId !== lastState?.batchId)) stopCtrl.reset();
     lastState = st;
     if (st.running) composingNew = false;
 
@@ -450,7 +461,6 @@
     }
 
     renderResumeBar(resumeBar, resumeText, st);
-    if (!st.running && stopCtrl.isArmed()) stopCtrl.reset();
 
     stopBtn.disabled = !st.running;
     stopBtn.hidden = !st.running;
@@ -523,11 +533,10 @@
 
   async function start() {
     if (starting || currentRunning) return;
-    if (settingsPhase === "loading") {
+    if (!settingsLoaded) {
       pendingStart = true;
       return;
     }
-    settingsPhase = "edited";
     const { urls } = parseInput();
     if (!urls.length) return;
     if (folderEl.checked) {
@@ -587,7 +596,7 @@
   retryBtn.addEventListener("click", () => {
     retryBtn.hidden = true;
     composingNew = false;
-    send("retry").then((resp) => {
+    send("retry", { batchId: lastState?.batchId }).then((resp) => {
       if (!resp?.ok && lastState) renderState(lastState);
     });
   });
@@ -608,7 +617,7 @@
     loadDraft();
   });
 
-  const openFolder = () => send("openFolder");
+  const openFolder = () => send("openFolder", { batchId: lastState?.batchId });
   openFolderBtn.addEventListener("click", openFolder);
   openFolderSubBtn.addEventListener("click", openFolder);
 
@@ -624,11 +633,11 @@
 
   popupPause.addEventListener("click", () => {
     stopCtrl.reset();
-    send("pause");
+    send("pause", { batchId: lastState?.batchId });
   });
   popupResume.addEventListener("click", () => {
     stopCtrl.reset();
-    send("resume");
+    send("resume", { batchId: lastState?.batchId });
   });
   $("#resumeBtn").addEventListener("click", () => {
     composingNew = false;

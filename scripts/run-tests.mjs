@@ -152,6 +152,7 @@ const TESTS = [
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}&state=${RUNNING}`,
     file: "pause-test.js",
     expect: {
+      stopReset: true, batchTargeted: true,
       pauseVisible: true,
       pauseText: "Pause",
       resumeHidden: true,
@@ -264,6 +265,18 @@ const TESTS = [
     },
   },
   {
+    name: "popup-layout-test",
+    url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}`,
+    file: "popup-layout-test.js",
+    expect: { startVisible: true, delayReachable: true, noHalo: true },
+  },
+  {
+    name: "settings-race-preset-test",
+    url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}&syncSlow=1500&sync=${RACE_SEED}`,
+    file: "settings-race-preset-test.js",
+    expect: { beforeStartSent: false, folderUntouched: true, startC: 20, startD: 0, startSubfolder: false },
+  },
+  {
     name: "settings-race-start-test",
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness.html?ci=${Date.now()}&syncSlow=1500&sync=${RACE_SEED}`,
     file: "settings-race-start-test.js",
@@ -282,6 +295,7 @@ const TESTS = [
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness-dash.html?ci=${Date.now()}&big=5000`,
     file: "virtual-scroll-test.js",
     expect: {
+      lastActionReachable: true,
       totalChip: "5000",
       initialWindowBounded: true,
       scrolledWindowBounded: true,
@@ -382,6 +396,7 @@ const TESTS = [
     url: `http://127.0.0.1:${PORT}/scripts/dev-harness-dash.html?ci=${Date.now()}&full=${DASH_TOOLS_FULL}`,
     file: "dashboard-tools-test.js",
     expect: {
+      newBatchStopSafe: true, newBatchCopyClean: true, latestProgress: "2", commandScoped: true,
       percent: "50%",
       pauseExplained: true,
       pauseCleared: true,

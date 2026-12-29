@@ -77,7 +77,7 @@
   const stopCtrl = bindStopConfirm(stopBtn, {
     idleClass: "dash-btn btn-danger-ghost",
     armedClass: "dash-btn btn-danger-solid",
-    onConfirm: () => send("stop").then(fetchSnapshot),
+    onConfirm: () => sendBatchCommand("stop"),
   });
 
   // Virtual scroll spacer + recycled DOM row pool
@@ -146,7 +146,9 @@
     }
     const url = model.urls[idx];
     if (!url) return;
+    const batchId = model.batchId;
     navigator.clipboard.writeText(url).then(() => {
+      if (model.batchId !== batchId) return;
       clearTimeout(copiedTimer);
       copiedIdx = idx;
       paintWindow();
@@ -187,6 +189,7 @@
   }
 
   function resetView() {
+    if (stopCtrl.isArmed()) stopCtrl.reset();
     if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
     filter = "all";
     searchEl.value = searchQuery = "";
@@ -443,8 +446,12 @@
 
   async function fetchSnapshot() {
     const req = ++snapshotSeq;
+    const seqAtRequest = model?.seq;
     const resp = await send("getSnapshot");
     if (req !== snapshotSeq || !resp || !resp.snapshot) return;
+    // A live delta may have overtaken this response while the snapshot was in flight.
+    if (model && model.seq !== seqAtRequest && model.batchId === resp.snapshot.batchId &&
+        resp.snapshot.seq < model.seq) return;
     applySnapshot(resp.snapshot);
   }
 
@@ -489,12 +496,18 @@
     if (e.key === "Escape" && stopCtrl.isArmed()) stopCtrl.reset();
   });
 
+  function sendBatchCommand(cmd) {
+    if (model) send(cmd, { batchId: model.batchId }).then(fetchSnapshot);
+  }
+
   pauseBtn.addEventListener("click", () => {
     stopCtrl.reset();
-    send(model && model.state.paused ? "resume" : "pause").then(fetchSnapshot);
+    sendBatchCommand(model?.state.paused ? "resume" : "pause");
   });
-  retryBtn.addEventListener("click", () => send("retry").then(fetchSnapshot));
-  folderBtn.addEventListener("click", () => send("openFolder"));
+  retryBtn.addEventListener("click", () => sendBatchCommand("retry"));
+  folderBtn.addEventListener("click", () => {
+    if (model) send("openFolder", { batchId: model.batchId });
+  });
   searchEl.addEventListener("input", () => {
     searchQuery = searchEl.value;
     rowsEl.scrollTop = 0;
@@ -503,9 +516,11 @@
   });
   copyVisibleBtn.addEventListener("click", () => {
     if (!model || !visibleLen) return;
+    const batchId = model.batchId;
     const urls = new Array(visibleLen);
     for (let i = 0; i < visibleLen; i++) urls[i] = model.urls[visibleIdx[i]];
     navigator.clipboard.writeText(urls.join("\n")).then(() => {
+      if (model.batchId !== batchId) return;
       clearTimeout(copyVisibleTimer);
       copyVisibleBtn.textContent = M("copiedCount", urls.length);
       copyVisibleTimer = setTimeout(() => {
