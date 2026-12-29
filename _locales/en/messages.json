@@ -26,7 +26,7 @@
   "all": { "message": "All" },
   "close": { "message": "Close" },
   "viewDetails": { "message": "View failure details" },
-  "openDash": { "message": "Open batch dashboard" },
+  "openDash": { "message": "Download manager" },
   "copyTip": { "message": "Copy link" },
   "menuAddLink": { "message": "Add link to batch" },
   "resumeAsk": { "message": "Unfinished batch: $1 links left" },

@@ -26,7 +26,7 @@
   "all": { "message": "Tutti" },
   "close": { "message": "Chiudi" },
   "viewDetails": { "message": "Vedi dettagli errore" },
-  "openDash": { "message": "Apri il pannello del batch" },
+  "openDash": { "message": "Gestisci download" },
   "copyTip": { "message": "Copia link" },
   "menuAddLink": { "message": "Aggiungi link al batch" },
   "resumeAsk": { "message": "Batch non completato. Link rimanenti: $1" },

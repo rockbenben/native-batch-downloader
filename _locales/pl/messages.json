@@ -26,7 +26,7 @@
   "all": { "message": "Wszystkie" },
   "close": { "message": "Zamknij" },
   "viewDetails": { "message": "Pokaż szczegóły błędów" },
-  "openDash": { "message": "Otwórz panel partii" },
+  "openDash": { "message": "Menedżer pobierania" },
   "copyTip": { "message": "Kopiuj link" },
   "menuAddLink": { "message": "Dodaj link do partii" },
   "resumeAsk": { "message": "Nieukończona partia — pozostało linków: $1" },

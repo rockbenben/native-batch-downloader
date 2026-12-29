@@ -26,7 +26,7 @@
   "all": { "message": "全部" },
   "close": { "message": "关闭" },
   "viewDetails": { "message": "查看失败详情" },
-  "openDash": { "message": "打开批次面板" },
+  "openDash": { "message": "下载管理" },
   "copyTip": { "message": "复制链接" },
   "menuAddLink": { "message": "将链接加入下载批次" },
   "resumeAsk": { "message": "有未完成的批次：还剩 $1 个链接" },

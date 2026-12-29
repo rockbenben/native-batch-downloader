@@ -26,7 +26,7 @@
   "all": { "message": "সব" },
   "close": { "message": "বন্ধ করুন" },
   "viewDetails": { "message": "ব্যর্থতার বিস্তারিত দেখুন" },
-  "openDash": { "message": "ব্যাচ ড্যাশবোর্ড খুলুন" },
+  "openDash": { "message": "ডাউনলোড ম্যানেজার" },
   "copyTip": { "message": "লিংক কপি করুন" },
   "menuAddLink": { "message": "লিংক ব্যাচে যোগ করুন" },
   "resumeAsk": { "message": "অসম্পূর্ণ ব্যাচ: $1টি লিংক বাকি" },

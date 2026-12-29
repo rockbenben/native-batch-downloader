@@ -26,7 +26,7 @@
   "all": { "message": "Tất cả" },
   "close": { "message": "Đóng" },
   "viewDetails": { "message": "Xem chi tiết lỗi" },
-  "openDash": { "message": "Mở bảng điều khiển lô" },
+  "openDash": { "message": "Quản lý tải xuống" },
   "copyTip": { "message": "Sao chép liên kết" },
   "menuAddLink": { "message": "Thêm liên kết vào lô tải" },
   "resumeAsk": { "message": "Lô chưa hoàn tất: còn $1 liên kết" },

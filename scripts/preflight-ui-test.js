@@ -11,6 +11,14 @@
 
   // Budget & first-impression invariants on initial open
   const autoFocusedOnOpen = document.activeElement === ta;
+  function opensManager(id) {
+    const button = document.getElementById(id);
+    const count = window.sent.length;
+    button.click();
+    return button.offsetWidth > 0 && button.textContent.trim() === "Download manager" &&
+      window.sent[count]?.cmd === "openTab" && window.sent[count].url === "dashboard.html";
+  }
+  const idleManager = opensManager("prepareDashBtn");
   const visibleControlsEmpty = [...preparePane.querySelectorAll("button, textarea, input")]
     .filter((el) => el.offsetParent !== null).length;
   const noOverflow = document.body.scrollWidth <= 420 && document.body.clientWidth === 420;
@@ -55,6 +63,7 @@
     log: [], dropped: 0, pendingResume: 0,
   };
   window.pushState(running);
+  const runningManager = opensManager("dashBtn");
   const monitorShownRunning = preparePane.hidden && !monitorPane.hidden;
   const noLogPanel = document.querySelector(".log-panel") === null;
 
@@ -167,7 +176,7 @@
 
   return JSON.stringify({
     autoFocusedOnOpen,
-    visibleControlsEmpty,
+    visibleControlsEmpty, idleManager, runningManager,
     noOverflow,
     startCountLabel,
     preflightWarn,

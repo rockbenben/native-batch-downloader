@@ -26,7 +26,7 @@
   "all": { "message": "すべて" },
   "close": { "message": "閉じる" },
   "viewDetails": { "message": "失敗の詳細を表示" },
-  "openDash": { "message": "バッチパネルを開く" },
+  "openDash": { "message": "ダウンロード管理" },
   "copyTip": { "message": "リンクをコピー" },
   "menuAddLink": { "message": "リンクを一括ダウンロードに追加" },
   "resumeAsk": { "message": "未完了のバッチ：残り $1 件" },

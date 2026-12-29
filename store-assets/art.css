@@ -1,0 +1,36 @@
+* { margin:0; box-sizing:border-box }
+body { font-family:"Segoe UI",Arial,sans-serif; color:#101d40 }
+section {
+  isolation:isolate; overflow:hidden; position:relative; width:1280px; height:800px;
+  background:radial-gradient(ellipse at 15% 4%,white,transparent 66%),linear-gradient(122deg,#edf5ff,#c8ddff);
+  --blue:#1952e2; --muted:#425571;
+}
+.dark {
+  color:white; --blue:#78b2ff; --muted:#c4d4ed;
+  background:radial-gradient(ellipse at 95% 62%,#23458b,transparent 63%),linear-gradient(125deg,#0b1328,#132247);
+}
+section::before {
+  content:""; position:absolute; inset:0; z-index:-2; opacity:.23;
+  background:radial-gradient(var(--blue) 1px,transparent 1.5px) 0 0/20px 20px;
+  mask-image:linear-gradient(110deg,transparent 34%,black);
+}
+.wave { position:absolute; width:100%; height:100%; inset:0; z-index:-1 }
+header {
+  position:absolute; inset:56px 70px auto; display:flex; align-items:center; gap:14px;
+  font-size:22px; font-weight:650; letter-spacing:-.6px;
+}
+header img { width:44px }
+header small { margin-left:auto; font:600 17px Consolas,monospace; letter-spacing:1px; color:var(--muted) }
+h1 { font-size:82px; line-height:1.04; letter-spacing:-4px; font-weight:740 }
+em { font-style:normal; color:var(--blue) }
+p { font-size:26px; line-height:1.42; color:var(--muted); margin-top:26px }
+.copy { position:absolute; left:70px; top:45%; width:520px; transform:translateY(-50%) }
+.ui { display:block; border-radius:22px; box-shadow:0 28px 54px -14px #061f6966,0 4px 12px #0411381f; outline:1px solid #7484a640 }
+.dark .ui { box-shadow:0 30px 60px -16px #0009; outline-color:#ffffff32 }
+.side { position:absolute; right:62px; top:50%; transform:translateY(-50%); width:558px }
+.settings { width:474px; right:98px; top:54% }
+.wide h1 { font-size:62px; text-align:center; margin:130px auto 0; letter-spacing:-2.8px }
+.wide p { text-align:center; margin:10px auto 26px; font-size:23px }
+.wide .ui { width:1020px; margin:auto; border-radius:19px }
+.pair { display:grid; gap:28px; width:555px }
+.pair img { width:100% }

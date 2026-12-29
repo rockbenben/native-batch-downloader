@@ -26,7 +26,7 @@
   "all": { "message": "全部" },
   "close": { "message": "關閉" },
   "viewDetails": { "message": "檢視失敗詳情" },
-  "openDash": { "message": "開啟批次面板" },
+  "openDash": { "message": "下載管理" },
   "copyTip": { "message": "複製連結" },
   "menuAddLink": { "message": "將連結加入下載批次" },
   "resumeAsk": { "message": "有未完成的批次：還剩 $1 個連結" },

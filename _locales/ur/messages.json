@@ -26,7 +26,7 @@
   "all": { "message": "سب" },
   "close": { "message": "بند کریں" },
   "viewDetails": { "message": "ناکامی کی تفصیلات دیکھیں" },
-  "openDash": { "message": "بیچ ڈیش بورڈ کھولیں" },
+  "openDash": { "message": "ڈاؤن لوڈ مینیجر" },
   "copyTip": { "message": "لنک کاپی کریں" },
   "menuAddLink": { "message": "بیچ میں لنک شامل کریں" },
   "resumeAsk": { "message": "نامکمل بیچ: $1 لنک باقی" },

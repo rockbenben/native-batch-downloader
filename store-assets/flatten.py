@@ -20,6 +20,9 @@ EXPECT = {
     "logo-300x300.png": (300, 300),
 }
 
+with Image.open(HERE / "store-icon-128x128.png") as icon:
+    assert icon.size == (128, 128) and icon.mode == "RGBA", "Expected a transparent 128px store icon"
+
 for name, size in EXPECT.items():
     p = HERE / name
     img = Image.open(p)
@@ -36,4 +39,4 @@ for name, size in EXPECT.items():
         img.save(p, optimize=True)
     out = Image.open(p)
     print(f"{name}  {out.size[0]}x{out.size[1]}  mode={out.mode}  {p.stat().st_size:,}B")
-print("ALL ASSETS 24-BIT RGB, SIZES EXACT")
+print("STORE FRAMES 24-BIT RGB, ICON RGBA, SIZES EXACT")

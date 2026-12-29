@@ -26,7 +26,7 @@
   "all": { "message": "Alles" },
   "close": { "message": "Sluiten" },
   "viewDetails": { "message": "Foutdetails bekijken" },
-  "openDash": { "message": "Batchoverzicht openen" },
+  "openDash": { "message": "Downloads beheren" },
   "copyTip": { "message": "Link kopiëren" },
   "menuAddLink": { "message": "Link aan batch toevoegen" },
   "resumeAsk": { "message": "Onvoltooide batch. Resterende links: $1" },

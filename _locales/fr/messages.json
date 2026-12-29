@@ -26,7 +26,7 @@
   "all": { "message": "Tout" },
   "close": { "message": "Fermer" },
   "viewDetails": { "message": "Voir les détails de l'échec" },
-  "openDash": { "message": "Ouvrir le tableau des lots" },
+  "openDash": { "message": "Gérer les téléchargements" },
   "copyTip": { "message": "Copier le lien" },
   "menuAddLink": { "message": "Ajouter le lien au lot" },
   "resumeAsk": { "message": "Lot inachevé. Liens restants : $1" },

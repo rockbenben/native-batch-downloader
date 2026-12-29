@@ -26,7 +26,7 @@
   "all": { "message": "Semua" },
   "close": { "message": "Tutup" },
   "viewDetails": { "message": "Lihat detail kegagalan" },
-  "openDash": { "message": "Buka dasbor unduhan massal" },
+  "openDash": { "message": "Kelola unduhan" },
   "copyTip": { "message": "Salin tautan" },
   "menuAddLink": { "message": "Tambahkan tautan ke unduhan massal" },
   "resumeAsk": { "message": "Unduhan massal belum selesai: tersisa $1 tautan" },

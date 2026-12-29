@@ -20,6 +20,14 @@
   </div>
 
   <section id="preparePane">
+    <header class="prepare-head">
+      <img src="../icons/icon48.png" width="22" height="22" alt="">
+      <h1 id="prepareTitle">Native Batch Downloader</h1>
+      <button class="subtle-link" id="prepareDashBtn" type="button">
+        <span id="prepareDashLabel">Download manager</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </button>
+    </header>
     <div class="canvas" id="inputCanvas">
       <textarea id="urls" spellcheck="false"></textarea>
 
@@ -221,7 +229,7 @@
     paused: "Paused — downloads already running will finish",
     all: "All",
     viewDetails: "View failure details",
-    openDash: "Open batch dashboard",
+    openDash: "Download manager",
     copyTip: "Copy link",
     menuAddLink: "Add link to batch",
     resumeAsk: "Unfinished batch: $1 links left",

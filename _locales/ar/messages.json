@@ -26,7 +26,7 @@
   "all": { "message": "الكل" },
   "close": { "message": "إغلاق" },
   "viewDetails": { "message": "عرض تفاصيل الفشل" },
-  "openDash": { "message": "فتح لوحة الدفعة" },
+  "openDash": { "message": "إدارة التنزيلات" },
   "copyTip": { "message": "نسخ الرابط" },
   "menuAddLink": { "message": "أضف الرابط إلى الدفعة" },
   "resumeAsk": { "message": "دفعة غير مكتملة. الروابط المتبقية: $1" },

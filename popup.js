@@ -25,7 +25,9 @@
     folderSub: "folderHint",
     folderError: "folderInvalid",
     advancedLabel: "customSpeed",
-    dashBtnLabel: "all",
+    prepareTitle: "title",
+    prepareDashLabel: "openDash",
+    dashBtnLabel: "openDash",
     resumeBtn: "resume",
     resumeX: "resumeDismiss",
   };
@@ -41,8 +43,6 @@
   $("#presetFast").title = `${M("concurrency")} 20 · ${M("delay")} 0ms`;
   $("#folderDial").title = M("subfolderTip");
   $("#folderName").setAttribute("aria-label", M("subfolder"));
-  $("#dashBtn").title = M("openDash");
-  $("#dashBtn").setAttribute("aria-label", M("openDash"));
   $("#urls").setAttribute("aria-label", M("urlsAria"));
   $("#belt").setAttribute("aria-label", M("progressAria"));
   $("#popupResume").title = M("paused");
@@ -629,7 +629,9 @@
   const openFailedDash = () => openDashboard("failed");
   failJumpBtn.addEventListener("click", openFailedDash);
   failMoreBtn.addEventListener("click", openFailedDash);
-  dashBtn.addEventListener("click", () => openDashboard());
+  for (const button of [$("#prepareDashBtn"), dashBtn]) {
+    button.addEventListener("click", () => openDashboard());
+  }
 
   popupPause.addEventListener("click", () => {
     stopCtrl.reset();

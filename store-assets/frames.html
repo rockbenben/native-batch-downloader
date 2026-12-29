@@ -1,214 +1,41 @@
-<!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><style>
-  :root {
-    --bg: #F5F4EF;
-    --surface: #FFFFFF;
-    --surface-subtle: #EFEDE6;
-    --border: #E4E1D8;
-    --border-strong: #CFCBC0;
-    --ink: #181A1F;
-    --ink-2: #555963;
-    --accent: #2451D8;
-    --accent-soft: #EBF0FD;
-    --warn: #B45309;
-    --warn-soft: #FEF4E2;
-    --ok: #15804A;
-    --ok-soft: #E8F6EE;
-    --shadow-card: 0 22px 54px rgba(24, 26, 31, 0.12), 0 4px 12px rgba(24, 26, 31, 0.06);
-    --shadow-sm: 0 1px 2px rgba(24, 26, 31, 0.06);
-    --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1280px; font-family: var(--ui); color: var(--ink); }
-  .frame {
-    position: relative;
-    width: 1280px;
-    height: 800px;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 14% 12%, rgba(36, 81, 216, 0.06), transparent 46%),
-      radial-gradient(circle at 88% 85%, rgba(180, 83, 9, 0.045), transparent 42%),
-      var(--bg);
-    display: flex;
-    align-items: center;
-    gap: 56px;
-    padding: 0 84px;
-  }
-  .copy { flex: 1; min-width: 0; }
-  .flip .copy { order: 2; }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 5px 12px;
-    border-radius: 99px;
-    margin-bottom: 18px;
-  }
-  h1 {
-    font-weight: 750;
-    font-size: 60px;
-    line-height: 1.05;
-    letter-spacing: -0.028em;
-    margin-bottom: 22px;
-  }
-  h1 .acc { color: var(--accent); }
-  .sub {
-    font-size: 22px;
-    line-height: 1.55;
-    color: var(--ink-2);
-    max-width: 560px;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 30px;
-  }
-  .chip {
-    font-weight: 600;
-    font-size: 16px;
-    padding: 9px 17px;
-    border: 1px solid var(--border-strong);
-    border-radius: 99px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow-sm);
-  }
-  .chip.blue {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #FFFFFF;
-  }
-  .chip.warm {
-    background: var(--warn-soft);
-    border-color: rgba(180, 83, 9, 0.25);
-    color: var(--warn);
-  }
-  .shot {
-    flex: none;
-    display: flex;
-    align-items: center;
-  }
-  .shot img {
-    width: 452px;
-    border-radius: 16px;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-card);
-    display: block;
-  }
-  .shot.wide img {
-    width: 560px;
-  }
-  .toolbar {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    background: #1C1E23;
-    border: 1px solid #2E323B;
-    border-radius: 13px;
-    box-shadow: 0 12px 28px rgba(24, 26, 31, 0.16);
-    padding: 13px 20px;
-    margin-top: 28px;
-  }
-  .toolbar .dot { width: 11px; height: 11px; border-radius: 50%; background: #424754; }
-  .slot { position: relative; width: 42px; height: 42px; }
-  .slot img { width: 42px; height: 42px; display: block; }
-  .badge {
-    position: absolute;
-    right: -10px;
-    bottom: -6px;
-    background: #F5B80C;
-    color: #181A1F;
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 1.35;
-    padding: 1px 6px;
-    border-radius: 6px;
-    border: 1.5px solid #1C1E23;
-  }
-</style></head>
-<body>
-
-<!-- 1 · hero -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Native Batch Downloader · Store screenshots</title>
+<link rel="stylesheet" href="art.css">
 <section class="frame">
   <div class="copy">
-    <span class="eyebrow">Native Batch Downloader</span>
-    <h1>Paste links.<br>Download <span class="acc">them all.</span></h1>
-    <p class="sub">Batch downloads that run through your browser itself — so files behind a login download just like everything else.</p>
-    <div class="chips">
-      <span class="chip blue">No account</span>
-      <span class="chip">24 languages</span>
-      <span class="chip warm">Free &amp; open source</span>
-    </div>
+    <h1>Paste links.<br><em>Get files.</em></h1>
+    <p>Paste a list or import a TXT or CSV file.<br>Start the whole batch in one click.</p>
   </div>
-  <div class="shot"><img src="popup-running.png" alt="Running batch popup"></div>
+  <img class="ui side" src="popup-idle.png" alt="Six download links ready to start">
 </section>
-
-<!-- 2 · login & import -->
-<section class="frame flip">
+<section class="frame dark">
   <div class="copy">
-    <h1>Logged-in files?<br><span class="acc">Just work.</span></h1>
-    <p class="sub">Every download uses Chrome's own session and cookies. Paste URLs, import .txt or .csv lists, and start with live link validation.</p>
-    <div class="chips">
-      <span class="chip">Stays signed in</span>
-      <span class="chip blue">Import .txt / .csv</span>
-      <span class="chip">Zero setup</span>
-    </div>
+    <h1>Set your<br><em>own pace.</em></h1>
+    <p>Choose how many files download at once, add a delay and pick a folder.</p>
   </div>
-  <div class="shot"><img src="popup-idle.png" alt="Idle prepare popup"></div>
+  <img class="ui side settings" src="popup-idle-settings.png" alt="Custom folder and speed settings">
 </section>
-
-<!-- 3 · control -->
+<section class="frame wide">
+  <h1>Every file <em>in one view.</em></h1>
+  <p>Search the batch or filter by status while downloads run.</p>
+  <img class="ui" src="dashboard-running.png" alt="Download manager showing six files">
+</section>
+<section class="frame wide dark">
+  <h1>Retry <em>only what failed.</em></h1>
+  <p>Check the error, then retry one file or all failed downloads.</p>
+  <img class="ui" src="dashboard-failures.png" alt="Download manager showing failed files and retry actions">
+</section>
 <section class="frame">
   <div class="copy">
-    <h1>You set<br><span class="acc">the pace.</span></h1>
-    <p class="sub">Pick a speed preset or fine-tune 1–200 parallel downloads with an optional launch delay. Your preferences are saved automatically.</p>
-    <div class="chips">
-      <span class="chip blue">1–200 parallel</span>
-      <span class="chip">Speed presets</span>
-      <span class="chip warm">Settings remembered</span>
-    </div>
+    <h1>Close the<br>popup.<br><em>Keep going.</em></h1>
+    <p>Chrome keeps downloading. Reopen the popup to check progress or find your files.</p>
   </div>
-  <div class="shot"><img src="popup-idle-settings.png" alt="Settings drawer popup"></div>
-</section>
-
-<!-- 4 · dashboard -->
-<section class="frame flip">
-  <div class="copy">
-    <h1>See <span class="acc">why</span><br>each one failed.</h1>
-    <p class="sub">Open the full-tab dashboard to search links, filter by status, inspect failure reasons, copy failed URLs in one click, or retry.</p>
-    <div class="chips">
-      <span class="chip blue">Batch dashboard</span>
-      <span class="chip warm">Search &amp; filter</span>
-      <span class="chip">Copy failed links</span>
-    </div>
+  <div class="side pair">
+    <img class="ui" src="popup-running.png" alt="A batch in progress">
+    <img class="ui" src="popup-done.png" alt="Open the saved files">
   </div>
-  <div class="shot wide"><img src="dashboard-failures.png" alt="Batch dashboard"></div>
 </section>
-
-<!-- 5 · background + tidy -->
-<section class="frame">
-  <div class="copy">
-    <h1>Close it.<br>It <span class="acc">keeps going.</span></h1>
-    <p class="sub">Downloads continue in the background with live badge progress, tidy dated subfolders, and one-click folder access when finished.</p>
-    <div class="toolbar">
-      <span class="dot"></span><span class="dot"></span>
-      <span class="slot"><img src="../icons/icon48.png" alt="Extension icon"><span class="badge">59</span></span>
-    </div>
-    <div class="chips">
-      <span class="chip">BatchDL/&lt;date&gt;/</span>
-      <span class="chip blue">Open folder in 1 click</span>
-    </div>
-  </div>
-  <div class="shot"><img src="popup-done.png" alt="Completed popup"></div>
-</section>
-
-</body>
+<script src="art.js"></script>
 </html>

@@ -26,7 +26,7 @@
   "all": { "message": "Все" },
   "close": { "message": "Закрыть" },
   "viewDetails": { "message": "Показать подробности ошибок" },
-  "openDash": { "message": "Открыть панель пакета" },
+  "openDash": { "message": "Управление загрузками" },
   "copyTip": { "message": "Копировать ссылку" },
   "menuAddLink": { "message": "Добавить ссылку в пакет" },
   "resumeAsk": { "message": "Незавершённый пакет — осталось ссылок: $1" },

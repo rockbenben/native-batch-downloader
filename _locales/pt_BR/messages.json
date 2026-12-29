@@ -26,7 +26,7 @@
   "all": { "message": "Todos" },
   "close": { "message": "Fechar" },
   "viewDetails": { "message": "Ver detalhes da falha" },
-  "openDash": { "message": "Abrir painel do lote" },
+  "openDash": { "message": "Gerenciar downloads" },
   "copyTip": { "message": "Copiar link" },
   "menuAddLink": { "message": "Adicionar link ao lote" },
   "resumeAsk": { "message": "Lote inacabado. Links restantes: $1" },

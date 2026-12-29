@@ -26,7 +26,7 @@
   "all": { "message": "Усі" },
   "close": { "message": "Закрити" },
   "viewDetails": { "message": "Показати деталі помилок" },
-  "openDash": { "message": "Відкрити панель пакета" },
+  "openDash": { "message": "Керування завантаженнями" },
   "copyTip": { "message": "Копіювати посилання" },
   "menuAddLink": { "message": "Додати посилання до пакета" },
   "resumeAsk": { "message": "Незавершений пакет — залишилося посилань: $1" },

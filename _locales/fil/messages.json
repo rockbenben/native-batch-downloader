@@ -26,7 +26,7 @@
   "all": { "message": "Lahat" },
   "close": { "message": "Isara" },
   "viewDetails": { "message": "Tingnan ang detalye ng pagkabigo" },
-  "openDash": { "message": "Buksan ang batch dashboard" },
+  "openDash": { "message": "Mga download" },
   "copyTip": { "message": "Kopyahin ang link" },
   "menuAddLink": { "message": "Idagdag ang link sa batch" },
   "resumeAsk": { "message": "Hindi pa tapos na batch: $1 link pa" },

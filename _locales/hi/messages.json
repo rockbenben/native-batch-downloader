@@ -26,7 +26,7 @@
   "all": { "message": "सभी" },
   "close": { "message": "बंद करें" },
   "viewDetails": { "message": "विफलता का विवरण देखें" },
-  "openDash": { "message": "बैच डैशबोर्ड खोलें" },
+  "openDash": { "message": "डाउनलोड प्रबंधक" },
   "copyTip": { "message": "लिंक कॉपी करें" },
   "menuAddLink": { "message": "लिंक बैच में जोड़ें" },
   "resumeAsk": { "message": "अधूरा बैच। शेष लिंक: $1" },

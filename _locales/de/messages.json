@@ -26,7 +26,7 @@
   "all": { "message": "Alle" },
   "close": { "message": "Schließen" },
   "viewDetails": { "message": "Fehlerdetails anzeigen" },
-  "openDash": { "message": "Batch-Übersicht öffnen" },
+  "openDash": { "message": "Downloadmanager" },
   "copyTip": { "message": "Link kopieren" },
   "menuAddLink": { "message": "Link zum Batch hinzufügen" },
   "resumeAsk": { "message": "Unvollendeter Batch. Offene Links: $1" },

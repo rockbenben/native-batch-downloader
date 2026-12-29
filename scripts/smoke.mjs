@@ -150,13 +150,13 @@ async function main() {
           const st = await new Promise(res => chrome.runtime.sendMessage({ cmd: "getState" }, res));
           return { href: location.href,
             got: !!(st && st.state), idle: !!(st && st.state && !st.state.running && st.state.stats.total === 0),
-            doorHidden: document.getElementById("dashBtn") ? document.getElementById("dashBtn").hidden : "no-el" };
+            doorVisible: !!document.querySelector("#prepareDashBtn")?.offsetWidth };
         } catch (e) { return { err: e.message, href: location.href }; }
       })()`);
       if (v && v.href && v.href.includes("popup.html") && !v.err && v.got) break;
     }
     check("popup: getState round-trip via real SW", v && v.got && v.idle, JSON.stringify(v));
-    check("popup: dashboard door hidden while idle", v && v.doorHidden === true);
+    check("popup: dashboard entry visible while idle", v && v.doorVisible === true);
   } finally {
     ws.sock && ws.sock.close();
     chrome.kill();

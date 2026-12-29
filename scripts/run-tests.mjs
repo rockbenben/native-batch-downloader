@@ -337,7 +337,7 @@ const TESTS = [
     file: "preflight-ui-test.js",
     expect: {
       autoFocusedOnOpen: true,
-      visibleControlsEmpty: 4,
+      visibleControlsEmpty: 5, idleManager: true, runningManager: true,
       noOverflow: true,
       startCountLabel: "Start Download · 2",
       preflightWarn: "Invalid: 1 · Duplicates: 1",

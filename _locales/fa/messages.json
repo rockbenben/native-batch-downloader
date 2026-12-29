@@ -26,7 +26,7 @@
   "all": { "message": "همه" },
   "close": { "message": "بستن" },
   "viewDetails": { "message": "مشاهده جزئیات ناموفق‌ها" },
-  "openDash": { "message": "بازکردن پنل دسته" },
+  "openDash": { "message": "مدیریت دانلودها" },
   "copyTip": { "message": "کپی نشانی" },
   "menuAddLink": { "message": "افزودن نشانی به دسته" },
   "resumeAsk": { "message": "دسته‌ی ناتمام: $1 نشانی باقی مانده" },

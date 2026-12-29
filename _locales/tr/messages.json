@@ -26,7 +26,7 @@
   "all": { "message": "Tümü" },
   "close": { "message": "Kapat" },
   "viewDetails": { "message": "Hata ayrıntılarını göster" },
-  "openDash": { "message": "Toplu indirme panelini aç" },
+  "openDash": { "message": "İndirme yöneticisi" },
   "copyTip": { "message": "Bağlantıyı kopyala" },
   "menuAddLink": { "message": "Bağlantıyı toplu indirmeye ekle" },
   "resumeAsk": { "message": "Yarım kalan toplu indirme: $1 bağlantı kaldı" },

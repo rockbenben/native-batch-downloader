@@ -26,7 +26,7 @@
   "all": { "message": "ทั้งหมด" },
   "close": { "message": "ปิด" },
   "viewDetails": { "message": "ดูรายละเอียดความล้มเหลว" },
-  "openDash": { "message": "เปิดแผงกลุ่มดาวน์โหลด" },
+  "openDash": { "message": "จัดการการดาวน์โหลด" },
   "copyTip": { "message": "คัดลอกลิงก์" },
   "menuAddLink": { "message": "เพิ่มลิงก์ลงในกลุ่มดาวน์โหลด" },
   "resumeAsk": { "message": "กลุ่มดาวน์โหลดค้าง: เหลือ $1 ลิงก์" },
